@@ -1,6 +1,6 @@
 [project]
 name = "dooservice-orchestrator"
-version = "24.113.1"
+version = "24.114.0"
 description = "The orchestrator of Dooservice: the API that runs Odoo projects on your own servers"
 requires-python = ">=3.13"
 license = "AGPL-3.0-or-later"

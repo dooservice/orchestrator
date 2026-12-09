@@ -1,5 +1,9 @@
 FROM ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
 
+LABEL org.opencontainers.image.source="https://github.com/dooservice/orchestrator" \
+      org.opencontainers.image.description="The control plane of Dooservice" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates tzdata \
     && rm -rf /var/lib/apt/lists/*

@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.113.1] — 2026-12-09
+
+### Fixed
+- The image names this repository as its source, so its package links here.
+
 ## [24.113.0] — 2026-12-09
 
 ### Changed

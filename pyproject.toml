@@ -63,12 +63,12 @@ packages = ["src/dooservice_orchestrator"]
 
 [tool.uv.sources]
 dooservice-kernel    = { git = "https://github.com/dooservice/kernel", tag = "0.8.0" }
-dooservice-dns       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-dns",      tag = "3.61.0" }
-dooservice-git       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-git",       tag = "3.61.0" }
-dooservice-models    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-models",    tag = "3.61.0" }
-dooservice-protocol  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-protocol",  tag = "3.61.0" }
-dooservice-s3        = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-s3",       tag = "3.61.0" }
-dooservice-transport = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-transport", tag = "3.61.0" }
+dooservice-dns       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-dns",      tag = "3.62.0" }
+dooservice-git       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-git",       tag = "3.62.0" }
+dooservice-models    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-models",    tag = "3.62.0" }
+dooservice-protocol  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-protocol",  tag = "3.62.0" }
+dooservice-s3        = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-s3",       tag = "3.62.0" }
+dooservice-transport = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-transport", tag = "3.62.0" }
 
 [dependency-groups]
 dev = [

@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.114.0] — 2026-12-09
+
+### Changed
+- Core 3.62.0.
+
 ## [24.113.1] — 2026-12-09
 
 ### Fixed

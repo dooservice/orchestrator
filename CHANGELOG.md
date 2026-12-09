@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.113.0] — 2026-12-09
+
+### Changed
+- Core 3.61.0.
+- Locales without texts nothing shows any more.
+
+### Security
+- filelock 4.4.1 among the development tools, for its advisories.
+
 ## [24.112.0] — 2026-12-09
 
 ### Changed

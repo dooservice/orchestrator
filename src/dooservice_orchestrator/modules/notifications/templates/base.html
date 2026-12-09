@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background-color:#f1f5f9;background-image:radial-gradient(circle,#cbd5e1 1px,transparent 1px);background-size:28px 28px;">
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+    <tr>
+      <td align="center" style="padding:48px 16px 32px;">
+
+        <!-- Logo -->
+        <div style="margin-bottom:20px;text-align:center;">
+          <img src="{{ logo_url }}" width="48" height="48" alt="{{ product_name }}" style="display:inline-block;">
+        </div>
+
+        <!-- Card -->
+        <table width="400" cellpadding="0" cellspacing="0" role="presentation"
+               style="width:100%;max-width:400px;background:#ffffff;border-radius:4px;border:1px solid rgba(82,82,91,0.2);">
+
+          <!-- Card title -->
+          <tr>
+            <td style="padding:24px 24px 16px;text-align:center;">
+              {% if label %}
+              <p style="margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:{{ label_color or '#737373' }};">
+                {{ label }}
+              </p>
+              {% endif %}
+              <h2 style="margin:0;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:28px;line-height:1.25;color:#1a1a1a;letter-spacing:-0.3px;">
+                {% block title %}{% endblock %}
+              </h2>
+            </td>
+          </tr>
+
+          <!-- Card body -->
+          <tr>
+            <td style="padding:20px 24px 24px;border-top:1px solid rgba(82,82,91,0.15);background:rgba(250,250,250,0.8);border-radius:0 0 4px 4px;">
+              {% block content %}{% endblock %}
+            </td>
+          </tr>
+
+        </table>
+
+        <!-- Footer -->
+        <p style="margin:20px 0 0;font-size:12px;color:#a3a3a3;text-align:center;">
+          {% if owner_name %}© {% if owner_url %}<a href="{{ owner_url }}" style="color:#a3a3a3;text-decoration:none;" target="_blank">{{ owner_name }}</a>{% else %}{{ owner_name }}{% endif %}. {% endif %}{{ t("footer") }}
+        </p>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

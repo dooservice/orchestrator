@@ -1,0 +1,123 @@
+name: Release Orchestrator
+
+on:
+  push:
+    tags:
+      - "[0-9]*.[0-9]*.[0-9]*"
+  # Manual fallback: a tag push is a webhook, and webhooks are the first thing GitHub
+  # throttles during an Actions incident — a release can then be tagged with no run
+  # ever created. This dispatches through the REST API instead. Run it against the
+  # tag, never a branch: the version comes from GITHUB_REF_NAME.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The tests are not run again: `make bump` tags only a commit whose CI passed, and the
+# release commit changes nothing but the version.
+jobs:
+  build-and-release:
+    name: Build binary, Docker image and publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+      security-events: write
+      actions: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.11.14"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --frozen --extra postgres
+
+      - name: Build binary with PyInstaller
+        run: uv run pyinstaller --clean --noconfirm dooservice-orchestrator.spec
+
+      - name: Smoke test the binary
+        run: ./dist/dooservice-orchestrator/dooservice-orchestrator --help
+
+      - name: Pack the binary's folder
+        run: tar -C dist -czf dist/dooservice-orchestrator.tar.gz dooservice-orchestrator
+
+      - name: Extract version
+        id: tag
+        run: echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Extract changelog entry
+        id: changelog
+        run: |
+          VERSION="${{ steps.tag.outputs.version }}"
+          BODY=$(awk "/^## \[${VERSION}\]/{found=1; next} found && /^## /{exit} found{print}" CHANGELOG.md)
+          {
+            echo "body<<EOF"
+            echo "$BODY"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build and push Docker image
+        id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          tags: |
+            ghcr.io/dooservice/orchestrator:${{ steps.tag.outputs.version }}
+
+      - name: Vulnerabilities in the image
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/dooservice/orchestrator:${{ steps.tag.outputs.version }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: sarif
+          output: trivy.sarif
+
+      - if: always()
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-orchestrator
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3
+        with:
+          name: "${{ steps.tag.outputs.version }}"
+          body: |
+            ${{ steps.changelog.outputs.body }}
+
+            ---
+
+            ## Docker
+
+            ```bash
+            docker pull ghcr.io/dooservice/orchestrator:${{ steps.tag.outputs.version }}
+            ```
+          files: dist/dooservice-orchestrator.tar.gz

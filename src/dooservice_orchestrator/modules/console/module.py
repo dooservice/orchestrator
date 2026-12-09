@@ -1,0 +1,53 @@
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+
+from dooservice_kernel.events import Handler
+from dooservice_kernel.ports import Ports
+from dooservice_kernel.registry import Listener, Module
+from fastapi import FastAPI
+
+from dooservice_orchestrator.modules.bus.ports import JobTransport
+from dooservice_orchestrator.modules.projects.events import ProjectDeleted, ProjectsReconciled
+
+from .backup_router import ConsoleBackupController
+from .backup_sweeper import ConsoleBackupSweeper
+from .dependencies import ConsoleDependencies
+from .listener import ConsoleEventListener
+from .policy_router import ConsolePolicyController
+from .repository import ConsolePullRequestRepository, ConsoleSessionRepository
+from .router import ConsoleController
+
+
+class ConsoleModule(Module):
+    name = "console"
+    orm_model_modules = (
+        "dooservice_orchestrator.modules.console.models",
+        "dooservice_orchestrator.modules.console.policy",
+        "dooservice_orchestrator.modules.console.audit_models",
+    )
+
+    def subscriptions(self) -> Mapping[type, Handler]:
+        return {ProjectDeleted: self.project_deleted, ProjectsReconciled: self.projects_reconciled}
+
+    async def project_deleted(self, event: ProjectDeleted) -> None:
+        await ConsoleSessionRepository().forget_project(event.project_id)
+        await ConsolePullRequestRepository().forget_project(event.project_id)
+
+    async def projects_reconciled(self, event: ProjectsReconciled) -> None:
+        await ConsoleSessionRepository().forget_projects_except(event.existing)
+        await ConsolePullRequestRepository().forget_projects_except(event.existing)
+
+    def __init__(self) -> None:
+        self.routers = (
+            ConsoleController().router,
+            ConsolePolicyController().router,
+            ConsoleBackupController().router,
+        )
+
+    def listeners(self, app: FastAPI) -> Sequence[Listener]:
+        ports = Ports.of(app)
+        return (
+            ConsoleEventListener(ports.get(JobTransport), ConsoleSessionRepository(), ConsolePullRequestRepository()),
+            ConsoleBackupSweeper(ConsoleDependencies.build_console_backup(ports)),
+        )

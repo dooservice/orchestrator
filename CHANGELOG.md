@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to `dooservice-orchestrator` are documented here.
+
+## [24.112.0] — 2026-12-09
+
+### Changed
+- **The migrations start over.** The 137 migrations are now a single `0001_initial` that builds the same schema.
+- **Modules from other packages.** A package that offers modules under the `dooservice_kernel.modules` entry points is loaded at startup beside the orchestrator's own, with its tables in a schema and migrations of its own, its configuration sections and its commands under `dooservice-orchestrator <module>`.
+- **Every port such a module may fill has a default here** that limits nothing: `ProjectQuotaPort` (room for projects), `ProjectHoldPort` (holding a project), `OrgClosingPort` and `BackupLocationsPort`. A held project is refused with **423** (`project_on_hold`), and its `hold_stage` is the holding module's own word.
+- **Every published name points at its own server's address**: the heartbeat and the reconciliation move every name with its server.
+- **The root holds only the application.** Page cursors, always-sent responses, the caller's address and the web hardening come from kernel 0.8.0; the bus is a module; `database/` and `credentials/` are packages; the operator's commands keep their names.
+- **`dooservice_orchestrator.testing`**: the application with fakes at its boundaries, row factories, the route table and the pytest fixtures, for the tests of such a module.
+- The distribution is named `dooservice-orchestrator`.
+
+### Operator notes
+- A database on 24.111.0 is moved over at startup without touching any table: the old migrations are forgotten and the new ones recorded. A database on an older version is refused: deploy 24.111.0 first.
+- Going back to 24.111.0 afterwards needs the copy `deploy.sh` takes before migrating.
+- The footer of every email is signed with `[brand] owner_name`, linked to `owner_url`; both empty leave it without a name.

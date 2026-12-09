@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t("verification.title") }}{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 20px;font-size:14px;color:#737373;line-height:1.6;text-align:center;">
+  {{ t("verification.intro") }}
+  <strong style="color:#404040;">{{ t("verification.minutes") }}</strong>.
+</p>
+
+<!-- OTP digits -->
+<table cellpadding="0" cellspacing="0" role="presentation" style="margin:0 auto 20px;">
+  <tr>
+    {% for digit in code %}
+    <td style="width:44px;height:48px;text-align:center;vertical-align:middle;font-size:22px;font-weight:600;font-family:'Courier New',Courier,monospace;border:1px solid #d4d4d4;border-radius:4px;background:#ffffff;color:{{ primary_color }};{% if not loop.last %}padding-right:0;{% endif %}">
+      {{ digit }}
+    </td>
+    {% if not loop.last %}
+    <td style="width:8px;"></td>
+    {% endif %}
+    {% endfor %}
+  </tr>
+</table>
+
+<p style="margin:0;font-size:13px;color:#a3a3a3;text-align:center;line-height:1.5;">
+  {{ t("verification.ignore") }}
+</p>
+{% endblock %}

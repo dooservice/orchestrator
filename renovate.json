@@ -1,0 +1,22 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
+  ],
+  "schedule": ["before 6am on monday"],
+  "timezone": "UTC",
+  "automerge": false,
+  "dependencyDashboard": true,
+  "labels": ["dependencies"],
+  "git-submodules": {"enabled": true},
+  "lockFileMaintenance": {"enabled": true, "schedule": ["before 6am on monday"]},
+  "packageRules": [
+    {
+      "description": "Core, kernel and locales move with the platform's own releases, by hand",
+      "matchPackageNames": ["/^dooservice-/", "dooservice/locales"],
+      "enabled": false
+    }
+  ]
+}

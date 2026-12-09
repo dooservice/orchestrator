@@ -1,0 +1,9 @@
+# The default rules, minus the tests: their keys are made up for the tests and look real
+# on purpose. One commit is let through by its hash: the generic rule read the arguments of
+# a job dispatch, `access.agent_pk, access.agent_id`, as a key; no secret was ever in it.
+[extend]
+useDefault = true
+
+[allowlist]
+paths = ['''^tests/''']
+commits = ["3a7bc77ddfe72c83c703bc703634657656f12796"]

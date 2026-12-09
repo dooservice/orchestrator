@@ -1,0 +1,100 @@
+"""What a project runs, and changing it.
+
+One number is configurable — the production workers — and two things bound it: it
+never goes down while sessions are being served on it, and it never goes past what the
+machine has. Everything else on this screen is measured, not chosen.
+"""
+
+from __future__ import annotations
+
+from dooservice_orchestrator.modules.resources.models import ProjectResourcesModel
+from dooservice_orchestrator.testing.factories import Factory
+
+
+async def test_a_project_reports_its_size_beside_its_server(client, factory: Factory) -> None:
+    """Both figures on one response, because the question the screen exists to answer
+    is not "how big am I" but "can I be bigger"."""
+    user = await factory.signed_in_user("owner@example.com")
+    organization = await factory.org(user)
+    agent = await factory.agent(
+        region="eu", name="geo-1", mem_total_gb=16, mem_used_gb=4, disk_total_gb=200, disk_used_gb=20
+    )
+    project = await factory.project(user, agent, name="shop", org_id=organization.id, production_workers=2)
+
+    response = await client.get(f"/api/v2/resources/projects/{project.project_id}")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["production_workers"] == 2
+    assert body["memory_gb"] == 3.0
+    assert body["capacity"]["agent_name"] == "geo-1"
+    assert body["capacity"]["memory_free_gb"] == 12
+
+
+async def test_the_rungs_carry_their_cost_and_whether_they_fit(client, factory: Factory) -> None:
+    """A button that fails on press is worse than one drawn disabled: the customer
+    finds the ceiling either way, but only one of them tells them where it is."""
+    user = await factory.signed_in_user("owner@example.com")
+    organization = await factory.org(user)
+    agent = await factory.agent(region="eu", mem_total_gb=4, mem_used_gb=3, disk_total_gb=200, disk_used_gb=20)
+    project = await factory.project(user, agent, name="shop", org_id=organization.id, production_workers=1)
+
+    response = await client.get(f"/api/v2/resources/projects/{project.project_id}")
+
+    tiers = {tier["workers"]: tier for tier in response.json()["tiers"]}
+    assert tiers[2]["memory_gb"] == 3.0
+    assert tiers[2]["fits"], "1 GB free covers the 0.625 GB more that two workers take"
+    assert not tiers[8]["fits"], "five more gigabytes on a machine with one"
+
+
+async def test_growing_deploys_and_is_remembered(client, factory: Factory, fake_transport) -> None:
+    """The row and the machine move together. Recording four workers without telling
+    the agent leaves a screen that says four beside an instance running one."""
+    user = await factory.signed_in_user("owner@example.com")
+    organization = await factory.org(user)
+    agent = await factory.agent(region="eu", mem_total_gb=32, mem_used_gb=4, disk_total_gb=200, disk_used_gb=20)
+    project = await factory.project(user, agent, name="shop", org_id=organization.id)
+    fake_transport.replies["query.environments"] = {
+        "environments": [{"id": str(project.project_id), "mode": "production"}]
+    }
+
+    response = await client.put(
+        f"/api/v2/resources/projects/{project.project_id}/workers", json={"production_workers": 4}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["production_workers"] == 4
+    assert (await ProjectResourcesModel.get(project_id=project.project_id)).production_workers == 4
+    assert any(kind == "env.update_workers" for _, kind, _ in fake_transport.dispatches)
+
+
+async def test_more_than_the_machine_holds_is_refused_with_the_numbers(client, factory: Factory) -> None:
+    """409 rather than 402: nothing is wrong with the request or with who made it, and
+    the answer is a smaller instance or a bigger server."""
+    user = await factory.signed_in_user("owner@example.com")
+    organization = await factory.org(user)
+    agent = await factory.agent(region="eu", mem_total_gb=4, mem_used_gb=3.5, disk_total_gb=200, disk_used_gb=20)
+    project = await factory.project(user, agent, name="shop", org_id=organization.id)
+
+    response = await client.put(
+        f"/api/v2/resources/projects/{project.project_id}/workers", json={"production_workers": 8}
+    )
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "insufficient_capacity"
+
+
+async def test_workers_do_not_shrink(client, factory: Factory) -> None:
+    """Dropping workers strands the sessions they are serving. Growing is a restart
+    somebody chose; shrinking is one their customers notice."""
+    user = await factory.signed_in_user("owner@example.com")
+    organization = await factory.org(user)
+    agent = await factory.agent(region="eu", mem_total_gb=32, mem_used_gb=4, disk_total_gb=200, disk_used_gb=20)
+    project = await factory.project(user, agent, name="shop", org_id=organization.id, production_workers=4)
+
+    response = await client.put(
+        f"/api/v2/resources/projects/{project.project_id}/workers", json={"production_workers": 2}
+    )
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "workers_cannot_decrease"

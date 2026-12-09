@@ -1,0 +1,3 @@
+[submodule "src/dooservice_orchestrator/locales"]
+	path = src/dooservice_orchestrator/locales
+	url = https://github.com/dooservice/locales.git

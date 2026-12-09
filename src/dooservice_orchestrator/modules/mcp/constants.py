@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+#: The one OAuth scope of phase 1: reading what the panel shows.
+SCOPE_READ = "read"
+#: The scopes a client may ask for, and the one it gets when it asks for none.
+VALID_SCOPES = (SCOPE_READ,)
+DEFAULT_SCOPES = (SCOPE_READ,)
+
+#: How long an access token works: short, as the refresh token renews it.
+ACCESS_TOKEN_SECONDS = 3600
+#: How long a refresh token works without being used.
+REFRESH_TOKEN_SECONDS = 30 * 24 * 3600
+#: How long an authorization code waits to be exchanged, as OAuth recommends.
+CODE_SECONDS = 300
+#: How long a request waits for the person on the panel's consent page.
+REQUEST_SECONDS = 600
+
+#: Random bytes of every token, code and request id.
+SECRET_BYTES = 32
+#: What a token starts with, so a leaked one is recognised as Dooservice's.
+ACCESS_PREFIX = "dsa_"
+REFRESH_PREFIX = "dsr_"
+
+#: Calls a grant may make in a window, counted by every replica alike.
+CALLS_PER_WINDOW = 60
+CALL_WINDOW_SECONDS = 60
+
+#: The most log lines one call reads, and the default.
+MAX_LOG_LINES = 2000
+DEFAULT_LOG_LINES = 200
+#: The records an Odoo read returns when no limit is asked for, and the most it returns.
+DEFAULT_ODOO_ROWS = 80
+MAX_ODOO_ROWS = 500
+
+#: How long a workspace an agent opened is kept before it is taken away.
+WORKSPACE_SECONDS = 7 * 24 * 3600
+#: What a workspace's branch is called, as the server's agent names it.
+WORKSPACE_BRANCH = "dooservice/agent-{workspace}"
+WORKSPACE_BRANCH_ID_LENGTH = 8
+
+#: The log lines a failure is explained from, the useful ones kept, and those kept around each.
+FAILURE_LOG_LINES = 600
+FAILURE_EXCERPT_LINES = 150
+FAILURE_CONTEXT_LINES = 3
+#: What marks a line of Odoo's log worth reading when something failed.
+FAILURE_MARKS = (" ERROR ", " CRITICAL ", "Traceback (most recent call last)", "Error:", "Exception:")
+#: The most commits a failed deployment is shown to have brought.
+FAILURE_COMMITS = 30
+
+#: The most backups one call lists.
+MAX_BACKUPS = 50
+
+#: Jobs that change something an organization's agents may have running at once.
+MAX_JOBS_AT_ONCE = 5
+#: How long a job an agent sent is remembered: longer than any clone lives or any job runs.
+JOB_RECORD_SECONDS = 7 * 24 * 3600
+
+#: How long a proposal on production waits for a person.
+PROPOSAL_SECONDS = 24 * 3600
+#: The longest reason an agent gives for a proposal.
+MAX_REASON = 1000
+#: The panel page where a person decides a proposal.
+PROPOSAL_PATH = "/mcp/proposals/{proposal_id}"
+
+#: The panel page that asks the person for consent.
+CONSENT_PATH = "/oauth/authorize"
+#: Where the MCP endpoint answers on its host.
+MCP_PATH = "/mcp"
+
+#: How often expired requests, codes and tokens are pruned.
+PRUNE_SECONDS = 3600
+
+#: Bytes in a megabyte, as memory is counted.
+MEGABYTE = 1024 * 1024
+#: How long the server has to read a database's statistics.
+SLOWNESS_TIMEOUT_SECONDS = 60
+#: The heaviest tables shown beside the slow statements.
+SLOWNESS_TOP_TABLES = 5

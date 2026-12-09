@@ -1,0 +1,105 @@
+# dooservice orchestrator — example configuration.
+# Read from $DOOSERVICE_CONFIG (default data/config.toml). Unknown keys stop the boot.
+
+[brand]
+product_name = "dooservice"
+primary_color = "#2A7F8A"
+logo_url = "https://app.dooservice.sh/logo.svg"
+# Signs the footer of every email; empty leaves the footer without a name.
+owner_name = ""
+owner_url = ""
+
+[server]
+host = "0.0.0.0"
+port = 3000
+public_url = "https://api.dooservice.example"
+frontend_url = "https://app.dooservice.example"
+debug = false
+allow_signups = true
+
+[database]
+url = "sqlite:///data/orch.db"
+# Postgres (docs/SCALING.md): url = "postgres://orchestrator:SECRET@postgres:5432/orchestrator?maxsize=20"
+
+# More than one replica: needs Postgres, and `nats-self` run again after turning it on.
+# [cluster]
+# enabled = true
+# replica = ""                         # empty: the host name
+# leader_bucket = "dooservice-leader"
+# lease_seconds = 15
+
+[session]
+secret = "CHANGE-ME"
+ttl_seconds = 2592000
+cookie_secure = true
+cookie_samesite = "lax"
+
+[cors]
+origins = ["https://app.dooservice.example"]
+
+# Credentials and keys come from the deploy repo's bootstrap-nats-trust.sh.
+[nats]
+url = "nats://nats:4222"
+ws_url = "wss://nats.dooservice.example:9222"
+creds_path = "/data/nats/orchestrator.creds"
+account_signing_key = ""     # SA... from data/nats/account-signing-key.seed
+account_public_key = ""      # A...  from data/nats/account.public
+# Where agents are told to reach NATS from the internet, with every identity they are
+# handed: tls:// through the proxy, dialled TLS-first. Empty leaves each where it is.
+agent_url = "tls://nats.dooservice.example:4443"
+
+[auth.github]
+client_id = ""
+client_secret = ""
+
+# [auth.google]
+# client_id = ""
+# client_secret = ""
+
+# Repository access and push webhooks; a separate OAuth app from sign-in.
+[github]
+client_id = ""
+client_secret = ""
+webhook_secret = ""
+
+# Empty host disables email.
+[email]
+host = ""
+port = 587
+username = ""
+password = ""
+from_address = ""
+use_tls = true
+use_ssl = false
+
+# Empty base_domain disables domains and DNS records.
+[platform_domain]
+base_domain = "clientes.dooservice.example"
+secondary_domains = []
+acme_email = "ops@dooservice.example"
+acme_staging = false
+dashboard_enabled = false
+dashboard_domain = ""
+
+# provider: cloudflare_token | cloudflare_global_key
+[platform_domain.dns]
+provider = "cloudflare_token"
+cloudflare_api_token = ""
+# cloudflare_email = ""
+# cloudflare_global_key = ""
+
+# Each destination is one backup location, in order. No destinations keeps every
+# backup on its own server. `name` is permanent: renaming it orphans its copies.
+# [[platform_storage.destinations]]
+# name = "backups-1"
+# endpoint = "https://s3.dooservice.example"
+# access_key = ""
+# secret_key = ""
+# bucket = "dooservice-backups"
+# region = "us-east-1"
+
+# agent_nats_url is the address agents reach from the internet; empty disables
+# creating servers from the panel.
+[provisioning]
+install_script_url = "https://get.dooservice.sh/install.sh"
+agent_nats_url = "nats://nats.dooservice.example:4222"

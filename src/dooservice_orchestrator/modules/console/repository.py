@@ -18,6 +18,9 @@ class ConsoleSessionRepository:
     async def forget_projects_except(self, existing: frozenset[uuid.UUID]) -> None:
         await ConsoleSessionModel.exclude(project_id__in=list(existing)).delete()
 
+    async def forget_environments(self, environment_ids: frozenset[str]) -> None:
+        await ConsoleSessionModel.filter(environment_id__in=list(environment_ids)).delete()
+
     async def create(
         self,
         org_id: uuid.UUID | None,
@@ -88,6 +91,9 @@ class ConsolePullRequestRepository:
 
     async def forget_projects_except(self, existing: frozenset[uuid.UUID]) -> None:
         await ConsolePullRequestModel.exclude(project_id__in=list(existing)).delete()
+
+    async def forget_environments(self, environment_ids: frozenset[str]) -> None:
+        await ConsolePullRequestModel.filter(environment_id__in=list(environment_ids)).delete()
 
     async def record(self, session: ConsoleSession, branch: str, pull_request: PublishedPullRequest) -> None:
         await ConsolePullRequestModel.update_or_create(

@@ -12,6 +12,7 @@ from dooservice_orchestrator.database.pruning import TablePruning
 from dooservice_orchestrator.modules.agents.api import AgentReleases, AgentRepository
 from dooservice_orchestrator.modules.agents.events import AgentDeleted
 from dooservice_orchestrator.modules.alerts.ports import AlertRecipientPort
+from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved
 from dooservice_orchestrator.modules.notifications.api import EmailTemplates, Mailer
 from dooservice_orchestrator.modules.orgs.events import OrgDeleted
 from dooservice_orchestrator.modules.projects.events import ProjectDeleted, ProjectsReconciled
@@ -40,6 +41,7 @@ class AlertsModule(Module):
             ProjectsReconciled: self.projects_reconciled,
             OrgDeleted: self.org_deleted,
             AgentDeleted: self.agent_deleted,
+            EnvironmentRemoved: self.environment_removed,
         }
 
     async def project_deleted(self, event: ProjectDeleted) -> None:
@@ -53,6 +55,9 @@ class AlertsModule(Module):
 
     async def agent_deleted(self, event: AgentDeleted) -> None:
         await AlertForgetting().server(event.agent_pk)
+
+    async def environment_removed(self, event: EnvironmentRemoved) -> None:
+        await AlertForgetting().environments(frozenset({event.environment_id}))
 
     def __init__(self) -> None:
         self.routers = (AlertsController().router,)

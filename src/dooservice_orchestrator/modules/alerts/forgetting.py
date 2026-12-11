@@ -14,6 +14,9 @@ class AlertForgetting:
     async def organization(self, org_id: uuid.UUID) -> None:
         await self.events(AlertModel.filter(org_id=org_id))
 
+    async def environments(self, environment_ids: frozenset[str]) -> None:
+        await self.events(AlertModel.filter(environment_id__in=list(environment_ids)))
+
     @staticmethod
     async def events(query: QuerySet[AlertModel]) -> None:
         event_ids = [event.id for event in await query.only("id")]

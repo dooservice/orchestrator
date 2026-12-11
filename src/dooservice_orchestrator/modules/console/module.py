@@ -8,6 +8,7 @@ from dooservice_kernel.registry import Listener, Module
 from fastapi import FastAPI
 
 from dooservice_orchestrator.modules.bus.ports import JobTransport
+from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved
 from dooservice_orchestrator.modules.projects.events import ProjectDeleted, ProjectsReconciled
 
 from .backup_router import ConsoleBackupController
@@ -28,7 +29,11 @@ class ConsoleModule(Module):
     )
 
     def subscriptions(self) -> Mapping[type, Handler]:
-        return {ProjectDeleted: self.project_deleted, ProjectsReconciled: self.projects_reconciled}
+        return {
+            ProjectDeleted: self.project_deleted,
+            ProjectsReconciled: self.projects_reconciled,
+            EnvironmentRemoved: self.environment_removed,
+        }
 
     async def project_deleted(self, event: ProjectDeleted) -> None:
         await ConsoleSessionRepository().forget_project(event.project_id)
@@ -37,6 +42,14 @@ class ConsoleModule(Module):
     async def projects_reconciled(self, event: ProjectsReconciled) -> None:
         await ConsoleSessionRepository().forget_projects_except(event.existing)
         await ConsolePullRequestRepository().forget_projects_except(event.existing)
+
+    async def environment_removed(self, event: EnvironmentRemoved) -> None:
+        await self.forget_environments(frozenset({event.environment_id}))
+
+    @staticmethod
+    async def forget_environments(environment_ids: frozenset[str]) -> None:
+        await ConsoleSessionRepository().forget_environments(environment_ids)
+        await ConsolePullRequestRepository().forget_environments(environment_ids)
 
     def __init__(self) -> None:
         self.routers = (

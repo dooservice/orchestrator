@@ -5,7 +5,8 @@ that resolves nowhere: a deletion asked from the panel is a job, concluded when 
 arrives; the sweeper's waits for the server's answer. Only the name this platform published
 is withdrawn: names the agent reports, custom domains included, are never removed here. An
 expired temporary copy on a server with status pages keeps its name for a week; the sweeper
-withdraws it then.
+withdraws it then. Every module forgets the environment on `EnvironmentRemoved`, except the job
+history and the MCP jobs that count against quotas.
 """
 
 from __future__ import annotations

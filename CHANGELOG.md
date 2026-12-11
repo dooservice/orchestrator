@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [Unreleased]
+
+### Fixed
+- **A deleted environment leaves nothing behind**: its usage history, console sessions and pull requests, Connect links, alerts, storage figures and restore tests go with it, so "how it has grown" no longer draws it. Its off-site copies stay 30 days, in case the deletion was a mistake, and are then removed.
+- The daily reconcile clears what environments deleted before this release left behind.
+
+### Changed
+- Deleting a project takes its usage history too.
+
 ## [24.114.0] — 2026-12-09
 
 ### Changed

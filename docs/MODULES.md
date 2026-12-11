@@ -160,10 +160,10 @@ import graph; change the code, not this file. In boot order.
 - **Provides**: `CreationRoom`, `EnvironmentProjects`, `ProjectResourcesPort`, `UsagePort`
 - **Requires**: —
 - **Publishes**: —
-- **Consumes**: `OrgDeleted`, `ProjectDeleted`, `ProjectsReconciled`
+- **Consumes**: `EnvironmentsGone`, `OrgDeleted`, `ProjectDeleted`, `ProjectsReconciled`
 - **Config**: —
 - **Uses the api of**: agents, bus, identity, orgs, projects
-- **Names only the vocabulary of**: access, jobs
+- **Names only the vocabulary of**: access, environments, jobs
 
 ## jobs
 
@@ -182,10 +182,10 @@ import graph; change the code, not this file. In boot order.
 - **Provides**: `AuditAnchorStore`, `BackupHealth`, `BackupLocationsPort`, `BackupStorage`, `UnsealedDownloads`
 - **Requires**: `BackupLocationsPort`
 - **Publishes**: —
-- **Consumes**: `OrgDeleted`
+- **Consumes**: `EnvironmentRemoved`, `EnvironmentsGone`, `OrgDeleted`
 - **Config**: `[platform_storage]`
 - **Uses the api of**: agents, bus, jobs, nats_identity, orgs, projects, resources
-- **Names only the vocabulary of**: audit
+- **Names only the vocabulary of**: audit, environments
 
 ## audit
 
@@ -215,17 +215,17 @@ import graph; change the code, not this file. In boot order.
 - **Provides**: —
 - **Requires**: `AgentReleases`, `AlertRecipientPort`, `EmailTemplates`, `Mailer`
 - **Publishes**: `AlertChanged`
-- **Consumes**: `AgentDeleted`, `OrgDeleted`, `ProjectDeleted`, `ProjectsReconciled`
+- **Consumes**: `AgentDeleted`, `EnvironmentRemoved`, `EnvironmentsGone`, `OrgDeleted`, `ProjectDeleted`, `ProjectsReconciled`
 - **Config**: —
 - **Uses the api of**: agents, identity, notifications, orgs, projects, resources, storage
-- **Names only the vocabulary of**: audience
+- **Names only the vocabulary of**: audience, environments
 
 ## environments
 
 - **api.py**: `CloneEnvironmentRequest`, `DeploymentHistory`, `EnvironmentActions`, `EnvironmentBackups`, `EnvironmentConfigResponse`, `EnvironmentListing`, `EnvironmentLoadResponse`, `EnvironmentOwnership`, `EnvironmentSnapshots`, `TemporaryCopies`
 - **Provides**: `JobOutcomePort`, `ProjectSummaries`, `WorkerPort`
 - **Requires**: `AgentReleases`
-- **Publishes**: `EnvironmentChanged`, `EnvironmentRemoved`
+- **Publishes**: `EnvironmentChanged`, `EnvironmentRemoved`, `EnvironmentsGone`
 - **Consumes**: `ProjectDeleted`, `ProjectsReconciled`
 - **Config**: —
 - **Uses the api of**: access, agents, audit, bus, certificates, domains, identity, jobs, nats_identity, projects, resources, storage
@@ -237,10 +237,10 @@ import graph; change the code, not this file. In boot order.
 - **Provides**: —
 - **Requires**: —
 - **Publishes**: —
-- **Consumes**: `ProjectDeleted`, `ProjectsReconciled`
+- **Consumes**: `EnvironmentRemoved`, `EnvironmentsGone`, `ProjectDeleted`, `ProjectsReconciled`
 - **Config**: —
 - **Uses the api of**: agents, audit, bus, identity, jobs, nats_identity, orgs, projects
-- **Names only the vocabulary of**: access
+- **Names only the vocabulary of**: access, environments
 
 ## certificates
 
@@ -281,7 +281,7 @@ import graph; change the code, not this file. In boot order.
 - **Provides**: `ConnectKeys`
 - **Requires**: —
 - **Publishes**: —
-- **Consumes**: —
+- **Consumes**: `EnvironmentRemoved`, `EnvironmentsGone`
 - **Config**: —
 - **Uses the api of**: agents, audit, bus, domains, environments, identity, projects
 - **Names only the vocabulary of**: access

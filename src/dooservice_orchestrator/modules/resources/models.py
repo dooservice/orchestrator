@@ -12,7 +12,7 @@ from .domain import UsageReading
 class UsageDailyModel(Model):
     """Keyed on `{environment}:{day}` so each write is an upsert and the day's last beat stands.
 
-    Outlives its project and environment: it goes with its organization or by age.
+    Goes with its environment, project or organization, or by age.
     """
 
     id = fields.CharField(max_length=64, primary_key=True)

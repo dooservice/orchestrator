@@ -185,17 +185,17 @@ class UsageRepository:
         except ValueError:
             return
         await UsageCurrentModel.filter(environment_id=key).delete()
+        await UsageDailyModel.filter(environment_id=key).delete()
 
     async def forget_project(self, project_id: uuid.UUID) -> None:
-        """Live readings only: `usage_daily` is billed history and goes with the organization."""
         await UsageCurrentModel.filter(project_id=project_id).delete()
+        await UsageDailyModel.filter(project_id=project_id).delete()
 
     async def forget_projects_except(self, existing: frozenset[uuid.UUID]) -> None:
-        """Live readings only; `usage_daily` stays."""
         await UsageCurrentModel.exclude(project_id__in=list(existing)).delete()
+        await UsageDailyModel.exclude(project_id__in=list(existing)).delete()
 
     async def forget_org(self, org_id: uuid.UUID) -> None:
-        """Daily usage included."""
         await UsageCurrentModel.filter(org_id=org_id).delete()
         await UsageDailyModel.filter(org_id=org_id).delete()
 

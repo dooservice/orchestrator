@@ -58,7 +58,6 @@ class ResourcesModule(Module):
         }
 
     async def project_deleted(self, event: ProjectDeleted) -> None:
-        """Daily usage is history and stays."""
         await ProjectResources().forget_project(event.project_id)
         await UsageRepository().forget_project(event.project_id)
         await Reservations().forget_project(event.project_id)
@@ -68,7 +67,6 @@ class ResourcesModule(Module):
         await UsageRepository().forget_projects_except(event.existing)
 
     async def org_deleted(self, event: OrgDeleted) -> None:
-        """Daily usage goes too: the history is the organization's."""
         await UsageRepository().forget_org(event.org_id)
 
     def __init__(self) -> None:

@@ -120,7 +120,7 @@ class EnvironmentSnapshots:
         return await EnvironmentSnapshotModel.get_or_none(environment_id=environment_id)
 
     async def project_of(self, environment_id: str) -> uuid.UUID | None:
-        """Kept here, else in the last usage reading, else in the usage history, which outlives it."""
+        """Kept here, else in the last usage reading, else in the usage history."""
         key = self.key_of(environment_id)
         if key is None:
             return None

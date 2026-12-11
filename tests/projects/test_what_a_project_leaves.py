@@ -60,7 +60,7 @@ async def test_deleting_a_project_takes_its_alerts_and_console_sessions_too(
     assert await ConsoleSessionModel.filter(project_id=project.project_id).count() == 0
 
 
-async def test_the_daily_reconcile_clears_what_a_deletion_missed_and_keeps_the_usage_history(
+async def test_the_daily_reconcile_clears_what_a_deletion_missed_usage_history_included(
     app: FastAPI, factory: Factory
 ) -> None:
     owner = await factory.user("owner@example.com")
@@ -86,7 +86,7 @@ async def test_the_daily_reconcile_clears_what_a_deletion_missed_and_keeps_the_u
     assert await ConsoleSessionModel.filter(project_id=gone).count() == 0
     assert await AlertModel.filter(project_id=kept.project_id).count() == 1
     assert await ConsoleSessionModel.filter(project_id=kept.project_id).count() == 1
-    assert await UsageDailyModel.filter(project_id=gone).count() == 1
+    assert await UsageDailyModel.filter(project_id=gone).count() == 0
 
 
 async def test_with_no_project_at_all_the_reconcile_deletes_nothing(app: FastAPI, factory: Factory) -> None:

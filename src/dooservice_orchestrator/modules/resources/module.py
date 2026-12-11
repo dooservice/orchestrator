@@ -9,6 +9,7 @@ from fastapi import FastAPI
 
 from dooservice_orchestrator.database.pruning import TablePruning
 from dooservice_orchestrator.modules.agents.ports import UsagePort
+from dooservice_orchestrator.modules.environments.events import EnvironmentsGone
 from dooservice_orchestrator.modules.jobs.ports import CreationRoom, EnvironmentProjects
 from dooservice_orchestrator.modules.orgs.events import OrgDeleted
 from dooservice_orchestrator.modules.projects.api import ProjectRepository
@@ -55,6 +56,7 @@ class ResourcesModule(Module):
             ProjectDeleted: self.project_deleted,
             ProjectsReconciled: self.projects_reconciled,
             OrgDeleted: self.org_deleted,
+            EnvironmentsGone: self.environments_gone,
         }
 
     async def project_deleted(self, event: ProjectDeleted) -> None:
@@ -68,6 +70,9 @@ class ResourcesModule(Module):
 
     async def org_deleted(self, event: OrgDeleted) -> None:
         await UsageRepository().forget_org(event.org_id)
+
+    async def environments_gone(self, event: EnvironmentsGone) -> None:
+        await UsageRepository().forget_history(event.environment_ids)
 
     def __init__(self) -> None:
         self.routers = (ResourcesController().router,)

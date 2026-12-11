@@ -8,7 +8,7 @@ from dooservice_kernel.registry import Listener, Module
 from fastapi import FastAPI
 
 from dooservice_orchestrator.modules.bus.ports import JobTransport
-from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved
+from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved, EnvironmentsGone
 from dooservice_orchestrator.modules.projects.events import ProjectDeleted, ProjectsReconciled
 
 from .backup_router import ConsoleBackupController
@@ -33,6 +33,7 @@ class ConsoleModule(Module):
             ProjectDeleted: self.project_deleted,
             ProjectsReconciled: self.projects_reconciled,
             EnvironmentRemoved: self.environment_removed,
+            EnvironmentsGone: self.environments_gone,
         }
 
     async def project_deleted(self, event: ProjectDeleted) -> None:
@@ -45,6 +46,9 @@ class ConsoleModule(Module):
 
     async def environment_removed(self, event: EnvironmentRemoved) -> None:
         await self.forget_environments(frozenset({event.environment_id}))
+
+    async def environments_gone(self, event: EnvironmentsGone) -> None:
+        await self.forget_environments(event.environment_ids)
 
     @staticmethod
     async def forget_environments(environment_ids: frozenset[str]) -> None:

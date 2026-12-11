@@ -54,6 +54,11 @@ class JobRepository:
             status=str(JobState.RUNNING), stage=stage[:255], pct=max(0, min(pct, 100))
         )
 
+    @staticmethod
+    async def environments_completed(kind: JobKind) -> set[str]:
+        rows = await JobModel.filter(kind=str(kind), status=str(JobState.COMPLETED)).exclude(environment_id="")
+        return {row.environment_id for row in rows}
+
     async def prune(self) -> int:
         cutoff = datetime.now(UTC) - timedelta(days=FINISHED_JOBS_KEPT_DAYS)
         return await JobModel.filter(

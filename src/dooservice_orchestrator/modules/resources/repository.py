@@ -187,6 +187,9 @@ class UsageRepository:
         await UsageCurrentModel.filter(environment_id=key).delete()
         await UsageDailyModel.filter(environment_id=key).delete()
 
+    async def forget_history(self, environment_ids: frozenset[str]) -> None:
+        await UsageDailyModel.filter(environment_id__in=list(environment_ids)).delete()
+
     async def forget_project(self, project_id: uuid.UUID) -> None:
         await UsageCurrentModel.filter(project_id=project_id).delete()
         await UsageDailyModel.filter(project_id=project_id).delete()

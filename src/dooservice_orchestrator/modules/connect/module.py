@@ -8,7 +8,7 @@ from dooservice_kernel.ports import Ports
 from dooservice_kernel.registry import Module
 from fastapi import FastAPI
 
-from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved
+from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved, EnvironmentsGone
 
 from .keys import ConnectKeys
 from .models import ConnectionModel
@@ -24,10 +24,13 @@ class ConnectModule(Module):
         self.routers = (ConnectController().router,)
 
     def subscriptions(self) -> Mapping[type, Handler]:
-        return {EnvironmentRemoved: self.environment_removed}
+        return {EnvironmentRemoved: self.environment_removed, EnvironmentsGone: self.environments_gone}
 
     async def environment_removed(self, event: EnvironmentRemoved) -> None:
         await self.forget_environments(frozenset({event.environment_id}))
+
+    async def environments_gone(self, event: EnvironmentsGone) -> None:
+        await self.forget_environments(event.environment_ids)
 
     @staticmethod
     async def forget_environments(environment_ids: frozenset[str]) -> None:

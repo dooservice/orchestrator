@@ -12,7 +12,7 @@ from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.audit.ports import AuditAnchorStore
 from dooservice_orchestrator.modules.bus.ports import JobTransport
-from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved
+from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved, EnvironmentsGone
 from dooservice_orchestrator.modules.orgs.events import OrgDeleted
 
 from .agent_router import AgentBackupStorageController
@@ -62,10 +62,17 @@ class StorageModule(Module):
         self.departure = OrgDeparture()
 
     def subscriptions(self) -> Mapping[type, Handler]:
-        return {OrgDeleted: self.departure.org_deleted, EnvironmentRemoved: self.environment_removed}
+        return {
+            OrgDeleted: self.departure.org_deleted,
+            EnvironmentRemoved: self.environment_removed,
+            EnvironmentsGone: self.environments_gone,
+        }
 
     async def environment_removed(self, event: EnvironmentRemoved) -> None:
         await EnvironmentDeparture.forget(frozenset({event.environment_id}))
+
+    async def environments_gone(self, event: EnvironmentsGone) -> None:
+        await EnvironmentDeparture.forget(event.environment_ids)
 
     async def on_startup(self, app: FastAPI) -> None:
         """Copies go everywhere unless another module limits where."""

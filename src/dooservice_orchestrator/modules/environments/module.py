@@ -18,6 +18,7 @@ from dooservice_orchestrator.modules.resources.ports import WorkerPort
 from .backups_router import BackupsController
 from .deployments_router import DeploymentsController
 from .domains_router import DomainsController
+from .gone import GoneEnvironments
 from .image_router import EnvironmentImageController
 from .outcomes import EnvironmentOutcomes
 from .overview_router import ProjectOverviewController
@@ -52,9 +53,12 @@ class EnvironmentsModule(Module):
     async def projects_reconciled(self, event: ProjectsReconciled) -> None:
         await TemporaryCopies().forget_projects_except(event.existing)
         await EnvironmentSnapshots().forget_projects_except(event.existing)
+        if self.events is not None:
+            await GoneEnvironments(self.events).announce()
 
     async def on_startup(self, app: FastAPI) -> None:
         ports = Ports.of(app)
+        self.events = ports.get(Events)
         dispatcher = JobDispatcher(
             ports.get(JobTransport), JobRepository(), ports.get(AgentReleases), ports.get(Events)
         )
@@ -66,6 +70,7 @@ class EnvironmentsModule(Module):
         return (TemporaryCopiesSweeper(app),)
 
     def __init__(self) -> None:
+        self.events: Events | None = None
         self.routers = (
             EnvironmentsController().router,
             ProjectOverviewController().router,

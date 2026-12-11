@@ -14,6 +14,12 @@ class EnvironmentRemoved(msgspec.Struct, frozen=True):
     environment_id: str
 
 
+class EnvironmentsGone(msgspec.Struct, frozen=True):
+    """Daily, every environment a completed deletion removed: modules drop what they still keep of them."""
+
+    environment_ids: frozenset[str]
+
+
 class EnvironmentChanged(msgspec.Struct, frozen=True):
     """A job on the environment settled, so what is kept of it may have moved."""
 

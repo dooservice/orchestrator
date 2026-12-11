@@ -25,12 +25,7 @@ class EmailTemplates:
             "dooservice_orchestrator.modules.notifications", "templates"
         )
         self.environment = jinja2.Environment(loader=self.loader, autoescape=jinja2.select_autoescape(["html"]))
-        folder = resources.files("dooservice_orchestrator").joinpath("locales")
-        self.catalogs: dict[str, dict] = {
-            entry.name: json.loads(entry.joinpath(EMAILS_LOCALE).read_text(encoding="utf-8"))
-            for entry in folder.iterdir()
-            if entry.is_dir() and entry.joinpath(EMAILS_LOCALE).is_file()
-        }
+        self.catalogs: dict[str, dict] = self.catalogs_of("dooservice_orchestrator")
 
     def text(self, language: str, key: str, **values: object) -> str:
         for catalog in (self.catalogs.get(language, {}), self.catalogs[self.fallback]):
@@ -69,16 +64,32 @@ class EmailTemplates:
         return self.tagged(language, "account", headline), self.render("reset.html", language, code=code, label=label)
 
     def extended(self, package: str) -> EmailTemplates:
-        """The same words and brand, with the templates in `package`'s `templates` folder found
-        first: how a module installed apart writes its own emails on the platform's base."""
+        """The same brand, with the templates in `package`'s `templates` folder found first and the words in
+        its `locales/<language>/emails.json` added: how a module installed apart writes its own emails on the
+        platform's base."""
         templates = EmailTemplates.__new__(EmailTemplates)
         templates.brand = self.brand
-        templates.catalogs = self.catalogs
+        own = self.catalogs_of(package)
+        templates.catalogs = {
+            language: {**self.catalogs.get(language, {}), **own.get(language, {})}
+            for language in self.catalogs.keys() | own.keys()
+        }
         templates.loader = jinja2.ChoiceLoader([jinja2.PackageLoader(package, "templates"), self.loader])
         templates.environment = jinja2.Environment(
             loader=templates.loader, autoescape=jinja2.select_autoescape(["html"])
         )
         return templates
+
+    @staticmethod
+    def catalogs_of(package: str) -> dict[str, dict]:
+        folder = resources.files(package).joinpath("locales")
+        if not folder.is_dir():
+            return {}
+        return {
+            entry.name: json.loads(entry.joinpath(EMAILS_LOCALE).read_text(encoding="utf-8"))
+            for entry in folder.iterdir()
+            if entry.is_dir() and entry.joinpath(EMAILS_LOCALE).is_file()
+        }
 
     def date(self, language: str, value: datetime) -> str:
         return value.strftime("%m/%d/%Y" if language == self.fallback else "%d/%m/%Y")

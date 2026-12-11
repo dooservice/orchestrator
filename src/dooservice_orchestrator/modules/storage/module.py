@@ -12,16 +12,19 @@ from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.audit.ports import AuditAnchorStore
 from dooservice_orchestrator.modules.bus.ports import JobTransport
+from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved
 from dooservice_orchestrator.modules.orgs.events import OrgDeleted
 
 from .agent_router import AgentBackupStorageController
 from .backups.figures import StorageFigures
 from .backups.health import BackupHealth
 from .backups.keeper import StorageKeeper
+from .backups.released_copies import ReleasedCopies
 from .backups.restore_tests import RestoreTests
 from .backups.sweep import UploadSweep
 from .config import PlatformStorageConfig
 from .destinations import StorageDestinations
+from .environment_departure import EnvironmentDeparture
 from .exports.exports_router import AgentExportsController
 from .exports.filestore_router import AgentFilestoreController
 from .exports.unsealed_downloads import UnsealedDownloads, UnsealedDownloadsController
@@ -59,7 +62,10 @@ class StorageModule(Module):
         self.departure = OrgDeparture()
 
     def subscriptions(self) -> Mapping[type, Handler]:
-        return {OrgDeleted: self.departure.org_deleted}
+        return {OrgDeleted: self.departure.org_deleted, EnvironmentRemoved: self.environment_removed}
+
+    async def environment_removed(self, event: EnvironmentRemoved) -> None:
+        await EnvironmentDeparture.forget(frozenset({event.environment_id}))
 
     async def on_startup(self, app: FastAPI) -> None:
         """Copies go everywhere unless another module limits where."""
@@ -97,5 +103,6 @@ class StorageModule(Module):
                 UploadSweep(config.section(PlatformStorageConfig), BackupCopyRepository()),
                 StorageFigures(destinations),
                 RestoreTests(ports.get(JobTransport), AgentRepository()),
+                ReleasedCopies(ports.get(BackupStorage)),
             ),
         )

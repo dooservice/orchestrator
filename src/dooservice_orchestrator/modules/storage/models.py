@@ -42,7 +42,8 @@ class BackupCopyModel(Model):
     """One copy of one backup in one destination.
 
     `sha256` lets a copy be checked after the server that made it is gone. `sealed` means
-    the object is sealed with its organization's key.
+    the object is sealed with its organization's key. `released_at` is when its environment
+    was deleted.
     """
 
     id = fields.UUIDField(primary_key=True, default=uuid.uuid4)
@@ -56,6 +57,7 @@ class BackupCopyModel(Model):
     state = fields.CharField(max_length=16, default=str(CopyState.PENDING))
     sha256 = fields.CharField(max_length=64, default="", db_default="")
     sealed = fields.BooleanField(default=False, db_default=False)
+    released_at = fields.DatetimeField(null=True)
     created_at = fields.DatetimeField(auto_now_add=True)
     updated_at = fields.DatetimeField(auto_now=True)
 

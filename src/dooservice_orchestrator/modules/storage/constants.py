@@ -33,6 +33,8 @@ ORPHAN_AFTER = timedelta(days=7)
 #: How long the copies of a project that no longer exists stay after the last of them, in
 #: case it was removed by mistake. The same month a server gives the backups it still knows.
 LEFTOVER_COPIES_KEPT = timedelta(days=30)
+#: How long the copies of a deleted environment stay, in case it was deleted by mistake.
+RELEASED_COPIES_KEPT = timedelta(days=30)
 
 
 #: Size of each part of a multipart upload.

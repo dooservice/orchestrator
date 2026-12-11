@@ -1,4 +1,5 @@
-"""Daily: the sweep and the weight figures. Hourly: restore tests of servers in their Sunday window.
+"""Daily: the sweep, the weight figures and the copies of deleted environments. Hourly: restore
+tests of servers in their Sunday window.
 
 It wakes hourly and does what is due, so a restart only repeats what is safe to repeat.
 """
@@ -29,11 +30,16 @@ class Testing(Protocol):
     async def run(self, now: datetime) -> int: ...
 
 
+class Releasing(Protocol):
+    async def run(self, now: datetime) -> int: ...
+
+
 class StorageKeeper(Periodic):
-    def __init__(self, sweep: Sweeping, figures: Weighing, restore_tests: Testing) -> None:
+    def __init__(self, sweep: Sweeping, figures: Weighing, restore_tests: Testing, released: Releasing) -> None:
         self.sweep = sweep
         self.figures = figures
         self.restore_tests = restore_tests
+        self.released = released
         self.swept_on: date | None = None
         super().__init__("storage keeper", self.wake, every=WAKE_SECONDS, first_after=FIRST_WAKE_SECONDS)
 
@@ -46,6 +52,7 @@ class StorageKeeper(Periodic):
             self.swept_on = today
             await self.attempt("sweep", self.sweep.run(dry_run=False))
             await self.attempt("figures", self.figures.record(today))
+            await self.attempt("released copies", self.released.run(now))
         await self.attempt("restore tests", self.restore_tests.run(now))
 
     @staticmethod

@@ -106,7 +106,7 @@ class Counting:
 
 async def test_the_keeper_sweeps_once_a_day_and_offers_tests_every_hour() -> None:
     sweep, figures, tests = Counting(), Counting(), Counting()
-    keeper = StorageKeeper(sweep, figures, tests)
+    keeper = StorageKeeper(sweep, figures, tests, Counting())
     saturday = datetime(2026, 10, 10, 10, 0, tzinfo=UTC)
 
     for hour in range(26):

@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.116.0] — 2026-12-11
+
+### Changed
+- A module installed apart brings the words of its own emails in its `locales/<language>/emails.json`, on top of the platform's.
+
 ## [24.115.0] — 2026-12-11
 
 ### Fixed

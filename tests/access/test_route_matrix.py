@@ -39,9 +39,6 @@ class HeldProjects:
     async def stage_of(self, org_id: uuid.UUID, project_id: uuid.UUID) -> str | None:
         return "restricted" if project_id in self.held else None
 
-    async def stages_of(self, org_id: uuid.UUID, project_ids: list[uuid.UUID]) -> dict[uuid.UUID, str | None]:
-        return {project_id: await self.stage_of(org_id, project_id) for project_id in project_ids}
-
 
 @dataclass
 class Matrix:

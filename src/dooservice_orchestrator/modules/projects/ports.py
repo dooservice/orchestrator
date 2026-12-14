@@ -22,8 +22,6 @@ class ProjectHoldPort(Protocol):
 
     async def stage_of(self, org_id: uuid.UUID, project_id: uuid.UUID) -> str | None: ...
 
-    async def stages_of(self, org_id: uuid.UUID, project_ids: list[uuid.UUID]) -> dict[uuid.UUID, str | None]: ...
-
 
 class NoProjectQuota:
     """The default: an organization has room for any number of projects."""
@@ -37,9 +35,6 @@ class NoProjectHold:
 
     async def stage_of(self, org_id: uuid.UUID, project_id: uuid.UUID) -> str | None:
         return None
-
-    async def stages_of(self, org_id: uuid.UUID, project_ids: list[uuid.UUID]) -> dict[uuid.UUID, str | None]:
-        return dict.fromkeys(project_ids)
 
 
 class GitHubIntegrationPort(Protocol):

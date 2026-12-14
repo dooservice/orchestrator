@@ -45,9 +45,6 @@ class NameAvailabilityResponse(Schema):
 
 
 class ProjectResponse(Schema):
-    """`hold_stage` is the stage at which the project is held, or empty. Unrelated to
-    `locked`, which is set by hand."""
-
     id: uuid.UUID
     name: str
     odoo_version: str
@@ -60,7 +57,6 @@ class ProjectResponse(Schema):
     role: ProjectRole
     permissions: list[str]
     created_at: datetime
-    hold_stage: str | None = None
 
     @classmethod
     def from_mapping(
@@ -68,7 +64,6 @@ class ProjectResponse(Schema):
         mapping: ProjectAgent,
         role: ProjectRole,
         permissions: frozenset[Permission],
-        hold_stage: str | None = None,
     ) -> ProjectResponse:
         return cls(
             id=mapping.project_id,
@@ -83,7 +78,6 @@ class ProjectResponse(Schema):
             role=role,
             permissions=sorted(str(permission) for permission in permissions),
             created_at=mapping.created_at,
-            hold_stage=hold_stage,
         )
 
 

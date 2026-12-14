@@ -3,8 +3,7 @@ from __future__ import annotations
 from typing import Annotated
 import uuid
 
-from dooservice_kernel.ports import Ports
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 
 from dooservice_orchestrator.modules.access.api import AccessServiceDep
 from dooservice_orchestrator.modules.access.domain import Permission
@@ -23,7 +22,6 @@ from dooservice_orchestrator.modules.projects.names import ProjectNames
 from .dependencies import ProjectRepositoryDep, ProjectServiceDep
 from .domain import ProjectAccess
 from .guards import ProjectGuard
-from .ports import ProjectHoldPort
 from .schemas import (
     CreateProjectRequest,
     CreateProjectResponse,
@@ -70,7 +68,6 @@ class ProjectsController:
 
     async def list_projects(
         self,
-        request: Request,
         user_id: CurrentUserId,
         projects: ProjectRepositoryDep,
         access_service: AccessServiceDep,
@@ -84,14 +81,9 @@ class ProjectsController:
         mappings = [
             mapping for mapping in await projects.list_for_projects(list(standings)) if mapping.org_id == org_id
         ]
-        holds: ProjectHoldPort = Ports.of(request.app).get(ProjectHoldPort)
-        stages = await holds.stages_of(org_id, [mapping.project_id for mapping in mappings])
         return [
             ProjectResponse.from_mapping(
-                mapping,
-                standings[mapping.project_id].role,
-                standings[mapping.project_id].permissions,
-                stages.get(mapping.project_id),
+                mapping, standings[mapping.project_id].role, standings[mapping.project_id].permissions
             )
             for mapping in mappings
         ]

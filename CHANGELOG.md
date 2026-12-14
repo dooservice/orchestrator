@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.118.0] — 2026-12-14
+
+### Removed
+- `hold_stage` from projects and a project's overview, and `stages_of` from `ProjectHoldPort`: the module that holds a project says so in its own answers. A held project is still refused changes.
+
 ## [24.117.0] — 2026-12-14
 
 ### Changed

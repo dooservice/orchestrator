@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.117.0] — 2026-12-14
+
+### Changed
+- Locales: a restricted project, backups kept on the server and deleting an organization are worded without plans.
+
 ## [24.116.0] — 2026-12-11
 
 ### Changed

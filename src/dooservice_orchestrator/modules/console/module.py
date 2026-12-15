@@ -9,13 +9,16 @@ from fastapi import FastAPI
 
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved, EnvironmentsGone
+from dooservice_orchestrator.modules.jobs.events import JobChanged
 from dooservice_orchestrator.modules.projects.events import ProjectDeleted, ProjectsReconciled
+from dooservice_protocol import JobState
 
 from .backup_router import ConsoleBackupController
 from .backup_sweeper import ConsoleBackupSweeper
 from .dependencies import ConsoleDependencies
 from .listener import ConsoleEventListener
 from .policy_router import ConsolePolicyController
+from .production_backup import ProductionConsoleBackup
 from .repository import ConsolePullRequestRepository, ConsoleSessionRepository
 from .router import ConsoleController
 
@@ -34,7 +37,16 @@ class ConsoleModule(Module):
             ProjectsReconciled: self.projects_reconciled,
             EnvironmentRemoved: self.environment_removed,
             EnvironmentsGone: self.environments_gone,
+            JobChanged: self.job_changed,
         }
+
+    async def on_startup(self, app: FastAPI) -> None:
+        self.backups = ConsoleDependencies.build_console_backup(Ports.of(app))
+
+    async def job_changed(self, event: JobChanged) -> None:
+        """A production console may write as soon as the backup it opened with completes."""
+        if self.backups is not None and event.status in (JobState.COMPLETED, JobState.FAILED):
+            await self.backups.settled(event.job_id)
 
     async def project_deleted(self, event: ProjectDeleted) -> None:
         await ConsoleSessionRepository().forget_project(event.project_id)
@@ -56,6 +68,7 @@ class ConsoleModule(Module):
         await ConsolePullRequestRepository().forget_environments(environment_ids)
 
     def __init__(self) -> None:
+        self.backups: ProductionConsoleBackup | None = None
         self.routers = (
             ConsoleController().router,
             ConsolePolicyController().router,

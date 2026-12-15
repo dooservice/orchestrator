@@ -46,6 +46,11 @@ class ProductionConsoleBackup:
     async def current(session_id: uuid.UUID) -> ConsoleChangeGrantModel | None:
         return await ConsoleChangeGrantModel.filter(session_id=session_id).order_by("-created_at").first()
 
+    async def settled(self, job_id: uuid.UUID) -> None:
+        grant = await ConsoleChangeGrantModel.get_or_none(backup_job_id=job_id, state=GrantState.BACKING_UP)
+        if grant is not None:
+            await self.advance(grant)
+
     async def sweep(self) -> None:
         for grant in await ConsoleChangeGrantModel.filter(state__in=[GrantState.BACKING_UP, GrantState.ACTIVE]):
             try:

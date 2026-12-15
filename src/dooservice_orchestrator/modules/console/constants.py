@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-#: How often backups started for production consoles are checked.
-SWEEP_SECONDS = 10
+#: How often backups started for production consoles are checked, in case the news of one
+#: settling was missed; it normally arrives as the job settles.
+SWEEP_SECONDS = 120
 
 #: Written on the backup a production console starts on opening.
 BACKUP_DESCRIPTION = "Before a console on production"

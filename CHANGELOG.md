@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.121.1] — 2026-12-15
+
+### Fixed
+- Migration 0005 drops `agents.capabilities` in place: rebuilding the table failed on a database whose other tables point at agents, and the orchestrator never became ready.
+
 ## [24.121.0] — 2026-12-15
 
 ### Added

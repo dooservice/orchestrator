@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .adapters import OrgStandingAdapter
 from .dependencies import GitHubIntegrationDep, ProjectRepositoryDep
 from .guards import ProjectGuard
 from .repository import ProjectRepository
@@ -9,6 +10,7 @@ from .schemas import ProjectResponse
 
 __all__ = [
     "GitHubIntegrationDep",
+    "OrgStandingAdapter",
     "ProjectGuard",
     "ProjectRepository",
     "ProjectRepositoryDep",

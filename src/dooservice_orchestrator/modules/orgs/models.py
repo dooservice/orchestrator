@@ -3,6 +3,7 @@ from __future__ import annotations
 import uuid
 
 from tortoise import fields
+from tortoise.indexes import Index
 from tortoise.models import Model
 
 from .domain import Organization, OrgMember, OrgRole, ProjectScope
@@ -40,6 +41,7 @@ class OrgMemberModel(Model):
     class Meta(Model.Meta):
         table = "org_members"
         unique_together = (("org_id", "user_id"),)
+        indexes = (Index(fields=("user_id",)),)
 
     def to_struct(self) -> OrgMember:
         return OrgMember(

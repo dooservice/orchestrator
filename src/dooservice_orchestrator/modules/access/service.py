@@ -30,9 +30,6 @@ class AccessService:
         standing = await self.org_standing.floor_for(project_id, user_id)
         return standing.role if standing else None
 
-    async def roles_per_project(self, user_id: uuid.UUID) -> dict[ProjectId, ProjectRole]:
-        return {project_id: standing.role for project_id, standing in (await self.standings(user_id)).items()}
-
     async def standings(self, user_id: uuid.UUID) -> dict[ProjectId, ProjectStanding]:
         return await self.org_standing.floors_for(user_id)
 

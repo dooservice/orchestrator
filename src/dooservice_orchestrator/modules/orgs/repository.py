@@ -103,9 +103,11 @@ class OrgMemberRepository:
     async def remove_user(self, user_id: uuid.UUID) -> None:
         await OrgMemberModel.filter(user_id=user_id).delete()
 
-    async def list_for_user(self, user_id: uuid.UUID) -> list[OrgMember]:
-        models = await OrgMemberModel.filter(user_id=user_id).order_by("created_at").all()
-        return [model.to_struct() for model in models]
+    async def list_for_user(self, user_id: uuid.UUID, org_id: OrgId | None = None) -> list[OrgMember]:
+        query = OrgMemberModel.filter(user_id=user_id)
+        if org_id is not None:
+            query = query.filter(org_id=org_id)
+        return [model.to_struct() for model in await query.order_by("created_at")]
 
     async def set_role(
         self,

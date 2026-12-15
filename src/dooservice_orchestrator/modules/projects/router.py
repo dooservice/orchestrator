@@ -5,7 +5,6 @@ import uuid
 
 from fastapi import APIRouter, Depends
 
-from dooservice_orchestrator.modules.access.api import AccessServiceDep
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.agents.api import AgentReleasesDep
 from dooservice_orchestrator.modules.audit.api import ProjectActionsDep
@@ -19,6 +18,7 @@ from dooservice_orchestrator.modules.orgs.api import OrgServiceDep
 from dooservice_orchestrator.modules.orgs.domain import OrgRole
 from dooservice_orchestrator.modules.projects.names import ProjectNames
 
+from .adapters import OrgStandingAdapter
 from .dependencies import ProjectRepositoryDep, ProjectServiceDep
 from .domain import ProjectAccess
 from .guards import ProjectGuard
@@ -66,26 +66,14 @@ class ProjectsController:
         taken = await projects.name_exists(name) or await domains.is_taken(name)
         return NameAvailabilityResponse(available=not taken)
 
-    async def list_projects(
-        self,
-        user_id: CurrentUserId,
-        projects: ProjectRepositoryDep,
-        access_service: AccessServiceDep,
-        org_id: uuid.UUID,
-    ) -> list[ProjectResponse]:
+    async def list_projects(self, user_id: CurrentUserId, org_id: uuid.UUID) -> list[ProjectResponse]:
         """Projects reached by being named on them or by running their organization.
 
         `org_id` is required: there is no list spanning organizations.
         """
-        standings = await access_service.standings(user_id)
-        mappings = [
-            mapping for mapping in await projects.list_for_projects(list(standings)) if mapping.org_id == org_id
-        ]
         return [
-            ProjectResponse.from_mapping(
-                mapping, standings[mapping.project_id].role, standings[mapping.project_id].permissions
-            )
-            for mapping in mappings
+            ProjectResponse.from_mapping(mapping, standing.role, standing.permissions)
+            for mapping, standing in await OrgStandingAdapter().reached(user_id, org_id)
         ]
 
     async def create_project(

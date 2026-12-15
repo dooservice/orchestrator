@@ -12,7 +12,7 @@ from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.orgs.api import OrgMemberProjectRepository, OrgMemberRepository
 from dooservice_orchestrator.modules.orgs.domain import OrgMember, OrgRole
 
-from .domain import ProjectId
+from .domain import ProjectAgent, ProjectId
 from .repository import ProjectRepository
 
 
@@ -79,22 +79,28 @@ class OrgStandingAdapter:
         return self.standing(member)
 
     async def floors_for(self, user_id: uuid.UUID) -> dict[ProjectId, ProjectStanding]:
-        memberships = await self.org_members.list_for_user(user_id)
+        return {mapping.project_id: standing for mapping, standing in await self.reached(user_id)}
+
+    async def reached(
+        self, user_id: uuid.UUID, org_id: uuid.UUID | None = None
+    ) -> list[tuple[ProjectAgent, ProjectStanding]]:
+        """The projects the caller reaches, of one organization when given, each with its standing."""
+        memberships = await self.org_members.list_for_user(user_id, org_id)
         if not memberships:
-            return {}
+            return []
 
         selections = await self.selections.list_for_user(user_id)
         mappings = await self.projects.list_for_orgs([member.org_id for member in memberships])
         by_org = {member.org_id: member for member in memberships}
 
-        reached: dict[ProjectId, ProjectStanding] = {}
+        reached: list[tuple[ProjectAgent, ProjectStanding]] = []
         for mapping in mappings:
             member = by_org.get(mapping.org)
             if member is None:
                 continue
             if not member.reaches_every_project() and mapping.project_id not in selections.get(mapping.org, set()):
                 continue
-            reached[mapping.project_id] = self.standing(member)
+            reached.append((mapping, self.standing(member)))
         return reached
 
     def standing(self, member: OrgMember) -> ProjectStanding:

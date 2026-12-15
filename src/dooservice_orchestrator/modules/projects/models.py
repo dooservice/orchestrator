@@ -32,7 +32,7 @@ class ProjectAgentModel(Model):
 
     class Meta(Model.Meta):
         table = "project_agents"
-        indexes = (Index(fields=("agent_id",)),)
+        indexes = (Index(fields=("agent_id",)), Index(fields=("org_id",)))
 
     def to_struct(self) -> ProjectAgent:
         return ProjectAgent(

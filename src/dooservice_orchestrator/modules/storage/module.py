@@ -35,6 +35,7 @@ from .repository import BackupCopyRepository, OrgStorageRepository
 from .router import BackupStorageController
 from .service import BackupStorage
 from .vault.audit_anchors import RemoteAnchors
+from .vault.rules import VaultRules
 from .vault.sealing import BackupSealing
 
 
@@ -111,5 +112,6 @@ class StorageModule(Module):
                 StorageFigures(destinations),
                 RestoreTests(ports.get(JobTransport), AgentRepository()),
                 ReleasedCopies(ports.get(BackupStorage)),
+                VaultRules(destinations),
             ),
         )

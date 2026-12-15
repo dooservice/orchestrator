@@ -30,10 +30,18 @@ class Destination(msgspec.Struct):
     kept_days: int = 0
     area: str = ""
     locked_days: int = 0
+    files_kept_days: int = 0
+    files_locked_days: int = 0
+    writing: bool = True
 
     @property
     def vault(self) -> bool:
         return self.role == "vault"
+
+    @property
+    def generations(self) -> bool:
+        """A vault that keeps the filestore files of its copies, by generation."""
+        return self.vault and self.files_kept_days > 0
 
 
 class StoredDownload(msgspec.Struct):

@@ -38,7 +38,8 @@ class RemoteAnchors:
 
     @classmethod
     def of(cls, config: PlatformStorageConfig) -> RemoteAnchors:
-        return cls(StorageDestinations(config, OrgStorageRepository()).configured())
+        configured = StorageDestinations(config, OrgStorageRepository()).configured()
+        return cls([destination for destination in configured if destination.writing])
 
     @property
     def enabled(self) -> bool:

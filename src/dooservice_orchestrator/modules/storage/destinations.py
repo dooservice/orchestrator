@@ -31,8 +31,8 @@ class StorageDestinations:
         return [entry for entry in self.configured() if not entry.vault]
 
     def vaults(self) -> list[Destination]:
-        """Never counted as a location."""
-        return [entry for entry in self.configured() if entry.vault]
+        """The vaults written to. Never counted as a location."""
+        return [entry for entry in self.configured() if entry.vault and entry.writing]
 
     def configured(self) -> list[Destination]:
         return [
@@ -47,6 +47,9 @@ class StorageDestinations:
                 kept_days=entry.kept_days,
                 area=entry.area,
                 locked_days=entry.locked_days,
+                files_kept_days=entry.files_kept_days,
+                files_locked_days=entry.files_locked_days,
+                writing=entry.writing,
             )
             for entry in self.config.destinations
         ]

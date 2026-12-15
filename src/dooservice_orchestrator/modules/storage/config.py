@@ -4,6 +4,8 @@ from typing import ClassVar
 
 import msgspec
 
+from .constants import VAULT_GENERATION_SPAN
+
 
 class StorageDestinationConfig(msgspec.Struct, forbid_unknown_fields=True):
     """One place the platform keeps backups, and the credentials to write there.
@@ -16,6 +18,11 @@ class StorageDestinationConfig(msgspec.Struct, forbid_unknown_fields=True):
     `role` is `primary` (written to and pruned by retention) or `vault` (one weekly copy in a
     bucket that locks it and expires it after `kept_days`; never counted as a location).
     `area` is `eu`, `na`, `sa` or `ap`, never the provider. The bucket enforces `locked_days`.
+
+    A vault with `files_kept_days` keeps copies under `copies/` and filestore files under
+    `files/`, by generation; its bucket locks and expires `files/` after `files_locked_days`
+    and `files_kept_days`, which must outlast a copy made on a generation's last day. A vault
+    with `writing` false takes nothing new and is read until its bucket has expired it all.
     """
 
     name: str
@@ -28,10 +35,25 @@ class StorageDestinationConfig(msgspec.Struct, forbid_unknown_fields=True):
     kept_days: int = 35
     area: str = ""
     locked_days: int = 14
+    files_kept_days: int = 0
+    files_locked_days: int = 0
+    writing: bool = True
 
     def __post_init__(self) -> None:
         if self.role not in ("primary", "vault"):
             raise ValueError(f"storage destination {self.name!r}: role must be primary or vault, not {self.role!r}")
+        if self.role != "vault" and (self.files_kept_days or self.files_locked_days or not self.writing):
+            raise ValueError(f"storage destination {self.name!r}: only a vault keeps files or stops writing")
+        if self.files_kept_days and self.files_kept_days < self.kept_days + VAULT_GENERATION_SPAN:
+            raise ValueError(
+                f"storage destination {self.name!r}: files_kept_days must be at least"
+                f" {self.kept_days + VAULT_GENERATION_SPAN}, or a copy outlives its files"
+            )
+        if self.files_kept_days and self.files_locked_days < self.locked_days + VAULT_GENERATION_SPAN:
+            raise ValueError(
+                f"storage destination {self.name!r}: files_locked_days must be at least"
+                f" {self.locked_days + VAULT_GENERATION_SPAN}, or a locked copy's files are not"
+            )
 
 
 class PlatformStorageConfig(msgspec.Struct, forbid_unknown_fields=True):

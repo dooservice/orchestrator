@@ -71,6 +71,17 @@ FAILED_FORGOTTEN_AFTER = timedelta(days=7)
 #: Added to the kept days, so a copy is forgotten only once the vault has surely expired it.
 VAULT_EXPIRY_MARGIN = timedelta(days=1)
 
+#: Weeks a vault's filestore folder takes new files before the next generation's begins.
+VAULT_GENERATION_WEEKS = 4
+#: Days a copy may be made in after its generation began, and a day more for one under way at
+#: midnight: what a generation's files must outlive and outlock its copies by.
+VAULT_GENERATION_SPAN = VAULT_GENERATION_WEEKS * 7 + 1
+#: The root folders of a vault that keeps files, each with its own lock and expiry rule.
+VAULT_COPIES_FOLDER = "copies/"
+VAULT_FILES_FOLDER = "files/"
+#: A generation is named after the day it began.
+GENERATION_DATE_FORMAT = "%Y%m%d"
+
 #: Checked when the download starts; one under way is never cut.
 LINK_SECONDS = 600
 #: How long fetching a sealed object to unseal it for a download may take.

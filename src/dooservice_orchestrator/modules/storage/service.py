@@ -4,8 +4,9 @@ from datetime import UTC, datetime
 import logging
 import uuid
 
-from dooservice_protocol import BackupOrigin, VaultCopy
+from dooservice_protocol import ARCHIVE_SUFFIX, BackupOrigin, VaultCopy
 
+from .backup_name import BackupName
 from .constants import PLATFORM_LOCATION_SLOTS
 from .destinations import StorageDestinations
 from .domain import CustomerStorage, Destination, Location, ProjectHolding, StoredDownload
@@ -15,6 +16,7 @@ from .models import CopyState
 from .org_files import OrgFiles
 from .presign import PresignService
 from .repository import BackupCopyRepository, OrgStorageRepository
+from .vault.generations import VaultFolders
 from .vault.sealing import BackupSealing
 from .vault.vault import VaultPolicy
 
@@ -61,7 +63,8 @@ class BackupStorage:
 
         A signed copy that never finishes leaves a `pending` row rather than nothing. An empty
         list is a complete answer. The vault is added for the first nightly backup of the week
-        per environment; `vault` keeps it out (dump and file list) or keeps only it (its zip).
+        per environment; `vault` keeps it out or keeps only it (its zip). A dump and file list
+        goes only to a vault that keeps files, and only once the agent has sent them there.
         """
         if await self.copies.held_by_other(backup_id, org_id):
             raise BackupNotYoursError(backup_id)
@@ -69,17 +72,19 @@ class BackupStorage:
         targets = [] if vault == VaultCopy.ONLY else list(writing)
         if writing and vault != VaultCopy.APART:
             policy = VaultPolicy()
+            archive = BackupName(filename).ending == ARCHIVE_SUFFIX
             for place in self.destinations.vaults():
-                if await policy.wants(place, environment_id, filename):
+                if (place.generations or not archive) and await policy.wants(place, environment_id, filename):
                     targets.append(place)
         object_key = self.object_key_for(org_id, project_name, environment_name, filename)
 
         signed: list[dict] = []
         for destination in targets:
             sealed = self.sealing.seals(destination)
-            await self.copies.record(backup_id, environment_id, org_id, destination.name, object_key, sha256, sealed)
+            key = VaultFolders.copy_key(destination, object_key)
+            await self.copies.record(backup_id, environment_id, org_id, destination.name, key, sha256, sealed)
             try:
-                entry = await self.presign.sign_upload(destination, object_key, file_size)
+                entry = await self.presign.sign_upload(destination, key, file_size)
                 if sealed:
                     entry["seal_key"] = self.sealing.key_for(org_id)
                 signed.append(entry)

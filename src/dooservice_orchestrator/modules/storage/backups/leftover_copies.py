@@ -20,6 +20,7 @@ from ..constants import LEFTOVER_COPIES_KEPT
 from ..errors import CopiesNotRemovedError
 from ..models import BackupCopyModel, CopyState
 from ..service import BackupStorage
+from ..vault.generations import VaultFolders
 
 log = logging.getLogger(__name__)
 
@@ -56,7 +57,7 @@ class LeftoverCopies:
 
     @staticmethod
     def named(object_key: str) -> str:
-        parts = object_key.split("/")
+        parts = VaultFolders.unfoldered(object_key).split("/")
         return parts[2] if len(parts) > 2 else object_key
 
     @staticmethod

@@ -18,6 +18,7 @@ from dooservice_orchestrator.modules.jobs.service import JobDispatcher
 from dooservice_orchestrator.modules.nats_identity.config import NatsConfig
 from dooservice_orchestrator.modules.projects.repository import ProjectRepository
 from dooservice_orchestrator.modules.storage.models import BackupCopyModel
+from dooservice_orchestrator.modules.storage.vault.generations import VaultFolders
 from dooservice_protocol import JobKind
 
 log = logging.getLogger(__name__)
@@ -89,7 +90,7 @@ class AgentsCommands:
                 return
             server = next((row for row in await AgentRepository().list_all() if row.name == agent), None)
             copy = await BackupCopyModel.filter(project_id=wanted).first()
-            name = copy.object_key.split("/")[1] if copy else ""
+            name = VaultFolders.unfoldered(copy.object_key).split("/")[1] if copy else ""
             if server is None or not name:
                 print("No such server, or no record of that project's name. Nothing was sent.")
                 return

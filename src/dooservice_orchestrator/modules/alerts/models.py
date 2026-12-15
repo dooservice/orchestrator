@@ -1,12 +1,13 @@
-"""Append-only alert events: an `opened` row and later a separate `resolved` one; neither is rewritten.
+"""Alert events: an `opened` row and later a separate `resolved` one.
 
-Deduplication needs no mutation: a sweep skips a problem whose newest event for that
-subject and kind is already `opened`.
+The opened row also takes the time it was resolved, so what is open now is read from the
+rows without one rather than from the whole history.
 """
 
 from __future__ import annotations
 
 from tortoise import fields
+from tortoise.indexes import Index
 from tortoise.models import Model
 
 from .domain import AlertEvent, AlertState
@@ -28,9 +29,11 @@ class AlertModel(Model):
     occurred_at = fields.DatetimeField(db_index=True)
     notified_at = fields.DatetimeField(null=True)
     notified_count = fields.IntField(default=0)
+    resolved_at = fields.DatetimeField(null=True)
 
     class Meta(Model.Meta):
         table = "alerts"
+        indexes = (Index(fields=("state", "resolved_at")),)
 
     def to_event(self) -> AlertEvent:
         return AlertEvent(

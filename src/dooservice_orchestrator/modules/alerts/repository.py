@@ -21,10 +21,11 @@ class AlertRepository:
         return [row.to_event() for row in rows]
 
     async def prune(self) -> int:
+        """Both events of an episode resolved long ago go; an open one stays however old."""
         cutoff = datetime.now(UTC) - timedelta(days=RESOLVED_ALERTS_KEPT_DAYS)
-        old = await AlertModel.filter(state=str(AlertState.RESOLVED), occurred_at__lt=cutoff).values_list(
-            "id", flat=True
-        )
+        old = await AlertModel.filter(
+            Q(state=str(AlertState.RESOLVED), occurred_at__lt=cutoff) | Q(resolved_at__lt=cutoff)
+        ).values_list("id", flat=True)
         if not old:
             return 0
         await AlertDeliveryModel.filter(alert_id__in=old).delete()
@@ -40,23 +41,16 @@ class AlertRepository:
         """Keyed `{subject_id}:{kind}` like the detector's problems, so the sweep compares them directly."""
         return await self.still_open(AlertModel.filter(agent_id=agent_id))
 
+    async def open_per_server(self) -> dict[uuid.UUID, dict[str, AlertModel]]:
+        per_server: dict[uuid.UUID, dict[str, AlertModel]] = {}
+        for identity, opened in (await self.still_open(AlertModel.all())).items():
+            per_server.setdefault(opened.agent_id, {})[identity] = opened
+        return per_server
+
     @staticmethod
     async def still_open(query) -> dict[str, AlertModel]:
-        """`opened` events with nothing newer for the same subject and kind.
-
-        Derived from the history rather than an "is open" column, which would require rewriting rows.
-        """
-        newest: dict[str, tuple[str, str]] = {}
-        for row in await query.order_by("-occurred_at").values("id", "subject_id", "kind", "state"):
-            identity = f"{row['subject_id']}:{row['kind']}"
-            newest.setdefault(identity, (row["id"], row["state"]))
-
-        open_ids = {identity: event_id for identity, (event_id, state) in newest.items() if state == AlertState.OPENED}
-        if not open_ids:
-            return {}
-
-        events = {event.id: event for event in await AlertModel.filter(id__in=list(open_ids.values()))}
-        return {identity: events[event_id] for identity, event_id in open_ids.items() if event_id in events}
+        rows = await query.filter(state=str(AlertState.OPENED), resolved_at__isnull=True).order_by("occurred_at")
+        return {f"{row.subject_id}:{row.kind}": row for row in rows}
 
     async def settled_recently(self, agent_id: uuid.UUID, within_seconds: float) -> set[str]:
         """Recently resolved problems: a flap is still recorded but not mailed."""
@@ -65,9 +59,6 @@ class AlertRepository:
             agent_id=agent_id, state=str(AlertState.RESOLVED), occurred_at__gte=since
         ).values("subject_id", "kind")
         return {f"{row['subject_id']}:{row['kind']}" for row in rows}
-
-    async def open_without_server(self, existing: list[uuid.UUID]) -> list[AlertModel]:
-        return list((await self.still_open(AlertModel.exclude(agent_id__in=existing))).values())
 
     async def record(self, alert: Alert, org_id: uuid.UUID | None, state: AlertState) -> AlertModel:
         return await AlertModel.create(
@@ -87,6 +78,11 @@ class AlertRepository:
 
     async def resolve(self, opened: AlertModel) -> AlertModel:
         """A new event paired with `opened` by subject and kind; duration is the difference of their times."""
+        now = datetime.now(UTC)
+        await AlertModel.filter(
+            subject_id=opened.subject_id, kind=opened.kind, state=str(AlertState.OPENED), resolved_at__isnull=True
+        ).update(resolved_at=now)
+        opened.resolved_at = now
         return await AlertModel.create(
             id=uuid.uuid4().hex,
             state=str(AlertState.RESOLVED),
@@ -99,11 +95,11 @@ class AlertRepository:
             kind=opened.kind,
             subject=opened.subject,
             detail="",
-            occurred_at=datetime.now(UTC),
+            occurred_at=now,
         )
 
     async def mark_notified(self, event: AlertModel, recipients: int) -> None:
-        """The only write to an existing row, and only from null: delivery bookkeeping, not history."""
+        """Delivery bookkeeping, not history: written once, from null, like `resolved_at`."""
         event.notified_at = datetime.now(UTC)
         event.notified_count = recipients
         await event.save()

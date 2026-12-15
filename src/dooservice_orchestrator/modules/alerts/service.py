@@ -75,17 +75,18 @@ class AlertService:
         await GoneEnvironments(self.alerts).close()
         fleet = await self.agents.list_all()
         health = await self.backup_health()
+        open_now = await self.alerts.open_per_server()
         for agent in fleet:
             try:
-                sent += await self.check(agent, health)
+                sent += await self.check(agent, open_now.pop(agent.id, {}), health)
             except Exception:
                 log.exception("alert sweep failed for agent %s", agent.agent_id)
-        await self.close_for_removed_servers([agent.id for agent in fleet])
+        await self.close_for_removed_servers(open_now)
         return sent
 
-    async def close_for_removed_servers(self, existing: list[uuid.UUID]) -> None:
+    async def close_for_removed_servers(self, left: dict[uuid.UUID, dict[str, AlertModel]]) -> None:
         """Without this, alerts of a deleted server would stay open forever; nobody is mailed."""
-        for opened in await self.alerts.open_without_server(existing):
+        for opened in (event for server in left.values() for event in server.values()):
             await self.alerts.resolve(opened)
             log.info("closed the %s alert of %s, a server no longer registered", opened.kind, opened.subject)
 
@@ -95,7 +96,9 @@ class AlertService:
         rows = await UsageRepository.production_readings()
         return await self.backups.of([(str(row.environment_id), row.org_id) for row in rows])
 
-    async def check(self, agent, health: dict[str, EnvironmentBackups] | None = None) -> int:
+    async def check(
+        self, agent, already_open: dict[str, AlertModel], health: dict[str, EnvironmentBackups] | None = None
+    ) -> int:
         problems = self.detector.problems(agent)
         busy = self.detector.busy(agent, await MetricsHistory.since(agent.id, datetime.now(UTC) - BUSY_FOR))
         if busy is not None:
@@ -109,7 +112,6 @@ class AlertService:
             stopped = self.detector.stopped_on_purpose(running)
             problems += self.backup_detector.problems(str(agent.id), running, health or {}, datetime.now(UTC))
 
-        already_open = await self.alerts.open_on(agent.id)
         flapping = await self.alerts.settled_recently(agent.id, ALERT_QUIET_AFTER_RESOLVED_SECONDS)
         wrong_now = {problem.identity: problem for problem in problems}
         down = self.down(wrong_now, already_open)

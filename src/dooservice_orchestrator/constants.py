@@ -17,3 +17,10 @@ ORCHESTRATOR = Profile(
 
 #: The environment variable holding the configuration file's path.
 CONFIG_ENV_VAR = "DOOSERVICE_CONFIG"
+
+#: Routes a monitor polls; their successful answers are left out of the access log.
+QUIET_PATH_PREFIX = "/health/"
+#: Loggers that report every outgoing request at INFO; only their warnings are kept.
+CHATTY_LOGGERS = ("httpx",)
+#: A request whose answer takes this long to start is logged with its duration.
+SLOW_REQUEST_SECONDS = 1.0

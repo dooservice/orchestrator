@@ -21,6 +21,7 @@ from dooservice_orchestrator.modules.cluster.api import LeaderGatedRegistry
 from dooservice_orchestrator.modules.nats_identity import CredentialService
 from dooservice_orchestrator.modules.nats_identity.config import NatsConfig
 from dooservice_orchestrator.modules.registry import OrchestratorModules
+from dooservice_orchestrator.request_logs import RequestLogs
 
 
 class OrchestratorSettings:
@@ -78,4 +79,5 @@ class OrchestratorApplication(ApplicationBuilder):
         ports.provide(JobTransport, self.transport)
         ports.provide(CredentialService, self.credentials)
         BusProblems().register(app)
+        RequestLogs.install(app)
         return app

@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.120.0] — 2026-12-15
+
+### Added
+- `POST /projects/{id}/environments/{env}/actions/restart` and the MCP tool `restart_environment`: restart an environment without rebuilding it. A server whose agent does not announce `env/restart` answers `restart_unsupported`.
+
+### Changed
+- Core 3.66.0.
+- Locales: texts the panel no longer shows are gone.
+
 ## [24.119.0] — 2026-12-15
 
 ### Fixed

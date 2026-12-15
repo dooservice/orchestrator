@@ -25,34 +25,42 @@ class AgentRepository:
 
     async def update_from_heartbeat(self, agent_id: str, telemetry: dict) -> Agent | None:
         """None for an agent nobody enrolled: a heartbeat never creates a row or sets ownership."""
-        updated = await AgentModel.filter(agent_id=agent_id).update(last_seen=datetime.now(UTC), **telemetry)
-        if updated == 0:
+        model = await AgentModel.get_or_none(agent_id=agent_id)
+        if model is None:
             return None
-        await self.track_backup_failure(agent_id, telemetry["last_backup_ok"], telemetry["last_backup_at"])
-        await self.track_infrastructure(agent_id, telemetry["infrastructure"])
-        return await self.find_by_agent_id(agent_id)
+        now = datetime.now(UTC)
+        changes = {
+            **telemetry,
+            "last_seen": now,
+            "backup_failing_since": self.backup_failing_since(
+                model.backup_failing_since, telemetry["last_backup_ok"], telemetry["last_backup_at"], now
+            ),
+            "infrastructure_down_since": self.infrastructure_down_since(
+                model.infrastructure_down_since, telemetry["infrastructure"], now
+            ),
+        }
+        await AgentModel.filter(id=model.id).update(**changes)
+        model.update_from_dict(changes)
+        return model.to_struct()
 
     @staticmethod
-    async def track_backup_failure(agent_id: str, ok: bool | None, started_at: datetime | None) -> None:
+    def backup_failing_since(
+        since: datetime | None, ok: bool | None, started_at: datetime | None, now: datetime
+    ) -> datetime | None:
         """Set once, at the start of the first failed backup, so a backup in progress
         (reported not ok) does not move it. Cleared by a success or by no backup."""
-        rows = AgentModel.filter(agent_id=agent_id)
         if ok is not False:
-            await rows.update(backup_failing_since=None)
-            return
-        first_failure = started_at or datetime.now(UTC)
-        await rows.filter(backup_failing_since__isnull=True).update(backup_failing_since=first_failure)
+            return None
+        return since or started_at or now
 
     @staticmethod
-    async def track_infrastructure(agent_id: str, reported: str) -> None:
+    def infrastructure_down_since(since: datetime | None, reported: str, now: datetime) -> datetime | None:
         """Set when a shared container is first seen down, cleared once all are up again, so a
         container swapped in a maintenance window is not mistaken for one that is down."""
-        rows = AgentModel.filter(agent_id=agent_id)
         states = json.loads(reported) if reported else {}
         if all(state in INFRASTRUCTURE_UP for state in states.values()):
-            await rows.update(infrastructure_down_since=None)
-            return
-        await rows.filter(infrastructure_down_since__isnull=True).update(infrastructure_down_since=datetime.now(UTC))
+            return None
+        return since or now
 
     async def set_early_updates(self, agent_pk: AgentPk, early: bool) -> Agent:
         updated = await AgentModel.filter(id=agent_pk).update(early_updates=early)

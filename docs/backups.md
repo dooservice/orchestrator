@@ -9,7 +9,7 @@ delete for a while, and zero errors on restore, checked every week.
 |---|---|---|---|
 | Agent disk | Fast restores | The last nightly (if more than a third of the disk is free), development pre-deploys and what has not uploaded yet | The agent, only what is confirmed remote |
 | `primary` destination (B2) | Full history | 7 daily, 4 weekly, 3 monthly, production pre-deploys for 24 h and 3 manual | The orchestrator, only once the bucket confirms |
-| `vault` destination (R2) | Last resort | The first nightly of each week | Nobody: the bucket locks it 14 days and expires it at 35 |
+| `vault` destination (R2) | Last resort | The first nightly of each week, with its filestore files | Nobody: the bucket locks and expires each folder by its own rule |
 
 ## Retention
 
@@ -26,6 +26,29 @@ The agent applies it every hour to every active environment.
 - **Confirmed deletion:** a remote copy that cannot be deleted stays registered and the
   next round tries again.
 - **Upload retries:** a copy that did not upload is sent again every hour for 24 h.
+
+## The vault
+
+A vault with `files_kept_days` keeps two root folders, each with its own rule in the bucket:
+
+| Folder | Holds | Lock | Expiry |
+|---|---|---|---|
+| `copies/<org>/<project>/<environment>/<month>/` | the weekly copy: a dump and file list (`.tar`), or a zip from an agent without `backup/vault-files` | `locked_days` (14) | `kept_days` (35) |
+| `files/<org>/<project>/<environment>/g<YYYYMMDD>/<dd>/<sha1>` | the filestore files of a generation | `files_locked_days` (43) | `files_kept_days` (64) |
+
+A generation lasts 4 weeks and begins on a Monday that differs by environment. Its first
+copy sends every file, the next three only the new ones. Lock and expiry count from each
+object's upload, so the files must outlast a copy made on the generation's last day, plus a
+day for one under way at midnight: `files_kept_days ≥ kept_days + 29` and
+`files_locked_days ≥ locked_days + 29`, checked when the configuration is read. The
+orchestrator signs every file upload with its SHA-1, so the bucket refuses content that does
+not match the name. The orchestrator reads the bucket's lifecycle rules soon after it starts
+and daily, and logs an error when they differ; R2's lock rules are not readable through the
+S3 API and are checked by hand.
+
+Restoring needs only the vault: `tools/restore_vault.py` with a read-only key lists an
+environment's copies and brings one back as `base.dump`, `dump.sql` and `filestore/`, or as
+the zip Odoo restores.
 
 ## Orchestrator rounds
 
@@ -60,29 +83,36 @@ role = "primary"
 area = "eu"
 
 [[platform_storage.destinations]]
-name = "dooservice-backups-us-v1"
+name = "<vault-bucket>"
 endpoint = "https://<account>.r2.cloudflarestorage.com"
 access_key = "…"
 secret_key = "…"
-bucket = "dooservice-backups-us-v1"
+bucket = "<vault-bucket>"
 region = "auto"
 role = "vault"
 kept_days = 35
 locked_days = 14
+files_kept_days = 64
+files_locked_days = 43
 area = "na"
 ```
 
 A destination's `name` is written on every copy: never change it. `area` is what the
-panel shows (`eu`, `na`, `sa`, `ap`); the provider never is. `locked_days` is only shown:
-the bucket enforces the lock and must match.
+panel shows (`eu`, `na`, `sa`, `ap`); the provider never is. The `*_days` are what the
+bucket enforces and must match it. A vault being replaced stays listed with
+`writing = false`: nothing new goes there, its copies can still be restored, and it is
+removed once its bucket has expired them all.
 
 ### At each provider
 
 - **B2 (primary):** *Lifecycle Settings* → keep prior versions for **7** days; *Caps &
   Alerts* → storage $0.50/day, download $1/day.
-- **R2 (vault):** Standard class, no jurisdiction; bucket lock of 14 days on the whole
-  bucket; lifecycle deletes objects at 35 days and aborts incomplete uploads at 1 day; an
-  API key with *Object Read & Write* on that bucket only.
+- **R2 (vault):** Standard class, no jurisdiction. Bucket lock rules: prefixes `copies/` and
+  `audit-anchors/` 14 days, prefix `files/` 43 days. Lifecycle: prefixes `copies/` and
+  `audit-anchors/` delete at 35 days, prefix `files/` at 64 days, and incomplete multipart
+  uploads abort at 1 day. An API key with
+  *Object Read & Write* on that bucket only, for the orchestrator, and one with *Object Read
+  only* kept apart for `tools/restore_vault.py`.
 
 ### Sealing (`seal_key`)
 

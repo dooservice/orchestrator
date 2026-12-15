@@ -97,6 +97,17 @@ cloudflare_api_token = ""
 # secret_key = ""
 # bucket = "dooservice-backups"
 # region = "us-east-1"
+#
+# A vault: one weekly copy per environment in a bucket that locks and expires it. With
+# files_* it keeps the filestore files too, under files/, and copies under copies/; each
+# folder needs its own lock and lifecycle rule in the bucket (see docs/backups.md).
+# [[platform_storage.destinations]]
+# name = "vault-1"
+# role = "vault"
+# kept_days = 35
+# locked_days = 14
+# files_kept_days = 64
+# files_locked_days = 43
 
 # agent_nats_url is the address agents reach from the internet; empty disables
 # creating servers from the panel.

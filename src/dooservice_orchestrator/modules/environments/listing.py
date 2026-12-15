@@ -13,7 +13,6 @@ import uuid
 
 import msgspec
 
-from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.bus.api import AgentQueries
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess
 from dooservice_orchestrator.modules.resources.api import AgentUsageRepository, UsageRepository
@@ -95,9 +94,8 @@ class KeptEnvironments:
 
 
 class EnvironmentListing:
-    def __init__(self, queries: AgentQueries, agents: AgentRepository, snapshots: EnvironmentSnapshots) -> None:
+    def __init__(self, queries: AgentQueries, snapshots: EnvironmentSnapshots) -> None:
         self.queries = queries
-        self.agents = agents
         self.snapshots = snapshots
 
     @staticmethod
@@ -141,7 +139,7 @@ class EnvironmentListing:
     async def listing(self, access: ProjectAccess, live: bool) -> EnvironmentListResponse:
         if live:
             return await self.asked(access, timeout=None)
-        online = (await self.agents.get(access.agent_pk)).online
+        online = access.agent.online
         if online:
             try:
                 return await self.asked(access, timeout=LIVE_LISTING_TIMEOUT_SECONDS)

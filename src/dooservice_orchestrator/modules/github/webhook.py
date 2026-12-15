@@ -74,7 +74,7 @@ class WebhookService:
             log.info("webhook: %s is held, nothing deployed", link.project_id)
             return []
         agent = await self.agents.get(mapping.agent_id)
-        access = ProjectAccess.of_owner(mapping, agent.id, agent.agent_id)
+        access = ProjectAccess.of_owner(mapping, agent)
         reading = await self.code_reading.for_branch(access, branch)
 
         return await self.deployments.send(access, branch, after_commit, reading)

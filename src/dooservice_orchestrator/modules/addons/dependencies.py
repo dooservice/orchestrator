@@ -8,7 +8,7 @@ from dooservice_kernel.ports import Ports
 from fastapi import Depends, Request
 
 from dooservice_orchestrator.credentials.tokens import TokenCipher
-from dooservice_orchestrator.modules.agents.api import AgentReleases, AgentRepository
+from dooservice_orchestrator.modules.agents.api import AgentReleases
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.github.api import (
     GitHubApiClient,
@@ -33,7 +33,6 @@ class AddonsDependencies:
             GitHubApiClient(config.section(GitHubConfig).client_id, config.section(GitHubConfig).client_secret),
             GitHubLinkRepository(),
             GitHubTokenRepository(Ports.of(app).get(TokenCipher)),
-            AgentRepository(),
             GitHubAppTokens(config.section(GitHubConfig)),
         )
 

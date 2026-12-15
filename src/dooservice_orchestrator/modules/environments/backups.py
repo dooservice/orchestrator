@@ -78,7 +78,7 @@ class EnvironmentBackups:
             items=[self.described(backup, copies.get(str(backup.id), [])) for backup in shown],
             next_before=PageCursor(moment=self.moment(last), key=str(last.id)).encoded() if last else None,
             last_check=RestoreCheckResponse.model_validate(last_check) if last_check else None,
-            origins=(await self.agents.get(access.agent_pk)).can(AgentCapability.BACKUP_ORIGIN),
+            origins=access.agent.can(AgentCapability.BACKUP_ORIGIN),
             unavailable=unavailable,
         )
 

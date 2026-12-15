@@ -7,13 +7,13 @@ import uuid
 from dooservice_kernel.ports import Ports
 from fastapi import FastAPI, Request
 
-from dooservice_orchestrator.modules.access.api import AccessService, AccessServiceDep
+from dooservice_orchestrator.modules.access.api import AccessService
 from dooservice_orchestrator.modules.access.domain import Permission
+from dooservice_orchestrator.modules.access.errors import ProjectNotFoundError
 from dooservice_orchestrator.modules.access.ports import OrgStandingPort
-from dooservice_orchestrator.modules.agents.api import AgentRepository, AgentRepositoryDep
+from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.identity.api import CurrentUserId
 
-from .dependencies import ProjectRepositoryDep
 from .domain import ProjectAccess, ProjectAgent
 from .errors import ProjectLockedError, ProjectOnHoldError
 from .ports import ProjectHoldPort
@@ -23,7 +23,8 @@ ProjectAccessDependency = Callable[..., Coroutine[Any, Any, ProjectAccess]]
 
 
 class ProjectGuard:
-    """Authorizes a permission and resolves the project's mapping and agent.
+    """Authorizes a permission and resolves the project's mapping and agent. Someone with no way
+    in gets the same 404 as an unknown project, so existence cannot be probed.
 
     A held project is refused every permission in `changes` with 423. Reading, downloading
     backups and deleting stay: the data is the customer's.
@@ -46,19 +47,8 @@ class ProjectGuard:
 
     @staticmethod
     def require(permission: Permission, unlocked: bool = False) -> ProjectAccessDependency:
-        async def authorize(
-            project_id: uuid.UUID,
-            request: Request,
-            user_id: CurrentUserId,
-            access_service: AccessServiceDep,
-            projects: ProjectRepositoryDep,
-            agents: AgentRepositoryDep,
-        ) -> ProjectAccess:
-            membership = await access_service.resolve(project_id, user_id, permission)
-            mapping = await projects.get(project_id)
-            await ProjectGuard.admit(request.app, mapping, permission, unlocked)
-            agent = await agents.get(mapping.agent_id)
-            return ProjectAccess(membership=membership, mapping=mapping, agent_pk=agent.id, agent_id=agent.agent_id)
+        async def authorize(project_id: uuid.UUID, request: Request, user_id: CurrentUserId) -> ProjectAccess:
+            return await ProjectGuard.resolve(request.app, project_id, user_id, permission, unlocked)
 
         return authorize
 
@@ -66,12 +56,15 @@ class ProjectGuard:
     async def resolve(
         app: FastAPI, project_id: uuid.UUID, user_id: uuid.UUID, permission: Permission, unlocked: bool = False
     ) -> ProjectAccess:
-        """The same answer as the route guard, for callers outside a route: MCP, an approval."""
-        membership = await AccessService(Ports.of(app).get(OrgStandingPort)).resolve(project_id, user_id, permission)
-        mapping = await ProjectRepository().get(project_id)
+        """For a route through `require`, and for callers outside one: MCP, an approval."""
+        mapping = await ProjectRepository().find(project_id)
+        if mapping is None:
+            raise ProjectNotFoundError(str(project_id))
+        access = AccessService(Ports.of(app).get(OrgStandingPort))
+        membership = await access.resolve_in(mapping.org_id, project_id, user_id, permission)
         await ProjectGuard.admit(app, mapping, permission, unlocked)
         agent = await AgentRepository().get(mapping.agent_id)
-        return ProjectAccess(membership=membership, mapping=mapping, agent_pk=agent.id, agent_id=agent.agent_id)
+        return ProjectAccess(membership=membership, mapping=mapping, agent=agent)
 
     @staticmethod
     async def admit(app: FastAPI, mapping: ProjectAgent, permission: Permission, unlocked: bool = False) -> None:

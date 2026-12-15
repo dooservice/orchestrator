@@ -201,7 +201,7 @@ class ProjectService:
                 project_id, user_id, repo_full_name, repo_id, default_branch, reply.get("public_key")
             )
             reading = await self.code_reading.for_branch(
-                ProjectAccess.of_owner(await self.projects.get(project_id), agent.id, agent.agent_id),
+                ProjectAccess.of_owner(await self.projects.get(project_id), agent),
                 linked.default_branch if linked else default_branch,
             )
 

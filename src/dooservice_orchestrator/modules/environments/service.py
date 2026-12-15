@@ -6,7 +6,6 @@ import uuid
 from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
 
-from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.certificates.api import BackgroundIssuing, CertificateService
 from dooservice_orchestrator.modules.domains.domain import HostnameOwner
@@ -40,7 +39,6 @@ class EnvironmentService:
         github: GitHubIntegrationPort,
         dispatcher: JobDispatcher,
         domains: PlatformDomainsPort,
-        agents: AgentRepository,
         code_reading: CodeReadingPort,
         certificates: CertificateService | None = None,
     ) -> None:
@@ -49,7 +47,6 @@ class EnvironmentService:
         self.code_reading = code_reading
         self.dispatcher = dispatcher
         self.domains = domains
-        self.agents = agents
         self.capacity = AgentCapacity()
         self.issuing = BackgroundIssuing(certificates)
         self.snapshots = EnvironmentSnapshots()
@@ -62,7 +59,6 @@ class EnvironmentService:
             ports.get(GitHubIntegrationPort),
             JobDispatcher.of(app),
             ports.get(PlatformDomainsPort),
-            AgentRepository(),
             ports.get(CodeReadingPort),
             ports.get(CertificateService),
         )
@@ -80,7 +76,7 @@ class EnvironmentService:
         """The DNS record is created before the container exists: Traefik asks for a certificate as soon
         as it appears, and an HTTP-01 challenge on an unresolvable name fails and backs off.
         """
-        agent = await self.agents.get(access.agent_pk)
+        agent = access.agent
         fqdn = await self.domains.publish(
             self.domains.environment_name(project_name, mode, environment_id),
             agent.server_ip,

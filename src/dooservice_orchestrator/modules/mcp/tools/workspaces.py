@@ -214,7 +214,7 @@ class WorkspaceTools:
 
     @staticmethod
     async def reachable(access: ProjectAccess) -> None:
-        if not (await AgentRepository().get(access.agent_pk)).can(AgentCapability.WORKSPACES):
+        if not access.agent.can(AgentCapability.WORKSPACES):
             raise McpWorkspacesUnavailableError()
 
 

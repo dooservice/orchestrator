@@ -6,7 +6,6 @@ import uuid
 from mcp.server.mcpserver import MCPServer
 
 from dooservice_orchestrator.modules.access.domain import Permission
-from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.bus.api import AgentQueries
 from dooservice_orchestrator.modules.environments.api import (
     EnvironmentConfigResponse,
@@ -55,7 +54,7 @@ class EnvironmentTools:
     async def listing(self, project_id: uuid.UUID) -> tuple[Grant, ProjectAccess, Any]:
         grant = await self.access.grant()
         access = await self.access.project(grant, project_id, Permission.ENVIRONMENT_READ)
-        listing = EnvironmentListing(AgentQueries(self.access.transport), AgentRepository(), EnvironmentSnapshots())
+        listing = EnvironmentListing(AgentQueries(self.access.transport), EnvironmentSnapshots())
         return grant, access, await listing.of(access)
 
     async def list_environments(self, project_id: uuid.UUID) -> dict[str, Any]:

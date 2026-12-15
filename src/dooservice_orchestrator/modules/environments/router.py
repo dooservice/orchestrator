@@ -6,7 +6,7 @@ import uuid
 from fastapi import APIRouter, Depends, Request
 
 from dooservice_orchestrator.modules.access.domain import Permission
-from dooservice_orchestrator.modules.agents.api import AgentReleasesDep, AgentRepositoryDep
+from dooservice_orchestrator.modules.agents.api import AgentReleasesDep
 from dooservice_orchestrator.modules.bus.api import AppQueries, AppTransport
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.nats_identity.api import CredentialService, CredentialServiceDep
@@ -87,11 +87,11 @@ class EnvironmentsController:
         )
 
     async def list_environments(
-        self, access: EnvReadAccess, queries: AppQueries, agents: AgentRepositoryDep, live: bool = False
+        self, access: EnvReadAccess, queries: AppQueries, live: bool = False
     ) -> EnvironmentListResponse:
         """Answered from what is kept when the server is away or slow, marked `stale` with `refreshed_at`;
         `live` insists on the server's own answer."""
-        return await EnvironmentListing(queries, agents, EnvironmentSnapshots()).of(access, live)
+        return await EnvironmentListing(queries, EnvironmentSnapshots()).of(access, live)
 
     async def provision(
         self,

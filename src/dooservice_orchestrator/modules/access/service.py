@@ -38,7 +38,19 @@ class AccessService:
 
     async def resolve(self, project_id: ProjectId, user_id: uuid.UUID, permission: Permission) -> MembershipAccess:
         """Someone with no way in gets the same 404 as an unknown project, so existence cannot be probed."""
-        standing = await self.org_standing.floor_for(project_id, user_id)
+        return self.admitted(project_id, user_id, permission, await self.org_standing.floor_for(project_id, user_id))
+
+    async def resolve_in(
+        self, org_id: uuid.UUID | None, project_id: ProjectId, user_id: uuid.UUID, permission: Permission
+    ) -> MembershipAccess:
+        """The same answer as `resolve`, for a caller that has already read the project's organization."""
+        standing = await self.org_standing.floor_in(org_id, project_id, user_id)
+        return self.admitted(project_id, user_id, permission, standing)
+
+    @staticmethod
+    def admitted(
+        project_id: ProjectId, user_id: uuid.UUID, permission: Permission, standing: ProjectStanding | None
+    ) -> MembershipAccess:
         if standing is None:
             raise ProjectNotFoundError(str(project_id))
         if permission not in standing.permissions:

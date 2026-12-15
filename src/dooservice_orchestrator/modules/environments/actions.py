@@ -11,7 +11,6 @@ import uuid
 from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
 
-from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.agents.errors import ImageRenewalUnavailableError
 from dooservice_orchestrator.modules.audit.api import ProjectActions
 from dooservice_orchestrator.modules.audit.domain import AuditAction
@@ -32,13 +31,10 @@ from .snapshots import EnvironmentSnapshots
 
 
 class EnvironmentActions:
-    def __init__(
-        self, service: EnvironmentService, transport: JobTransport, audit: ProjectActions, agents: AgentRepository
-    ) -> None:
+    def __init__(self, service: EnvironmentService, transport: JobTransport, audit: ProjectActions) -> None:
         self.service = service
         self.transport = transport
         self.audit = audit
-        self.agents = agents
 
     @classmethod
     def of(cls, app: FastAPI) -> EnvironmentActions:
@@ -47,14 +43,13 @@ class EnvironmentActions:
             EnvironmentService.of(app),
             ports.get(JobTransport),
             ProjectActions(ports.get(AuditTrail)),
-            AgentRepository(),
         )
 
     async def clone(
         self, access: ProjectAccess, source_environment_id: str, data: CloneEnvironmentRequest
     ) -> ProvisionedEnvironment:
         if data.backup_id and not data.temporary:
-            CloneFromBackup.ensure_possible(await self.agents.get(access.agent_pk))
+            CloneFromBackup.ensure_possible(access.agent)
         cloned = await self.service.clone(access, source_environment_id, data)
         await self.audit.on_environment(
             access,
@@ -75,7 +70,7 @@ class EnvironmentActions:
 
     async def renew_image(self, access: ProjectAccess, environment_id: str) -> uuid.UUID:
         """The agent backs up first and goes back to the old image if the new one does not come up."""
-        agent = await self.agents.get(access.agent_pk)
+        agent = access.agent
         if not agent.can(AgentCapability.PLATFORM):
             raise ImageRenewalUnavailableError(agent.agent_id)
         await EnvironmentOwnership.ensure_admin_for_production(access, environment_id, self.transport)

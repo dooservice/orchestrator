@@ -62,13 +62,18 @@ class OrgStandingAdapter:
 
     async def floor_for(self, project_id: ProjectId, user_id: uuid.UUID) -> ProjectStanding | None:
         mapping = await self.projects.find(project_id)
-        if mapping is None:
+        return None if mapping is None else await self.floor_in(mapping.org, project_id, user_id)
+
+    async def floor_in(
+        self, org_id: uuid.UUID | None, project_id: ProjectId, user_id: uuid.UUID
+    ) -> ProjectStanding | None:
+        if org_id is None:
             return None
-        member = await self.org_members.find(mapping.org, user_id)
+        member = await self.org_members.find(org_id, user_id)
         if member is None:
             return None
         if not member.reaches_every_project():
-            selected = await self.selections.list_for_member(mapping.org, user_id)
+            selected = await self.selections.list_for_member(org_id, user_id)
             if project_id not in selected:
                 return None
         return self.standing(member)

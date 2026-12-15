@@ -14,7 +14,6 @@ import uuid
 from mcp.server.mcpserver import MCPServer
 
 from dooservice_orchestrator.modules.access.domain import Permission
-from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.bus.api import AgentQueries
 from dooservice_orchestrator.modules.console.api import ConsolePolicies
 from dooservice_orchestrator.modules.environments.api import EnvironmentOwnership
@@ -152,7 +151,7 @@ class OdooTools:
 
     @staticmethod
     async def reachable(access: ProjectAccess) -> None:
-        if not (await AgentRepository().get(access.agent_pk)).can(AgentCapability.ODOO_QUERY):
+        if not access.agent.can(AgentCapability.ODOO_QUERY):
             raise McpOdooUnavailableError()
 
     async def ask(self, grant: Grant, access: ProjectAccess, tool: str, query: OdooQueryArgs) -> dict[str, Any]:

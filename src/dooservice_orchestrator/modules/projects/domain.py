@@ -6,6 +6,7 @@ import uuid
 import msgspec
 
 from dooservice_orchestrator.modules.access.domain import MembershipAccess, ProjectRole
+from dooservice_orchestrator.modules.agents.domain import Agent
 
 ProjectId = uuid.UUID
 
@@ -63,13 +64,14 @@ class RepoCommit(msgspec.Struct):
 
 
 class ProjectAccess(msgspec.Struct):
+    """The server is read with the access, as it was then: the request's answers come from it."""
+
     membership: MembershipAccess
     mapping: ProjectAgent
-    agent_pk: uuid.UUID
-    agent_id: str
+    agent: Agent
 
     @classmethod
-    def of_owner(cls, mapping: ProjectAgent, agent_pk: uuid.UUID, agent_id: str) -> ProjectAccess:
+    def of_owner(cls, mapping: ProjectAgent, agent: Agent) -> ProjectAccess:
         """The creator's access, before any request carries one.
 
         Not a bypass: creating a project makes its creator administrator.
@@ -82,9 +84,16 @@ class ProjectAccess(msgspec.Struct):
                 permissions=ProjectRole.ADMIN.permissions,
             ),
             mapping=mapping,
-            agent_pk=agent_pk,
-            agent_id=agent_id,
+            agent=agent,
         )
+
+    @property
+    def agent_pk(self) -> uuid.UUID:
+        return self.agent.id
+
+    @property
+    def agent_id(self) -> str:
+        return self.agent.agent_id
 
     @property
     def project_id(self) -> ProjectId:

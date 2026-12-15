@@ -6,7 +6,6 @@ from dooservice_git import GitModules, Repo, Submodule
 import httpx
 
 from dooservice_orchestrator.modules.access.domain import ProjectRole
-from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess
 
 from .app_tokens import GitHubAppTokens
@@ -23,13 +22,11 @@ class RepoAdmin:
         client: GitHubApiClient | None,
         links: GitHubLinkRepository,
         tokens: GitHubTokenRepository,
-        agents: AgentRepository,
         app: GitHubAppTokens | None = None,
     ) -> None:
         self.client = client
         self.links = links
         self.tokens = tokens
-        self.agents = agents
         self.app = app
 
     async def token(self, access: ProjectAccess) -> str:
@@ -51,7 +48,7 @@ class RepoAdmin:
         named = [repo for url in repos if (repo := Repo.of(url)) is not None]
         narrow = await self.app.reading(named) if self.app is not None and len(named) == len(repos) else ""
         token = narrow or await self.token(access)
-        agent = await self.agents.get(access.agent_pk)
+        agent = access.agent
         return Sealed.of(token, agent.sealing_key) if token and agent.sealing_key else ""
 
     async def branch_for(self, access: ProjectAccess, environment_id: str) -> str:

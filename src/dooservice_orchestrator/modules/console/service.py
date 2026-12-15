@@ -13,7 +13,6 @@ import msgspec
 import nats.errors
 
 from dooservice_orchestrator.modules.access.domain import Permission
-from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.bus.api import AgentQueries
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.identity.api import UserRepository
@@ -60,13 +59,11 @@ class ConsoleService:
         transport: JobTransport,
         credentials: CredentialService,
         sessions: ConsoleSessionRepository,
-        agents: AgentRepository,
         github: GitHubIntegrationPort | None = None,
     ) -> None:
         self.transport = transport
         self.credentials = credentials
         self.sessions = sessions
-        self.agents = agents
         self.github = github
         self.gate = ProductionConsoleGate()
         self.pull_requests = ConsolePullRequestRepository()
@@ -91,7 +88,7 @@ class ConsoleService:
         rows: int,
         language: str = "",
     ) -> OpenedConsole:
-        agent = await self.agents.get(access.agent_pk)
+        agent = access.agent
         if not agent.can(AgentCapability.CONSOLE):
             raise ConsoleUnsupportedError(access.agent_id)
         environment = await self.environment(access, environment_id)
@@ -147,7 +144,7 @@ class ConsoleService:
         session = await self.held(access, session_id)
         if session.production:
             try:
-                await self.gate.admit(access, ConsoleTool(session.tool), await self.agents.get(access.agent_pk))
+                await self.gate.admit(access, ConsoleTool(session.tool), access.agent)
             except DomainError:
                 await self.close(access, session_id)
                 raise

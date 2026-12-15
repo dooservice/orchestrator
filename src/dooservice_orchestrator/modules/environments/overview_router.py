@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from dooservice_orchestrator.modules.agents.api import AgentRepositoryDep
 from dooservice_orchestrator.modules.bus.api import AppQueries
 from dooservice_orchestrator.modules.projects.api import ProjectResponse
 
@@ -19,13 +18,11 @@ class ProjectOverviewController:
         self.router = APIRouter(prefix="/projects/{project_id}", tags=["projects"])
         self.router.add_api_route("/overview", self.overview, methods=["GET"], response_model=ProjectOverviewResponse)
 
-    async def overview(
-        self, access: EnvReadAccess, queries: AppQueries, agents: AgentRepositoryDep
-    ) -> ProjectOverviewResponse:
+    async def overview(self, access: EnvReadAccess, queries: AppQueries) -> ProjectOverviewResponse:
         mapping = access.mapping
-        agent = await agents.get(access.agent_pk)
+        agent = access.agent
         return ProjectOverviewResponse(
             project=ProjectResponse.from_mapping(mapping, access.membership.role, access.membership.permissions),
-            environments=await EnvironmentListing(queries, agents, EnvironmentSnapshots()).of(access),
+            environments=await EnvironmentListing(queries, EnvironmentSnapshots()).of(access),
             server=HostingServer(agent_pk=agent.id, online=agent.online, capabilities=agent.capabilities),
         )

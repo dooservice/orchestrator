@@ -14,7 +14,6 @@ from dooservice_kernel.ports import Ports
 from fastapi import APIRouter, Depends, Request
 
 from dooservice_orchestrator.modules.access.domain import Permission, ProjectRole
-from dooservice_orchestrator.modules.agents.api import AgentRepositoryDep
 from dooservice_orchestrator.modules.audit.api import ProjectActionsDep
 from dooservice_orchestrator.modules.audit.domain import AuditAction
 from dooservice_orchestrator.modules.bus.api import AppTransport
@@ -58,12 +57,11 @@ class ConnectController:
         environment_id: str,
         request: Request,
         access: OwnedEnvConnect,
-        agents: AgentRepositoryDep,
         users: UserRepositoryDep,
         transport: AppTransport,
         audit: ProjectActionsDep,
     ) -> ConnectLinkResponse:
-        if not (await agents.get(access.agent_pk)).can(AgentCapability.CONNECT):
+        if not access.agent.can(AgentCapability.CONNECT):
             raise ConnectUnavailableError()
         production = await EnvironmentOwnership.mode_of(access, environment_id, transport) is EnvironmentMode.PRODUCTION
         if production and access.membership.role is not ProjectRole.ADMIN:

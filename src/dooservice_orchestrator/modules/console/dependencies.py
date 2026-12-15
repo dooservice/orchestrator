@@ -5,7 +5,7 @@ from typing import Annotated
 from dooservice_kernel.ports import Ports
 from fastapi import Depends, Request
 
-from dooservice_orchestrator.modules.agents.api import AgentReleases, AgentRepository
+from dooservice_orchestrator.modules.agents.api import AgentReleases
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.jobs.api import JobDispatcher, JobRepository
 from dooservice_orchestrator.modules.nats_identity.api import CredentialService
@@ -23,7 +23,6 @@ class ConsoleDependencies:
             Ports.of(request.app).get(JobTransport),
             Ports.of(request.app).get(CredentialService),
             ConsoleSessionRepository(),
-            AgentRepository(),
             Ports.of(request.app).get(GitHubIntegrationPort),
         )
 

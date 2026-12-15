@@ -142,6 +142,16 @@ class JobRepository:
         )
         return model.to_struct() if model else None
 
+    async def unfinished_for(self, environment_id: str, kind: str, commit: str) -> Job | None:
+        model = await JobModel.filter(
+            environment_id=environment_id,
+            kind=kind,
+            commit=commit,
+            status__in=[str(JobState.QUEUED), str(JobState.RUNNING)],
+            created_at__gte=datetime.now(UTC) - timedelta(seconds=BUSY_SECONDS),
+        ).first()
+        return model.to_struct() if model else None
+
     async def sent_for(self, environment_id: str, kind: str, commit: str) -> bool:
         return (
             await JobModel.filter(environment_id=environment_id, kind=kind, commit=commit)

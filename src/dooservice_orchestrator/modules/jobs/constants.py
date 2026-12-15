@@ -14,6 +14,8 @@ HISTORY_MAX_PAGE = 200
 FINISHED_SHOWN_SECONDS = 600
 #: How long an unfinished job keeps its environment busy, in case its result never comes.
 BUSY_SECONDS = 3600
+#: The lock under which a commit is sent to an environment, so two senders never queue it twice.
+COMMIT_DISPATCH_LOCK = "commit-dispatch"
 
 #: Every job result an agent publishes.
 RESULTS_SUBJECT = "results.>"

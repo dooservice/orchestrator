@@ -84,27 +84,11 @@ class ProjectsController:
         transport: AppTransport,
         credentials: CredentialServiceDep,
         releases: AgentReleasesDep,
-        projects: ProjectRepositoryDep,
         audit: AuditTrailDep,
     ) -> CreateProjectResponse:
         releases.ensure_odoo(data.odoo_version)
-        created = await service.create(
-            user_id=user_id,
-            org_id=data.org_id,
-            agent_pk=data.agent_pk,
-            name=data.name,
-            odoo_version=data.odoo_version,
-            timezone=data.timezone,
-            language=data.language,
-            admin_email=data.admin_email,
-            admin_password=data.admin_password,
-            has_repository=data.has_repository,
-            repo_full_name=data.repo_full_name,
-            repo_id=data.repo_id,
-            default_branch=data.default_branch,
-            production_workers=data.production_workers,
-        )
-        scope = AuditScope((await projects.get(created.project_id)).org_id, created.project_id)
+        created = await service.create(user_id, data)
+        scope = AuditScope(created.org_id, created.project_id)
         await audit.record(
             Actor.user(user_id),
             AuditAction.PROJECT_CREATED,

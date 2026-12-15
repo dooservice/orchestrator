@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.121.0] — 2026-12-15
+
+### Added
+- Vault generations: a vault destination with `files_kept_days` and `files_locked_days` keeps copies under `copies/` and filestore files under `files/`, in 4-week generations staggered by environment. A server announcing `backup/vault-files` sends only the files the current generation lacks, through upload links bound to each file's SHA-1; older agents keep sending the weekly zip. The bucket's lifecycle is checked daily, and file days too short for a generation are refused at startup. `writing = false` keeps a destination readable only.
+- `tools/restore_vault.py` restores a vault copy without a server or the orchestrator.
+
+### Changed
+- Core 3.67.0.
+
+### Removed
+- The legacy `agents.capabilities` column (migration 0005).
+
 ## [24.120.0] — 2026-12-15
 
 ### Added

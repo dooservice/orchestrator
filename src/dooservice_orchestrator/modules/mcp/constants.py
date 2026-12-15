@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dooservice_protocol import FailureCode
+
 #: The one OAuth scope of phase 1: reading what the panel shows.
 SCOPE_READ = "read"
 #: The scopes a client may ask for, and the one it gets when it asks for none.
@@ -76,3 +78,8 @@ MEGABYTE = 1024 * 1024
 SLOWNESS_TIMEOUT_SECONDS = 60
 #: The heaviest tables shown beside the slow statements.
 SLOWNESS_TOP_TABLES = 5
+
+#: What a server answers when there is nothing left to take away: the workspace is gone.
+WORKSPACE_ALREADY_GONE = frozenset(
+    {FailureCode.WORKSPACE_NOT_FOUND, FailureCode.ENVIRONMENT_NOT_FOUND, FailureCode.PROJECT_NOT_FOUND}
+)

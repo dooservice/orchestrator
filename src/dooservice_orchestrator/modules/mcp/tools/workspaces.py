@@ -33,7 +33,7 @@ from dooservice_protocol import AgentCapability, WorkspaceArgs
 from dooservice_protocol.jobs import JobKind
 
 from ..access import ToolAccess
-from ..constants import WORKSPACE_BRANCH, WORKSPACE_BRANCH_ID_LENGTH
+from ..constants import WORKSPACE_ALREADY_GONE, WORKSPACE_BRANCH, WORKSPACE_BRANCH_ID_LENGTH
 from ..domain import Grant, GrantLevel
 from ..errors import McpWorkspaceNotFoundError, McpWorkspacesUnavailableError
 from ..models import McpWorkspaceModel
@@ -220,7 +220,7 @@ class WorkspaceTools:
 
 class WorkspaceSweep:
     """Workspaces left open a week are taken away from their servers; a server that does not
-    answer is asked again at the next round."""
+    answer is asked again at the next round, one that no longer has it is not."""
 
     def __init__(self, app: FastAPI) -> None:
         self.app = app
@@ -233,7 +233,11 @@ class WorkspaceSweep:
                 agent = await AgentRepository().get((await ProjectRepository().get(workspace.project_id)).agent_id)
                 args = WorkspaceArgs(environment_id=workspace.environment_id, workspace_id=str(workspace.id))
                 await queries.workspace(agent.agent_id, JobKind.WORKSPACE_REMOVE, args)
-            except (AgentError, DomainError):
+            except AgentError as error:
+                if error.code not in WORKSPACE_ALREADY_GONE:
+                    log.info("workspace %s: its server did not take it away yet", workspace.id)
+                    continue
+            except DomainError:
                 log.info("workspace %s: its server did not take it away yet", workspace.id)
                 continue
             await record.close(workspace.id)

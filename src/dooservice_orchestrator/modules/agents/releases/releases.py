@@ -22,12 +22,14 @@ log = logging.getLogger(__name__)
 class AgentReleases:
     """Read from the signed manifest the servers update from, so the panel's current
     version is the one they install. On a failed read the last good one is kept; before
-    the first, only the configured floor applies."""
+    the first, only the configured floor applies. A manifest the server says is unchanged is
+    neither downloaded nor verified again."""
 
     def __init__(self, config: AgentsConfig) -> None:
         self.releases_url = config.releases_url.rstrip("/")
         self.floor = config.min_version
         self.current: ReleaseManifest | None = None
+        self.etag = ""
 
     @property
     def latest_version(self) -> str:
@@ -79,11 +81,15 @@ class AgentReleases:
             return
         try:
             async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
-                document = await client.get(f"{self.releases_url}/{MANIFEST_PATH}")
+                unchanged = {"If-None-Match": self.etag} if self.etag and self.current else {}
+                document = await client.get(f"{self.releases_url}/{MANIFEST_PATH}", headers=unchanged)
+                if document.status_code == httpx.codes.NOT_MODIFIED:
+                    return
+                document.raise_for_status()
                 signature = await client.get(f"{self.releases_url}/{SIGNATURE_PATH}")
-            document.raise_for_status()
-            signature.raise_for_status()
+                signature.raise_for_status()
             self.current = ReleaseSignature.verify(document.content, signature.text)
+            self.etag = document.headers.get("ETag", "")
         except (httpx.HTTPError, ReleaseSignatureError):
             log.warning("could not read the agent release manifest; keeping %s", self.latest_version or "none")
 

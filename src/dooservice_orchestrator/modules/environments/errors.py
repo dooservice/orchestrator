@@ -45,6 +45,14 @@ class CloneFromBackupUnsupportedError(ConflictError):
         super().__init__(f"{agent_id} cannot clone from a backup until its agent is updated")
 
 
+class RestartUnsupportedError(ConflictError):
+    code = "restart_unsupported"
+    title = "Restart Unsupported"
+
+    def __init__(self, agent_id: str) -> None:
+        super().__init__(f"{agent_id} cannot restart an environment until its agent is updated")
+
+
 class ImageRenewalBusyError(ConflictError):
     """A second renewal would recreate the container the first is recreating."""
 

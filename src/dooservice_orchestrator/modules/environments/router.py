@@ -77,6 +77,13 @@ class EnvironmentsController:
             status_code=202,
             response_model=JobDispatched,
         )
+        self.router.add_api_route(
+            "/{environment_id}/actions/restart",
+            self.restart,
+            methods=["POST"],
+            status_code=202,
+            response_model=JobDispatched,
+        )
         self.router.add_api_route("/{environment_id}/logs", self.logs, methods=["GET"], response_model=LogsResponse)
         self.router.add_api_route(
             "/{environment_id}",
@@ -160,6 +167,17 @@ class EnvironmentsController:
         credentials: CredentialServiceDep,
     ) -> JobDispatched:
         job_id = await EnvironmentActions.of(request.app).stop(access, environment_id)
+        return self.dispatched(job_id, transport, credentials)
+
+    async def restart(
+        self,
+        environment_id: str,
+        access: OwnedEnvOperate,
+        request: Request,
+        transport: AppTransport,
+        credentials: CredentialServiceDep,
+    ) -> JobDispatched:
+        job_id = await EnvironmentActions.of(request.app).restart(access, environment_id)
         return self.dispatched(job_id, transport, credentials)
 
     @staticmethod

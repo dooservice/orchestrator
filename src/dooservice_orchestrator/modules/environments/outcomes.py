@@ -42,7 +42,7 @@ class EnvironmentOutcomes:
         match job.kind:
             case JobKind.ENV_DELETE if result is not None:
                 await self.removed(job.environment_id)
-            case JobKind.ENV_START | JobKind.ENV_STOP | JobKind.ENV_REBUILD if result is not None:
+            case JobKind.ENV_START | JobKind.ENV_STOP | JobKind.ENV_RESTART | JobKind.ENV_REBUILD if result is not None:
                 await self.snapshots.moved(job.environment_id, str(result.get("runtime_state") or ""))
             case JobKind.ENV_PROVISION | JobKind.ENV_CLONE if result is not None:
                 await self.snapshots.named(job.environment_id, str(result.get("name") or ""))

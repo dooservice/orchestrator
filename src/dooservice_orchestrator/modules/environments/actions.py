@@ -23,7 +23,7 @@ from dooservice_protocol import AgentCapability, BackupOrigin, BackupType
 from dooservice_protocol.jobs import JobKind
 
 from .clone_source import CloneFromBackup
-from .errors import EnvironmentWithoutRepositoryError, ImageRenewalBusyError
+from .errors import EnvironmentWithoutRepositoryError, ImageRenewalBusyError, RestartUnsupportedError
 from .ownership import EnvironmentOwnership
 from .schemas import CloneEnvironmentRequest
 from .service import EnvironmentService, ProvisionedEnvironment
@@ -88,6 +88,11 @@ class EnvironmentActions:
 
     async def stop(self, access: ProjectAccess, environment_id: str) -> uuid.UUID:
         return await self.operate(JobKind.ENV_STOP, access, environment_id)
+
+    async def restart(self, access: ProjectAccess, environment_id: str) -> uuid.UUID:
+        if not access.agent.can(AgentCapability.ENV_RESTART):
+            raise RestartUnsupportedError(access.agent.agent_id)
+        return await self.operate(JobKind.ENV_RESTART, access, environment_id)
 
     async def delete(self, access: ProjectAccess, environment_id: str) -> uuid.UUID:
         """Recorded when asked; what pointed at the environment goes when the server reports it deleted."""

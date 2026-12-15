@@ -17,6 +17,7 @@ from .constants import (
     BUSY_FOR,
     CONTAINER_DOWN_SETTLED,
     DOWN_CONTAINER_STATUSES,
+    MAIL_AFTER,
     RECOVERY_SETTLED,
     UNSTABLE_WINDOW,
 )
@@ -48,9 +49,12 @@ class AlertService:
         events: Events | None = None,
         recovery_settled: timedelta = RECOVERY_SETTLED,
         container_settled: timedelta = CONTAINER_DOWN_SETTLED,
+        mail_after: timedelta = MAIL_AFTER,
     ) -> None:
         self.events = events
         self.recovery_settled = recovery_settled
+        self.mail_after = mail_after
+        self.announced: set[str] = set()
         self.well_since: dict[str, datetime] = {}
         self.container_settled = container_settled
         self.stopped_since: dict[uuid.UUID, dict[str, datetime]] = {}
@@ -114,14 +118,14 @@ class AlertService:
 
         for identity, problem in wrong_now.items():
             self.well_since.pop(identity, None)
-            if identity in already_open or identity in waiting:
+            if identity in waiting or self.overshadowed(problem.kind, problem.subject_id, down):
                 continue
-            if self.overshadowed(problem.kind, problem.subject_id, down):
-                continue
-            event = await self.alerts.record(problem, agent.owner_org_id, AlertState.OPENED)
-            await self.changed(event)
+            event = already_open.get(identity)
+            if event is None:
+                event = await self.alerts.record(problem, agent.owner_org_id, AlertState.OPENED)
+                await self.changed(event)
             if identity not in flapping:
-                sent += await self.announce(agent, event)
+                sent += await self.announce_when_lasting(agent, event)
 
         for identity, opened in already_open.items():
             if identity in wrong_now or self.unknown_while_offline(agent, opened):
@@ -130,6 +134,7 @@ class AlertService:
                 continue
             event = await self.alerts.resolve(opened)
             await self.changed(event)
+            self.announced.discard(opened.id)
             if opened.notified_at is not None and identity not in stopped:
                 sent += await self.announce(agent, event, opened)
 
@@ -171,14 +176,20 @@ class AlertService:
         """
         return kind == AlertKind.ENVIRONMENT_UNSTABLE and subject_id in down
 
+    async def announce_when_lasting(self, agent, opened: AlertModel) -> int:
+        """Mailed once, when it has lasted long enough; tried again only after a restart."""
+        if opened.notified_at is not None or opened.id in self.announced:
+            return 0
+        if datetime.now(UTC) - opened.occurred_at < self.mail_after:
+            return 0
+        self.announced.add(opened.id)
+        return await self.announce(agent, opened)
+
     def settled(self, identity: str, opened: AlertModel) -> bool:
-        """Whether an instance's problem has been gone long enough to close. Server problems
-        close at once: their readings do not start over on a restart.
+        """Whether a problem has been gone long enough to close.
 
         Kept in memory: after the orchestrator restarts, an alert waits the stretch again.
         """
-        if opened.scope != str(AlertScope.ENVIRONMENT):
-            return True
         now = datetime.now(UTC)
         since = self.well_since.setdefault(identity, now)
         if now - since < self.recovery_settled:

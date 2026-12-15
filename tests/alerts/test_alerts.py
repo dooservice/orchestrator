@@ -70,6 +70,7 @@ def service(mailer: RecordingMailer, recipients=None, releases: AgentReleases | 
         releases or no_release(),
         recovery_settled=timedelta(0),
         container_settled=timedelta(0),
+        mail_after=timedelta(0),
     )
 
 
@@ -272,6 +273,7 @@ async def test_a_failed_send_leaves_the_alert_unnotified(client, factory: Factor
         BrokenMailer(),
         EmailTemplates(BrandConfig()),
         no_release(),
+        mail_after=timedelta(0),
     )
 
     assert await broken.sweep() == 0

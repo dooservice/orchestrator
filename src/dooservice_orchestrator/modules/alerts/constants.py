@@ -82,9 +82,13 @@ HISTORY_MAX_PAGE = 200
 
 #: After a problem resolves, the same problem on the same server is recorded but not mailed for this long.
 ALERT_QUIET_AFTER_RESOLVED_SECONDS = 900
-#: An instance must look well this long before its alert closes: right after a restart, of
-#: the agent or of the instance, its probes start over and it looks well for a few minutes.
+#: A problem must look solved this long before its alert closes: right after a restart, of
+#: the agent or of the instance, its probes start over and it looks well for a few minutes,
+#: and a platform step being retried is not yet a step that worked.
 RECOVERY_SETTLED = timedelta(minutes=10)
+#: An alert is shown at once but mailed only once it has lasted this long, so a spike that
+#: passes by itself reaches nobody's inbox.
+MAIL_AFTER = timedelta(minutes=10)
 
 #: How often every server is checked for problems.
 ALERT_SWEEP_INTERVAL_SECONDS = 60

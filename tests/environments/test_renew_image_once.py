@@ -17,7 +17,7 @@ async def test_a_second_apply_now_waits_for_the_first(
     client: AsyncClient, factory: Factory, fake_transport: FakeTransport
 ) -> None:
     project = await setup(factory, fake_transport=fake_transport)
-    await AgentModel.filter(id=project.agent_id).update(capabilities=str(AgentCapability.PLATFORM))
+    await AgentModel.filter(id=project.agent_id).update(announced_capabilities=str(AgentCapability.PLATFORM))
     path = f"/api/v2/projects/{project.project_id}/environments/{ENV}/actions/renew-image"
 
     first = await client.post(path)

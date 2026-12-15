@@ -22,7 +22,7 @@ async def test_a_clone_from_a_backup_takes_that_backup_and_where_its_file_comes_
     client: AsyncClient, factory: Factory, fake_transport: FakeTransport
 ) -> None:
     project = await setup(factory, fake_transport=fake_transport)
-    await AgentModel.filter(id=project.agent_id).update(capabilities="clone/from-backup")
+    await AgentModel.filter(id=project.agent_id).update(announced_capabilities="clone/from-backup")
 
     response = await clone(client, str(project.project_id), new_branch=False, backup_id=BACKUP_ID, origin="vault")
 

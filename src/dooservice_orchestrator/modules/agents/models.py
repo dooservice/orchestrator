@@ -34,7 +34,6 @@ class AgentModel(Model):
     ownership = fields.CharField(max_length=32, default=str(AgentOwnership.UNCLAIMED))
     owner_org_id = fields.UUIDField(null=True)
     server_ip = fields.CharField(max_length=45, default="", db_default="")
-    capabilities = fields.CharField(max_length=255, default="", db_default="")
     announced_capabilities = fields.TextField(default="", db_default="")
     sealing_key = fields.CharField(max_length=128, default="", db_default="")
     network = fields.CharField(max_length=16, default="public", db_default="public")
@@ -79,7 +78,7 @@ class AgentModel(Model):
             mem_total_gb=self.mem_total_gb,
             disk_used_gb=self.disk_used_gb,
             disk_total_gb=self.disk_total_gb,
-            capabilities=(self.announced_capabilities or self.capabilities).split(),
+            capabilities=self.announced_capabilities.split(),
             sealing_key=self.sealing_key,
             network=ServerNetwork(self.network),
             local_domain=self.local_domain,

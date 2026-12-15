@@ -18,7 +18,7 @@ from .test_environments import ENV
 
 async def expired_copy(factory: Factory, fake_transport: FakeTransport, capabilities: str):
     project = await linked(factory, fake_transport)
-    await AgentModel.filter(id=project.agent_id).update(capabilities=capabilities)
+    await AgentModel.filter(id=project.agent_id).update(announced_capabilities=capabilities)
     await TemporaryEnvironmentModel.create(
         environment_id="0c0b1e5e-0000-4000-8000-00000000c0b1",
         project_id=project.project_id,

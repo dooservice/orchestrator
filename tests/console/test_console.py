@@ -42,7 +42,7 @@ async def console_ready(factory: Factory, fake_transport: FakeTransport, locked:
     owner = await factory.signed_in_user("owner@example.com")
     agent = await factory.agent()
     if capable:
-        await AgentModel.filter(id=agent.id).update(capabilities=CAPABLE)
+        await AgentModel.filter(id=agent.id).update(announced_capabilities=CAPABLE)
     project = await factory.project(owner, agent, locked=locked)
     fake_transport.replies["query.environments"] = {"environments": [RUNNING_DEVELOPMENT]}
     fake_transport.replies["console.open"] = {"accepted": True}
@@ -103,7 +103,7 @@ async def a_member_tries(factory: Factory, fake_transport: FakeTransport, role: 
     owner = await factory.user("owner@example.com")
     organization = await factory.org(owner)
     agent = await factory.agent()
-    await AgentModel.filter(id=agent.id).update(capabilities=CAPABLE)
+    await AgentModel.filter(id=agent.id).update(announced_capabilities=CAPABLE)
     project = await factory.project(owner, agent, org_id=organization.id)
     member = await factory.signed_in_user("member@example.com")
     await factory.org_member(organization, member, role)
@@ -179,7 +179,7 @@ async def test_claude_opens_where_the_server_has_the_operator_for_that_odoo(
     client: AsyncClient, factory: Factory, fake_transport: FakeTransport
 ) -> None:
     _, agent, project = await console_ready(factory, fake_transport)
-    await AgentModel.filter(id=agent.id).update(capabilities=CAPABLE)
+    await AgentModel.filter(id=agent.id).update(announced_capabilities=CAPABLE)
     fake_transport.replies["query.environments"] = {"environments": [OPERATOR_READY]}
 
     response = await client.post(console_url(project), json={"tool": "claude"})
@@ -207,7 +207,7 @@ async def test_an_operator_tool_waits_for_its_image(
 ) -> None:
     """The server announces each Odoo version's operator once it has pulled it."""
     _, agent, project = await console_ready(factory, fake_transport)
-    await AgentModel.filter(id=agent.id).update(capabilities="console/1 operator/18.0")
+    await AgentModel.filter(id=agent.id).update(announced_capabilities="console/1 operator/18.0")
     fake_transport.replies["query.environments"] = {"environments": [OPERATOR_READY]}
 
     response = await client.post(console_url(project), json={"tool": "shell"})
@@ -222,7 +222,7 @@ async def test_an_environment_without_a_repository_still_takes_an_ai_session(
 ) -> None:
     """Asked for no mode, it opens in functional mode: the operator decides that, not this side."""
     _, agent, project = await console_ready(factory, fake_transport)
-    await AgentModel.filter(id=agent.id).update(capabilities=CAPABLE)
+    await AgentModel.filter(id=agent.id).update(announced_capabilities=CAPABLE)
     fake_transport.replies["query.environments"] = {"environments": [{**OPERATOR_READY, "has_repository": False}]}
 
     response = await client.post(console_url(project), json={"tool": "opencode"})
@@ -274,7 +274,7 @@ async def test_nobody_else_can_renew_a_session(
     owner = await factory.signed_in_user("owner@example.com")
     organization = await factory.org(owner)
     agent = await factory.agent()
-    await AgentModel.filter(id=agent.id).update(capabilities=CAPABLE)
+    await AgentModel.filter(id=agent.id).update(announced_capabilities=CAPABLE)
     project = await factory.project(owner, agent, org_id=organization.id)
     fake_transport.replies["query.environments"] = {"environments": [RUNNING_DEVELOPMENT]}
     fake_transport.replies["console.open"] = {"accepted": True}
@@ -363,4 +363,4 @@ async def test_a_heartbeat_records_what_the_server_can_do(
 
     await listener.on_message(FakeMessage(f"agents.{agent.agent_id}.heartbeat", msgspec.json.encode(beat)))
 
-    assert (await AgentModel.get(id=agent.id)).capabilities == "console/1"
+    assert (await AgentModel.get(id=agent.id)).announced_capabilities == "console/1"

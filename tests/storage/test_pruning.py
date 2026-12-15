@@ -105,7 +105,7 @@ async def test_an_agent_that_announces_it_is_asked_to_forget_history(
     app: FastAPI, factory: Factory, fake_transport: FakeTransport
 ) -> None:
     _, agent = await an_environment(factory, fake_transport, {"dry_run": True, "retired": 9, "bytes": 50 * 1024**3})
-    await AgentModel.filter(id=agent.id).update(capabilities="console/1 retention/purge")
+    await AgentModel.filter(id=agent.id).update(announced_capabilities="console/1 retention/purge")
 
     outcome = await FleetPruning(fake_transport, AgentRepository()).run(forget_history=True)
 

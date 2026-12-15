@@ -35,7 +35,7 @@ async def server(factory: Factory, capabilities: str = str(AgentCapability.COLLE
     owner = await factory.signed_in_user("owner@example.com")
     organization = await factory.org(owner)
     agent = await factory.agent(ownership=AgentOwnership.DEDICATED, owner_org_id=organization.id)
-    await AgentModel.filter(id=agent.id).update(capabilities=capabilities)
+    await AgentModel.filter(id=agent.id).update(announced_capabilities=capabilities)
     return agent, owner
 
 

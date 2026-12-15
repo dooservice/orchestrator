@@ -81,7 +81,7 @@ async def test_an_admin_puts_a_server_in_the_early_ring(
     user = await factory.signed_in_user("owner@example.com")
     organization = await factory.org(user)
     agent = await factory.agent(name="srv", owner_org_id=organization.id)
-    await AgentModel.filter(id=agent.id).update(capabilities=AgentCapability.PLATFORM)
+    await AgentModel.filter(id=agent.id).update(announced_capabilities=AgentCapability.PLATFORM)
 
     response = await client.put(f"/api/v2/agents/{agent.id}/early-updates", json={"early_updates": True})
 

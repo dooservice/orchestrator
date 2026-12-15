@@ -31,7 +31,7 @@ async def owned_server(factory: Factory) -> AgentModel:
     user = await factory.signed_in_user("owner@example.com")
     organization = await factory.org(user)
     agent = await factory.agent(name="srv", owner_org_id=organization.id)
-    await AgentModel.filter(id=agent.id).update(capabilities=KNOWS_HOURS)
+    await AgentModel.filter(id=agent.id).update(announced_capabilities=KNOWS_HOURS)
     return await AgentModel.get(id=agent.id)
 
 

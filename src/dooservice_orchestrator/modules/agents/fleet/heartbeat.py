@@ -19,7 +19,7 @@ from dooservice_orchestrator.modules.jobs.api import JobRepository
 from dooservice_orchestrator.modules.jobs.ports import CreationRoom
 from dooservice_protocol import AgentCapability
 
-from ..constants import CAPABILITIES_COLUMN_LENGTH, HEARTBEAT_SUBJECT
+from ..constants import HEARTBEAT_SUBJECT
 from ..domain import Agent, AgentPlatform
 from ..history import MetricsHistory
 from ..ports import UsagePort
@@ -29,20 +29,6 @@ from .cut_off import CutOffJobs
 from .settings import AgentSettingsDelivery
 
 log = logging.getLogger(__name__)
-
-
-class AnnouncedCapabilities:
-    """The full list overflows the legacy column, and an overflowing write would drop the
-    heartbeat. The legacy column keeps the whole names that fit, for a rolled-back orchestrator."""
-
-    @staticmethod
-    def fitting(capabilities: list[str]) -> str:
-        kept: list[str] = []
-        for name in sorted(capabilities):
-            if len(" ".join([*kept, name])) > CAPABILITIES_COLUMN_LENGTH:
-                break
-            kept.append(name)
-        return " ".join(kept)
 
 
 class HeartbeatListener:
@@ -169,7 +155,6 @@ class HeartbeatListener:
             "mem_total_gb": heartbeat.mem_total_gb,
             "disk_used_gb": heartbeat.disk_used_gb,
             "disk_total_gb": heartbeat.disk_total_gb,
-            "capabilities": AnnouncedCapabilities.fitting(heartbeat.capabilities),
             "announced_capabilities": " ".join(sorted(heartbeat.capabilities)),
             "sealing_key": heartbeat.sealing_key,
             "agent_version": heartbeat.agent_version[:32],

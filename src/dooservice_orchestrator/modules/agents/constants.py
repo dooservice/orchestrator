@@ -45,9 +45,6 @@ RETRY_SECONDS = 600
 #: An update asked within this long is taken as still under way, so it is not asked again.
 UPDATE_SETTLES_SECONDS = 600
 
-#: Length of the legacy capabilities column; the full list has its own column.
-CAPABILITIES_COLUMN_LENGTH = 255
-
 #: A server's load is written down at most this often: a day is 288 points.
 METRICS_EVERY_SECONDS = 300
 #: And kept this long, for the server page's charts.

@@ -19,7 +19,7 @@ async def test_restart_is_sent_only_to_an_agent_that_announces_it(
     path = f"/api/v2/projects/{project.project_id}/environments/{ENV}/actions/restart"
 
     refused = await client.post(path)
-    await AgentModel.filter(id=project.agent_id).update(capabilities=str(AgentCapability.ENV_RESTART))
+    await AgentModel.filter(id=project.agent_id).update(announced_capabilities=str(AgentCapability.ENV_RESTART))
     sent = await client.post(path)
 
     assert refused.status_code == 409

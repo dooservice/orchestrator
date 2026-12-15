@@ -43,7 +43,7 @@ class Connected:
             await factory.org_member(org, member, role)
         agent = await factory.agent(owner_org_id=org.id)
         if able:
-            await AgentModel.filter(id=agent.id).update(capabilities=str(AgentCapability.CONNECT))
+            await AgentModel.filter(id=agent.id).update(announced_capabilities=str(AgentCapability.CONNECT))
         self.project = await factory.project(owner, agent, name="acme", org_id=org.id)
         self.environment_id = "3f8a690e-6cd1-4596-8e20-9eae3a8847c9"
         self.fake_transport.replies["query.environments"] = {

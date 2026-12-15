@@ -59,7 +59,7 @@ async def test_one_that_gives_its_domain_up_loses_it() -> None:
 async def test_a_public_server_is_certified_for_its_wildcard_alone(app, factory: Factory) -> None:
     agent = await factory.agent()
     await AgentModel.filter(id=agent.id).update(
-        local_domain="jotaenergy.dooservice.sh", capabilities=str(AgentCapability.STATUS_PAGES)
+        local_domain="jotaenergy.dooservice.sh", announced_capabilities=str(AgentCapability.STATUS_PAGES)
     )
     names = CertifiedNames(PublishedHostnameRepository())
 

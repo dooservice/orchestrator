@@ -33,7 +33,7 @@ async def ready(factory, fake_transport, *, ai: bool = False, capable: bool = Tr
     fake_transport.replies["console.allow_changes"] = {"allowed": True}
     await ConsolePolicyModel.create(org_id=project.org_id, production_ai=ai)
     if capable:
-        await AgentModel.filter(id=agent.id).update(capabilities=f"{CAPABLE} console/production/1")
+        await AgentModel.filter(id=agent.id).update(announced_capabilities=f"{CAPABLE} console/production/1")
     return owner, agent, project
 
 
@@ -43,7 +43,7 @@ async def developer_on_production(client, factory: Factory, fake_transport, *, t
     developer = await factory.user("dev@example.com")
     await factory.org_member(organization, developer, OrgRole.DEVELOPER)
     agent = await factory.agent()
-    await AgentModel.filter(id=agent.id).update(capabilities=f"{CAPABLE} console/production/1")
+    await AgentModel.filter(id=agent.id).update(announced_capabilities=f"{CAPABLE} console/production/1")
     project = await factory.project(owner, agent, org_id=organization.id)
     fake_transport.replies["query.environments"] = {"environments": [PRODUCTION]}
     fake_transport.replies["console.open"] = {"accepted": True}

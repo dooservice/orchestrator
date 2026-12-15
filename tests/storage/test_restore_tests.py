@@ -26,7 +26,7 @@ async def production_on_a_server(factory: Factory, capable: bool = True, timezon
     org = await factory.org(owner)
     agent = await factory.agent(region="eu", owner_org_id=org.id)
     await AgentModel.filter(id=agent.id).update(
-        capabilities="backup/verify" if capable else "", last_seen=datetime.now(UTC), update_timezone=timezone
+        announced_capabilities="backup/verify" if capable else "", last_seen=datetime.now(UTC), update_timezone=timezone
     )
     project = await factory.project(owner, agent, name="shop", org_id=org.id)
     return await factory.usage(agent, project, org, mode="production")

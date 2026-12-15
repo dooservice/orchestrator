@@ -273,7 +273,7 @@ async def test_the_list_is_what_the_checkout_found(
         room=AgentCapacity(),
         outcomes=FakeOutcomes(),
     ).hand_over(
-        job_id,
+        await JobRepository().get(job_id),
         {
             "commit": "abc",
             "submodules": [

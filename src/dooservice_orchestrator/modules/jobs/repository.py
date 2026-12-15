@@ -68,14 +68,15 @@ class JobRepository:
     async def open_for(self, user_id: uuid.UUID) -> list[Job]:
         """Running is bounded to a day: a job whose result never came back is not running."""
         now = datetime.now(UTC)
-        models = await JobModel.filter(user_id=user_id, created_at__gte=now - timedelta(days=1)).order_by("-created_at")
-        open_jobs = [model.to_struct() for model in models]
-        return [
-            job
-            for job in open_jobs
-            if job.status in (JobState.QUEUED, JobState.RUNNING)
-            or (job.completed_at is not None and now - job.completed_at < timedelta(seconds=FINISHED_SHOWN_SECONDS))
-        ]
+        models = (
+            await JobModel.filter(user_id=user_id, created_at__gte=now - timedelta(days=1))
+            .filter(
+                Q(status__in=[str(JobState.QUEUED), str(JobState.RUNNING)])
+                | Q(completed_at__gt=now - timedelta(seconds=FINISHED_SHOWN_SECONDS))
+            )
+            .order_by("-created_at")
+        )
+        return [model.to_struct() for model in models]
 
     async def page_of(
         self,

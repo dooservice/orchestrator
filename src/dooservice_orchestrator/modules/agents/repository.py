@@ -152,6 +152,11 @@ class AgentRepository:
     async def count_for_org(self, org_id: uuid.UUID) -> int:
         return await AgentModel.filter(owner_org_id=org_id).count()
 
+    async def names_of(self, agent_pks: set[AgentPk]) -> dict[AgentPk, str]:
+        """The name each server is shown by: the one given to it, else its id."""
+        rows = await AgentModel.filter(id__in=agent_pks).values("id", "name", "agent_id")
+        return {row["id"]: row["name"] or row["agent_id"] for row in rows}
+
     async def agent_ids_of(self, agent_pks: set[AgentPk]) -> dict[AgentPk, str]:
         if not agent_pks:
             return {}

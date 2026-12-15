@@ -30,12 +30,8 @@ class JobsController:
         self, user_id: CurrentUserId, jobs: JobRepositoryDep, agents: JobAgentsDep
     ) -> list[JobResponse]:
         listed = await jobs.open_for(user_id)
-        names: dict[uuid.UUID, str] = {}
-        for job in listed:
-            if job.agent_id not in names:
-                agent = await agents.get(job.agent_id)
-                names[job.agent_id] = agent.name or agent.agent_id
-        return [JobResponse.from_job(job, names[job.agent_id]) for job in listed]
+        names = await agents.names_of({job.agent_id for job in listed}) if listed else {}
+        return [JobResponse.from_job(job, names.get(job.agent_id, "")) for job in listed]
 
     async def get_job(
         self,

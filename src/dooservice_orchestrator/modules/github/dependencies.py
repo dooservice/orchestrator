@@ -15,6 +15,7 @@ from dooservice_orchestrator.modules.projects.ports import CodeReadingPort, Proj
 from .client import GitHubApiClient
 from .config import GitHubConfig
 from .errors import GitHubNotConfiguredError
+from .repo_admin import RepoAdmin
 from .repository import GitHubLinkRepository, GitHubTokenRepository
 from .service import GitHubIntegrationService
 from .webhook import WebhookService
@@ -34,6 +35,10 @@ class GithubDependencies:
         if not config.section(GitHubConfig).configured:
             raise GitHubNotConfiguredError()
         return GitHubApiClient(config.section(GitHubConfig).client_id, config.section(GitHubConfig).client_secret)
+
+    @staticmethod
+    def provide_repo_admin(request: Request, config: AppConfig) -> RepoAdmin:
+        return RepoAdmin.of(request.app, config)
 
     @staticmethod
     def provide_github_integration(request: Request) -> GitHubIntegrationService:
@@ -64,6 +69,9 @@ GitHubLinkRepositoryDep = Annotated[GitHubLinkRepository, Depends(GithubDependen
 
 
 GitHubClientDep = Annotated[GitHubApiClient, Depends(GithubDependencies.provide_github_client)]
+
+
+RepoAdminDep = Annotated[RepoAdmin, Depends(GithubDependencies.provide_repo_admin)]
 
 
 GitHubIntegrationServiceDep = Annotated[

@@ -59,7 +59,10 @@ class KeyResync:
             await self.github.remove_key(access, main, link.project_deploy_key_id or 0, kept)
         if installed or public_key != kept:
             await self.github.links.save_deploy_key(
-                access.project_id, await self.key_id(access, main, installed, public_key), public_key, checked=True
+                access.project_id,
+                await self.github.key_id(access, main, installed, public_key),
+                public_key,
+                checked=True,
             )
             result.renewed.append(main.path)
         result.pruned += await self.orphans.prune(access, main, public_key, main=True)
@@ -76,16 +79,10 @@ class KeyResync:
             await self.github.remove_key(access, repo, key_id, kept)
         if installed or public_key != kept:
             await self.repos.keyed(
-                access.project_id, repo, public_key, await self.key_id(access, repo, installed, public_key)
+                access.project_id, repo, public_key, await self.github.key_id(access, repo, installed, public_key)
             )
             result.renewed.append(repo.path)
         result.pruned += await self.orphans.prune(access, repo, public_key, main=False)
-
-    async def key_id(self, access: ProjectAccess, repo: Repo, installed: int, public_key: str) -> int:
-        token = await self.github.token(access)
-        if installed or not token or self.github.client is None:
-            return installed
-        return await self.github.client.find_deploy_key(token, repo.path, public_key)
 
     async def ask(self, access: ProjectAccess, kind: JobKind, args: dict) -> str:
         reply = await self.transport.request_agent(

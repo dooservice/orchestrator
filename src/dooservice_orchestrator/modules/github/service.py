@@ -109,39 +109,6 @@ class GitHubIntegrationService:
     async def save_env_branch(self, project_id: ProjectId, environment_id: uuid.UUID, branch: str) -> None:
         await self.links.save_env_branch(project_id, environment_id, branch)
 
-    async def install_project_key(self, access, public_key: str, tokens) -> int:
-        """The id GitHub gives the key, or 0 without an account or admin rights on the repository.
-
-        A deploy key cannot live on two repositories, so GitHub's 422 for an already installed
-        key is an answer, not a failure: the key is then looked up.
-        """
-        link = await self.links.find(access.project_id)
-        token = await tokens.find(link.owner_user_id) if link else None
-        if link is None or token is None:
-            return 0
-        try:
-            return await self.client.add_deploy_key(
-                token.access_token,
-                link.repo_full_name,
-                f"dooservice-{access.mapping.project_name}-deploy",
-                public_key,
-            )
-        except httpx.HTTPError as error:
-            log.info("could not install the project key on %s: %s", link.repo_full_name, error)
-            return await self.is_project_key_installed(access, public_key, tokens)
-
-    async def is_project_key_installed(self, access, public_key: str, tokens) -> int:
-        """Asked of GitHub every time: the stored state misses keys pasted or removed by hand."""
-        link = await self.links.find(access.project_id)
-        token = await tokens.find(link.owner_user_id) if link else None
-        if link is None or token is None or not public_key:
-            return 0
-        try:
-            return await self.client.find_deploy_key(token.access_token, link.repo_full_name, public_key)
-        except httpx.HTTPError as error:
-            log.info("could not ask GitHub about the key of %s: %s", link.repo_full_name, error)
-            return 0
-
     async def cleanup_project(self, project_id: ProjectId) -> None:
         link = await self.links.find(project_id)
         if link is None:

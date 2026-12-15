@@ -23,9 +23,9 @@ from dooservice_protocol.jobs import JobKind
 from .constants import GITHUB_CONNECT_SCOPES, OAUTH_STATE_SESSION_KEY, OAUTH_VERIFIER_SESSION_KEY
 from .dependencies import (
     GitHubClientDep,
-    GitHubIntegrationServiceDep,
     GitHubLinkRepositoryDep,
     GitHubTokenRepositoryDep,
+    RepoAdminDep,
 )
 from .domain import GitHubToken
 from .errors import (
@@ -264,12 +264,6 @@ class DeployKeyController:
         self.router = APIRouter(prefix="/projects/{project_id}", tags=["deploy-key"])
         self.router.add_api_route("/deploy-key", self.get_deploy_key, methods=["GET"], response_model=DeployKeyResponse)
         self.router.add_api_route(
-            "/deploy-key/verify",
-            self.verify_deploy_key,
-            methods=["POST"],
-            response_model=DeployKeyResponse,
-        )
-        self.router.add_api_route(
             "/deploy-key", self.setup_deploy_key, methods=["POST"], response_model=DeployKeyResponse
         )
 
@@ -283,47 +277,18 @@ class DeployKeyController:
             checked_at=link.project_deploy_key_checked_at if link else None,
         )
 
-    async def verify_deploy_key(
-        self,
-        access: SubmoduleManageAccess,
-        links: GitHubLinkRepositoryDep,
-        tokens: GitHubTokenRepositoryDep,
-        integration: GitHubIntegrationServiceDep,
-    ) -> DeployKeyResponse:
-        """Asked of GitHub: the stored state misses keys pasted or removed by hand."""
-        link = await links.find(access.project_id)
-        public_key = link.project_deploy_key_public_key if link else None
-        if not public_key:
-            return DeployKeyResponse(public_key=None, exists=False, installed=False)
-        key_id = await integration.is_project_key_installed(access, public_key, tokens)
-        await links.save_deploy_key(access.project_id, key_id, public_key, checked=True)
-        link = await links.find(access.project_id)
-        return DeployKeyResponse(
-            public_key=public_key,
-            exists=True,
-            installed=bool(key_id),
-            checked_at=link.project_deploy_key_checked_at if link else None,
-        )
-
     async def setup_deploy_key(
         self,
         access: SubmoduleManageAccess,
         links: GitHubLinkRepositoryDep,
         transport: AppTransport,
-        tokens: GitHubTokenRepositoryDep,
-        integration: GitHubIntegrationServiceDep,
+        admin: RepoAdminDep,
     ) -> DeployKeyResponse:
         """A key generated but not installed leaves the project unable to clone, so it is installed now."""
         reply = await transport.request_agent(
             access.agent_id, str(JobKind.PROJECT_KEY_SETUP), {"project_name": access.mapping.project_name}, timeout=15
         )
         public_key = reply["public_key"]
-        key_id = await integration.install_project_key(access, public_key, tokens)
-        await links.save_deploy_key(access.project_id, key_id, public_key, checked=True)
-        link = await links.find(access.project_id)
-        return DeployKeyResponse(
-            public_key=public_key,
-            exists=True,
-            installed=bool(key_id),
-            checked_at=link.project_deploy_key_checked_at if link else None,
-        )
+        key_id = await admin.install_project_key(access, public_key)
+        checked_at = await links.save_deploy_key(access.project_id, key_id, public_key, checked=True)
+        return DeployKeyResponse(public_key=public_key, exists=True, installed=bool(key_id), checked_at=checked_at)

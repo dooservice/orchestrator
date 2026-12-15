@@ -94,12 +94,17 @@ class GitHubLinkRepository:
     async def delete(self, project_id: uuid.UUID) -> None:
         await ProjectGitHubModel.filter(project_id=project_id).delete()
 
-    async def save_deploy_key(self, project_id: uuid.UUID, key_id: int, public_key: str, checked: bool = False) -> None:
-        """One check holds for the whole project: a deploy key belongs to the repository and all its branches."""
+    async def save_deploy_key(
+        self, project_id: uuid.UUID, key_id: int, public_key: str, checked: bool = False
+    ) -> datetime | None:
+        """One check holds for the whole project: a deploy key belongs to the repository and all its
+        branches. Returns when it was checked, if it was."""
+        checked_at = datetime.now(UTC) if checked else None
         changes: dict = {"project_deploy_key_id": key_id, "project_deploy_key_public_key": public_key}
-        if checked:
-            changes["project_deploy_key_checked_at"] = datetime.now(UTC)
+        if checked_at is not None:
+            changes["project_deploy_key_checked_at"] = checked_at
         await ProjectGitHubModel.filter(project_id=project_id).update(**changes)
+        return checked_at
 
     async def save_env_branch(self, project_id: uuid.UUID, environment_id: uuid.UUID, branch: str) -> None:
         model = await ProjectGitHubModel.get_or_none(project_id=project_id)

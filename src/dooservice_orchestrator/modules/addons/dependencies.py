@@ -7,15 +7,9 @@ from dooservice_kernel.events import Events
 from dooservice_kernel.ports import Ports
 from fastapi import Depends, Request
 
-from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.agents.api import AgentReleases
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.github.api import (
-    GitHubApiClient,
-    GitHubAppTokens,
-    GitHubConfig,
-    GitHubLinkRepository,
-    GitHubTokenRepository,
     RepoAdmin,
 )
 from dooservice_orchestrator.modules.jobs.api import JobDispatcher, JobRepository
@@ -29,12 +23,7 @@ from .updates import SubmoduleUpdates
 class AddonsDependencies:
     @staticmethod
     def repo_admin(app, config) -> RepoAdmin:
-        return RepoAdmin(
-            GitHubApiClient(config.section(GitHubConfig).client_id, config.section(GitHubConfig).client_secret),
-            GitHubLinkRepository(),
-            GitHubTokenRepository(Ports.of(app).get(TokenCipher)),
-            GitHubAppTokens(config.section(GitHubConfig)),
-        )
+        return RepoAdmin.of(app, config)
 
     @staticmethod
     def build_submodule_service(app, config) -> SubmoduleService:

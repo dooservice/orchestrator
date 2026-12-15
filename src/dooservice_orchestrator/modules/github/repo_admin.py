@@ -3,13 +3,18 @@ from __future__ import annotations
 import logging
 
 from dooservice_git import GitModules, Repo, Submodule
+from dooservice_kernel.config import Config
+from dooservice_kernel.ports import Ports
+from fastapi import FastAPI
 import httpx
 
+from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.access.domain import ProjectRole
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess
 
 from .app_tokens import GitHubAppTokens
 from .client import GitHubApiClient
+from .config import GitHubConfig
 from .repository import GitHubLinkRepository, GitHubTokenRepository
 from .sealed import Sealed
 
@@ -28,6 +33,16 @@ class RepoAdmin:
         self.links = links
         self.tokens = tokens
         self.app = app
+
+    @classmethod
+    def of(cls, app: FastAPI, config: Config) -> RepoAdmin:
+        github = config.section(GitHubConfig)
+        return cls(
+            GitHubApiClient(github.client_id, github.client_secret),
+            GitHubLinkRepository(),
+            GitHubTokenRepository(Ports.of(app).get(TokenCipher)),
+            GitHubAppTokens(github),
+        )
 
     async def token(self, access: ProjectAccess) -> str:
         link = await self.links.find(access.project_id)
@@ -163,6 +178,26 @@ class RepoAdmin:
         except httpx.HTTPError as error:
             log.info("the key for %s could not be installed: %s", repo.https, error)
             return None
+
+    async def key_id(self, access: ProjectAccess, repo: Repo, installed: int, public_key: str) -> int:
+        """The id of a key `install_key` took, or found it already there under."""
+        token = await self.token(access)
+        if installed or not token or self.client is None:
+            return installed
+        try:
+            return await self.client.find_deploy_key(token, repo.path, public_key)
+        except httpx.HTTPError as error:
+            log.info("could not ask GitHub about the key of %s: %s", repo.https, error)
+            return 0
+
+    async def install_project_key(self, access: ProjectAccess, public_key: str) -> int:
+        """Its id on the project's repository, or 0 when it is not there."""
+        link = await self.links.find(access.project_id)
+        repo = Repo.of(f"https://github.com/{link.repo_full_name}") if link else None
+        if repo is None:
+            return 0
+        installed = await self.install_key(access, repo, public_key)
+        return 0 if installed is None else await self.key_id(access, repo, installed, public_key)
 
     async def remove_key(self, access: ProjectAccess, repo: Repo, key_id: int, public_key: str) -> None:
         """A key pasted by hand has no stored id, so it is found by its material."""

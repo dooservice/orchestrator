@@ -7,8 +7,9 @@ from dooservice_kernel.uow import UnitOfWork
 
 from dooservice_protocol import EnvironmentMode, EnvironmentState
 
-from .constants import BYTES_PER_GB, DAILY_USAGE_KEPT_DAYS, RESTARTS_KEPT_DAYS
-from .domain import StorageBreakdown, StorageLine, StorageProject, UsageReading
+from .constants import BYTES_PER_GB, DAILY_FIELDS, DAILY_USAGE_KEPT_DAYS, RESTARTS_KEPT_DAYS
+from .days import UsageDays
+from .domain import HeldReading, StorageBreakdown, StorageLine, StorageProject, UsageReading
 from .models import ContainerRestartModel, UsageCurrentModel, UsageDailyModel
 
 
@@ -79,83 +80,62 @@ class UsageRepository:
         cutoff = (datetime.now(UTC) - timedelta(days=DAILY_USAGE_KEPT_DAYS)).date()
         return await UsageDailyModel.filter(day__lt=cutoff).delete()
 
-    async def record(self, samples: list[dict]) -> None:
-        """Upserts on deterministic keys in one transaction: the day's last beat stands, so a drop shows
-        the same day.
-        """
+    async def record(self, samples: list[dict], before: dict[uuid.UUID, HeldReading]) -> None:
+        """One upsert of every reading and one of the days that changed, in one transaction: the
+        day's last beat stands, so a drop shows the same day. `before` is what was held until now."""
         if not samples:
             return
-
         now = datetime.now(UTC)
-        before = await self.restart_counts([sample["environment_id"] for sample in samples])
+        current = [UsageCurrentModel(**sample, received_at=now) for sample in samples]
+        days = UsageDays.changed(samples, now)
         async with UnitOfWork.atomic():
             await self.record_restarts(samples, before, now)
-            for sample in samples:
-                current = dict(sample)
-                environment_id = current.pop("environment_id")
-                await UsageCurrentModel.update_or_create(
-                    environment_id=environment_id, defaults={**current, "received_at": now}
+            await UsageCurrentModel.bulk_create(
+                current,
+                on_conflict=("environment_id",),
+                update_fields=[*samples[0].keys() - {"environment_id"}, "received_at"],
+            )
+            if days:
+                await UsageDailyModel.bulk_create(
+                    days, on_conflict=("id",), update_fields=[*DAILY_FIELDS, "recorded_at"]
                 )
-                await self.record_day(uuid.UUID(str(environment_id)), current, now)
 
     @staticmethod
-    async def projects_holding(environment_ids: set[uuid.UUID]) -> dict[uuid.UUID, uuid.UUID]:
-        """The project each of these environments was last recorded under, for those that have a reading."""
+    async def held(environment_ids: set[uuid.UUID]) -> dict[uuid.UUID, HeldReading]:
+        """The project each of these environments was last recorded under and its restart count."""
         if not environment_ids:
             return {}
-        rows = await UsageCurrentModel.filter(environment_id__in=environment_ids).values("environment_id", "project_id")
-        return {row["environment_id"]: row["project_id"] for row in rows}
-
-    @staticmethod
-    async def restart_counts(environment_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
         rows = await UsageCurrentModel.filter(environment_id__in=environment_ids).values(
-            "environment_id", "restart_count"
+            "environment_id", "project_id", "restart_count"
         )
-        return {row["environment_id"]: row["restart_count"] for row in rows}
+        return {row["environment_id"]: HeldReading(row["project_id"], row["restart_count"]) for row in rows}
 
     @staticmethod
-    async def record_restarts(samples: list[dict], before: dict[uuid.UUID, int], now: datetime) -> None:
+    async def record_restarts(samples: list[dict], before: dict[uuid.UUID, HeldReading], now: datetime) -> None:
         """A count that grew is a container Docker restarted by itself; one that fell is a new
         container, made by a deployment or a rebuild, and says nothing."""
+        restarts = []
         for sample in samples:
             previous = before.get(sample["environment_id"])
-            grown = sample.get("restart_count", 0) - (previous or 0)
+            grown = sample.get("restart_count", 0) - (previous.restart_count if previous else 0)
             if previous is None or grown <= 0:
                 continue
-            await ContainerRestartModel.create(
-                id=uuid.uuid4(),
-                environment_id=sample["environment_id"],
-                agent_id=sample["agent_id"],
-                restarts=grown,
-                oom_killed=sample.get("oom_killed", False),
-                occurred_at=now,
+            restarts.append(
+                ContainerRestartModel(
+                    id=uuid.uuid4(),
+                    environment_id=sample["environment_id"],
+                    agent_id=sample["agent_id"],
+                    restarts=grown,
+                    oom_killed=sample.get("oom_killed", False),
+                    occurred_at=now,
+                )
             )
+        if restarts:
+            await ContainerRestartModel.bulk_create(restarts)
 
     async def prune_restarts(self) -> int:
         cutoff = datetime.now(UTC) - timedelta(days=RESTARTS_KEPT_DAYS)
         return await ContainerRestartModel.filter(occurred_at__lt=cutoff).delete()
-
-    @staticmethod
-    async def record_day(environment_id: uuid.UUID, sample: dict, now: datetime) -> None:
-        day = now.date()
-        await UsageDailyModel.update_or_create(
-            id=f"{environment_id}:{day.isoformat()}",
-            defaults={
-                "day": day,
-                "environment_id": environment_id,
-                "org_id": sample["org_id"],
-                "agent_id": sample["agent_id"],
-                "project_id": sample["project_id"],
-                "environment_name": sample["environment_name"],
-                "mode": sample["mode"],
-                "workers": sample["workers"],
-                "db_bytes": sample["db_bytes"],
-                "filestore_bytes": sample["filestore_bytes"],
-                "backup_local_bytes": sample["backup_local_bytes"],
-                "backup_remote_bytes": sample["backup_remote_bytes"],
-                "recorded_at": now,
-            },
-        )
 
     async def history(self, project_id: uuid.UUID, days: int = 90) -> list[UsageDailyModel]:
         """What this project has been storing, a point per environment per day.

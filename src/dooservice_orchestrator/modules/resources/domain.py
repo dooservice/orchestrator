@@ -6,6 +6,11 @@ import uuid
 import msgspec
 
 
+class HeldReading(msgspec.Struct, frozen=True):
+    project_id: uuid.UUID
+    restart_count: int
+
+
 class StorageLine(msgspec.Struct):
     """Carries its own name: a project can run several development environments."""
 

@@ -5,6 +5,22 @@ from datetime import timedelta
 #: Over a year, so a year-on-year comparison still has both ends.
 DAILY_USAGE_KEPT_DAYS = 400
 
+#: The fields of a day's usage row; the day keeps the last of each.
+DAILY_FIELDS = (
+    "org_id",
+    "agent_id",
+    "project_id",
+    "environment_name",
+    "mode",
+    "workers",
+    "db_bytes",
+    "filestore_bytes",
+    "backup_local_bytes",
+    "backup_remote_bytes",
+)
+#: A day's row unchanged since it was written is written again only after this long.
+DAILY_REWRITE_SECONDS = 900
+
 #: A container's restarts are kept this long; alerts read the last hour of them.
 RESTARTS_KEPT_DAYS = 7
 

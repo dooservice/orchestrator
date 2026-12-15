@@ -30,7 +30,7 @@ class UsageMeter:
             return
 
         known = await self.known_projects({entry.project_id for entry in heartbeat.usage}, agent_pk)
-        held = await self.usage.projects_holding({uuid.UUID(entry.environment_id) for entry in heartbeat.usage})
+        held = await self.usage.held({uuid.UUID(entry.environment_id) for entry in heartbeat.usage})
 
         samples = []
         for entry in heartbeat.usage:
@@ -48,13 +48,13 @@ class UsageMeter:
                 )
                 continue
             holder = held.get(uuid.UUID(entry.environment_id))
-            if holder is not None and str(holder) != entry.project_id:
+            if holder is not None and str(holder.project_id) != entry.project_id:
                 log.warning(
                     "agent %s reports environment %s under project %s, but it belongs to project %s; not recorded",
                     agent_pk,
                     entry.environment_id,
                     entry.project_id,
-                    holder,
+                    holder.project_id,
                 )
                 continue
             samples.append(
@@ -87,7 +87,7 @@ class UsageMeter:
                 }
             )
 
-        await self.usage.record(samples)
+        await self.usage.record(samples, held)
 
         forgotten = await self.usage.forget_environments_gone_from(
             agent_pk, {uuid.UUID(entry.environment_id) for entry in heartbeat.usage}

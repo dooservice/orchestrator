@@ -2,6 +2,26 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.119.0] — 2026-12-15
+
+### Fixed
+- The same commit is never queued twice for one environment, so updating submodules no longer deploys twice.
+- Alerts are mailed only once they have lasted 10 minutes, and every alert closes after 10 minutes solved: short spikes and alerts that reopen a minute later no longer send mail.
+- A workspace whose environment, project or server workspace is gone is closed instead of retried every hour.
+- Pruning old alerts no longer reopens an episode whose resolution was pruned.
+
+### Changed
+- Core 3.65.0.
+- The heartbeat writes usage in bulk, updates its server in one statement and points DNS again only when the address changes.
+- Open alerts are read once per sweep for the whole fleet (`alerts.resolved_at`, migration 0003).
+- The project list filters in SQL, with indexes on `project_agents.org_id` and `org_members.user_id` (migration 0004); the project guard reads a project once.
+- Listing environments writes its snapshots in one statement; `/jobs` names its servers in one query.
+- The release manifest is asked with `If-None-Match`; health checks and httpx requests leave the log, and answers slower than 1 s are logged.
+- A production console can write as soon as its backup settles.
+
+### Removed
+- `POST /projects/{id}/deploy-key/verify` and `GET /resources/summary`, which nothing called.
+
 ## [24.118.0] — 2026-12-14
 
 ### Removed

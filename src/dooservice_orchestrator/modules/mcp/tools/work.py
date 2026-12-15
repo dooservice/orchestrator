@@ -85,6 +85,13 @@ class WorkTools:
             annotations=ENDS,
         )
         add(
+            self.restart_environment,
+            name="restart_environment",
+            title="Restart an environment",
+            description=f"Restart a running development or staging environment's Odoo as it is. {FOLLOW}",
+            annotations=WORKS,
+        )
+        add(
             self.sync_submodules,
             name="sync_submodules",
             title="Bring submodules in",
@@ -156,6 +163,11 @@ class WorkTools:
         grant, access, target = await self.target(project_id, environment_id, Permission.ENVIRONMENT_OPERATE)
         job_id = await EnvironmentActions.of(self.access.app).stop(access, target)
         return await self.started(grant, access, "stop_environment", JobKind.ENV_STOP, job_id, target)
+
+    async def restart_environment(self, project_id: uuid.UUID, environment_id: uuid.UUID) -> dict[str, Any]:
+        grant, access, target = await self.target(project_id, environment_id, Permission.ENVIRONMENT_OPERATE)
+        job_id = await EnvironmentActions.of(self.access.app).restart(access, target)
+        return await self.started(grant, access, "restart_environment", JobKind.ENV_RESTART, job_id, target)
 
     async def sync_submodules(self, project_id: uuid.UUID, environment_id: uuid.UUID) -> dict[str, Any]:
         grant, access, target = await self.target(

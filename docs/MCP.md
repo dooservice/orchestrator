@@ -73,6 +73,7 @@ clones production and works on the copy.
 | `deploy_branch` | `environment:operate` | The latest commit of a branch, after a backup; the environment follows that branch from then on |
 | `rebuild_environment` | `environment:operate` | A rebuild from its branch, or with `renew_image` the platform's current Odoo image |
 | `start_environment`, `stop_environment` | `environment:operate` | Starts or stops it; its data stays |
+| `restart_environment` | `environment:operate` | Restarts its Odoo as it is, without a rebuild |
 | `sync_submodules` | `submodule:manage` | Checks its submodules out as its branch declares them |
 | `create_backup` | `backup:create` | A full backup of any environment, production included |
 | `remove_environment` | `environment:delete` | Deletes a temporary copy this same connection cloned, and no other |

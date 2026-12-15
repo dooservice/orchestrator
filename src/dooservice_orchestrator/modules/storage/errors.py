@@ -93,3 +93,11 @@ class BackupNotFoundError(NotFoundError):
 
     def __init__(self, backup_id: str) -> None:
         super().__init__(f"no backup {backup_id[:64]} in this project", {"backup_id": backup_id[:64]})
+
+
+class VaultFilesRefusedError(ForbiddenError):
+    code = "vault_files_refused"
+    title = "Vault Files Refused"
+
+    def __init__(self, destination: str) -> None:
+        super().__init__(f"{destination} takes no filestore files of this environment in that generation now")

@@ -21,8 +21,11 @@ log = logging.getLogger(__name__)
 
 
 class CredentialRenewal(Periodic):
+    """The same agents left out hour after hour are warned of once, then logged quietly."""
+
     def __init__(self, credentials: CredentialService, agents: AgentRecords) -> None:
         self.fleet = FleetCredentials(credentials, agents)
+        self.left_out: frozenset[str] = frozenset()
         super().__init__(
             "credential renewal",
             self.renew,
@@ -33,8 +36,11 @@ class CredentialRenewal(Periodic):
 
     async def renew(self) -> None:
         rollout = await self.fleet.deliver_due(datetime.now(UTC))
-        if rollout.offline or rollout.failed:
-            log.warning(
+        left_out = frozenset(rollout.offline) | frozenset(rollout.failed)
+        known, self.left_out = self.left_out, left_out
+        if left_out:
+            log.log(
+                logging.DEBUG if left_out == known else logging.WARNING,
                 "credential renewal incomplete: %s — these agents lose access when their current identity expires",
                 rollout.summary(),
             )

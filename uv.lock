@@ -498,7 +498,7 @@ dependencies = [
 
 [[package]]
 name = "dooservice-orchestrator"
-version = "24.119.0"
+version = "24.120.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiosmtplib" },

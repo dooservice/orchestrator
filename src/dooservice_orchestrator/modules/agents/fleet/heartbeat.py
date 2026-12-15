@@ -65,6 +65,7 @@ class HeartbeatListener:
         self.cut_off = CutOffJobs(JobRepository(), domains, room)
         self.subscription = None
         self.following: dict[uuid.UUID, asyncio.Task] = {}
+        self.pointed: dict[uuid.UUID, tuple[str, str]] = {}
 
     async def start(self) -> None:
         self.subscription = await self.transport.nats_connection().subscribe(
@@ -119,7 +120,9 @@ class HeartbeatListener:
 
     async def followed(self, agent: Agent) -> None:
         try:
-            await self.point_records_at(agent)
+            where = (agent.server_ip, agent.domain_suffix)
+            if self.pointed.get(agent.id) != where and await self.point_records_at(agent):
+                self.pointed[agent.id] = where
             await self.settings.reconcile(agent)
         except Exception:
             log.exception("could not follow up the heartbeat of %s", agent.agent_id)
@@ -129,10 +132,11 @@ class HeartbeatListener:
         parts = subject.split(".")
         return parts[1] if len(parts) == 3 else ""
 
-    async def point_records_at(self, agent: Agent) -> None:
+    async def point_records_at(self, agent: Agent) -> bool:
         """One record per environment; the machine itself has no name, and any it still
-        holds is withdrawn. The DNS provider is reached only when the address changed.
-        Never fatal: the next heartbeat carries the same address.
+        holds is withdrawn. Run on a server's first heartbeat after a start and when its
+        address or domain changes; the daily reconciliation repairs any other drift. Never
+        fatal: false, and the next heartbeat tries again.
         """
         try:
             await self.domains.retract(HostnameOwner.AGENT, agent.agent_id)
@@ -144,6 +148,8 @@ class HeartbeatListener:
             await ServerWildcard(self.domains).keep(agent.agent_id, agent.id, agent.server_ip, agent.domain_suffix)
         except Exception:
             log.exception("could not point this server's records at %s", agent.server_ip)
+            return False
+        return True
 
     def telemetry(self, heartbeat: AgentHeartbeat) -> dict:
         last_backup_at: datetime | None = None

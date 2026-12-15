@@ -24,12 +24,10 @@ from .models import UsageCurrentModel
 from .schemas import (
     CapacityResponse,
     DatabaseHealthResponse,
-    OrgProjectResponse,
     ProjectResourcesResponse,
     StorageResponse,
     UpdateWorkersRequest,
     UsageHistoryResponse,
-    UsageSummaryResponse,
     WorkerTierResponse,
 )
 
@@ -46,7 +44,6 @@ class ResourcesController:
         self.router.add_api_route(
             "/servers/{agent_pk}/capacity", self.capacity, methods=["GET"], response_model=CapacityResponse
         )
-        self.router.add_api_route("/summary", self.summary, methods=["GET"], response_model=UsageSummaryResponse)
         self.router.add_api_route(
             "/projects/{project_id}",
             self.project,
@@ -106,30 +103,6 @@ class ResourcesController:
         mappings = await projects.list_for_orgs([access.org_id])
         names = {mapping.project_id: mapping.project_name for mapping in mappings}
         return StorageResponse.of(await usage.breakdown(agent.id, names))
-
-    async def summary(
-        self,
-        user_id: CurrentUserId,
-        orgs: OrgServiceDep,
-        usage: UsageRepositoryDep,
-        agents: AgentRepositoryDep,
-        projects: ProjectRepositoryDep,
-        org_id: uuid.UUID,
-    ) -> UsageSummaryResponse:
-        """Any member may see it."""
-        access = await orgs.resolve(org_id, user_id, OrgRole.VIEWER)
-        mappings = await projects.list_for_orgs([access.org_id])
-        counts = await usage.environments_per_project(access.org_id)
-        running = [
-            OrgProjectResponse(
-                id=str(mapping.project_id),
-                name=mapping.project_name,
-                environments=counts.get(mapping.project_id, 0),
-            )
-            for mapping in sorted(mappings, key=lambda mapping: mapping.project_name)
-        ]
-        servers = len(await agents.list_dedicated_for_org(access.org_id))
-        return UsageSummaryResponse.of(running, sum(counts.values()), servers)
 
     async def project(
         self,

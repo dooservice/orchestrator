@@ -8,7 +8,6 @@ import base64
 import binascii
 import logging
 import time
-from typing import Any
 
 from dooservice_transport.subjects import Subjects
 from dooservice_transport.user_key import UserPublicKey
@@ -95,10 +94,6 @@ class CredentialService:
             identity.expires_at,
         )
         return identity
-
-    def for_key(self, name: str, public_key: str, permissions: dict[str, Any]) -> tuple[str, int]:
-        """A credential for a key another module vouches for, with the permissions it sets."""
-        return self._minter.issue_for_key(f"agent-{name}", public_key, permissions, AGENT_TTL_SECONDS)
 
     @staticmethod
     def signed_by(public_key: str, nonce: str, signature: str) -> bool:

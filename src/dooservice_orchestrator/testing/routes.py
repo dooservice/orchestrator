@@ -228,7 +228,6 @@ class RouteTable:
         ("POST", "/api/v2/agents/{agent_pk}/collector/run"): OrgRule(OrgRole.ADMIN),
         ("GET", "/api/v2/resources/servers/{agent_pk}/storage"): OrgRule(OrgRole.VIEWER),
         ("GET", "/api/v2/resources/servers/{agent_pk}/capacity"): OrgRule(OrgRole.VIEWER),
-        ("GET", "/api/v2/resources/summary"): OrgRule(OrgRole.VIEWER),
         ("GET", "/api/v2/jobs/history"): OrgRule(OrgRole.VIEWER),
         ("GET", "/api/v2/projects/name-availability"): OrgRule(OrgRole.VIEWER, query={"name": "free"}),
         ("GET", "/api/v2/alerts"): OrgRule(OrgRole.VIEWER),

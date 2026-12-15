@@ -200,24 +200,6 @@ class DatabaseHealthResponse(Schema):
     statements_error: str = ""
 
 
-class OrgProjectResponse(Schema):
-    id: str
-    name: str
-    environments: int
-
-
-class UsageSummaryResponse(Schema):
-    """Counted per project: one production Odoo and its development environments."""
-
-    projects: list[OrgProjectResponse] = Field(default_factory=list)
-    environments: int = 0
-    servers: int = 0
-
-    @classmethod
-    def of(cls, projects: list[OrgProjectResponse], environments: int, servers: int) -> UsageSummaryResponse:
-        return cls(projects=projects, environments=environments, servers=servers)
-
-
 class UpdateWorkersRequest(Schema):
     """The total, not a delta, so screens need not agree on a base."""
 

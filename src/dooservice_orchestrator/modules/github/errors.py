@@ -50,14 +50,6 @@ class RepoCreationForbiddenError(ForbiddenError):
         super().__init__("GitHub denied repository creation (insufficient permissions)")
 
 
-class OwnerTokenMissingError(BadRequestError):
-    code = "owner_token_missing"
-    title = "Owner Token Missing"
-
-    def __init__(self) -> None:
-        super().__init__("the project owner has no GitHub connection")
-
-
 class WebhookSignatureError(UnauthorizedError):
     code = "invalid_webhook_signature"
     title = "Invalid Webhook Signature"

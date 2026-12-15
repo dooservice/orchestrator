@@ -193,12 +193,6 @@ class UsageRepository:
     async def current_for_project(self, project_id: uuid.UUID) -> list[UsageReading]:
         return [row.to_struct() for row in await UsageCurrentModel.filter(project_id=project_id)]
 
-    async def environments_per_project(self, org_id: uuid.UUID) -> dict[uuid.UUID, int]:
-        counts: dict[uuid.UUID, int] = {}
-        for row in await UsageCurrentModel.filter(org_id=org_id):
-            counts[row.project_id] = counts.get(row.project_id, 0) + 1
-        return counts
-
     async def storage_gb(self, project_id: uuid.UUID) -> float:
         """Databases, files and backups on that disk; backups already in the buckets are not there."""
         rows = await self.current_for_project(project_id)

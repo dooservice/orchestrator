@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import ConflictError, DomainError, LockedError, NotFoundError
+from dooservice_kernel.errors import ConflictError, DomainError, LockedError
 
 
 class ProjectLockedError(LockedError):
@@ -9,14 +9,6 @@ class ProjectLockedError(LockedError):
 
     def __init__(self, project_id: str) -> None:
         super().__init__(f"project {project_id} is locked; unlock it before destructive operations")
-
-
-class GitHubRepoNotLinkedError(NotFoundError):
-    code = "github_not_linked"
-    title = "No GitHub Repository Linked"
-
-    def __init__(self, project_id: str) -> None:
-        super().__init__(f"project {project_id} has no linked GitHub repository")
 
 
 class ProjectNameTakenError(ConflictError):

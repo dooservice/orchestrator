@@ -102,10 +102,6 @@ class GrantRepository:
                 replaced += 1
         return replaced
 
-    async def revoke_org(self, org_id: uuid.UUID) -> None:
-        for row in await McpGrantModel.filter(org_id=org_id, revoked_at=None):
-            await self.revoke(row.id)
-
     @staticmethod
     async def domain(row: McpGrantModel) -> Grant:
         return Grant(

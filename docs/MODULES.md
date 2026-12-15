@@ -17,12 +17,12 @@ import graph; change the code, not this file. In boot order.
 | [bus](#bus) | The bus to the agents over NATS. | — |
 | [projects](#projects) | Projects and the server each one runs on. | project_agents |
 | [resources](#resources) | What each project may use and what its environments measured: workers, storage and capacity. | capacity_reservations, container_restarts, project_resources, usage_current, usage_daily |
-| [jobs](#jobs) | Jobs sent to agents and their results. | jobs |
 | [storage](#storage) | Backup storage: destinations, their credentials, and where each copy landed. | backup_checks, backup_copies, org_backup_storage, storage_figures |
 | [audit](#audit) | Append-only trail of sensitive actions, chained by hash and anchored hourly. | audit_anchors, audit_events |
 | [audience](#audience) | Who hears an organization's alerts: owners and admins at their chosen level, and the addresses it added once they confirm. | alert_member_levels, alert_recipients |
 | [alerts](#alerts) | Alerts about servers and environments, and the mails that tell people. | alert_deliveries, alerts |
 | [environments](#environments) | Environment routes, temporary copies, backups and deployments through the agent. | environment_snapshots, temporary_environments |
+| [jobs](#jobs) | Jobs sent to agents and their results. | jobs |
 | [console](#console) | Console sessions, the production policy and the pull requests they publish. | console_change_grants, console_policies, console_pull_requests, console_sessions |
 | [certificates](#certificates) | Certificates for servers on a domain of their own: the wildcard each one serves, issued here by DNS-01. | acme_accounts, agent_certificates |
 | [github](#github) | GitHub accounts, repository links, webhooks and commits. | github_commit_ranges, github_commits, github_oauth_tokens, project_github |
@@ -145,7 +145,7 @@ import graph; change the code, not this file. In boot order.
 
 ## projects
 
-- **api.py**: `GitHubIntegrationDep`, `ProjectGuard`, `ProjectRepository`, `ProjectRepositoryDep`, `ProjectResponse`
+- **api.py**: `GitHubIntegrationDep`, `OrgStandingAdapter`, `ProjectGuard`, `ProjectRepository`, `ProjectRepositoryDep`, `ProjectResponse`
 - **Provides**: `AgentAccessPort`, `OrgResourcesPort`, `OrgStandingPort`, `ProjectHoldPort`, `ProjectQuotaPort`
 - **Requires**: —
 - **Publishes**: `ProjectDeleted`, `ProjectsReconciled`
@@ -157,24 +157,13 @@ import graph; change the code, not this file. In boot order.
 ## resources
 
 - **api.py**: `AgentCapacity`, `AgentUsageRepository`, `UsageRepository`, `UsageRepositoryDep`
-- **Provides**: `CreationRoom`, `EnvironmentProjects`, `ProjectResourcesPort`, `UsagePort`
+- **Provides**: `CreationRoom`, `ProjectResourcesPort`, `UsagePort`
 - **Requires**: —
 - **Publishes**: —
 - **Consumes**: `EnvironmentsGone`, `OrgDeleted`, `ProjectDeleted`, `ProjectsReconciled`
 - **Config**: —
 - **Uses the api of**: agents, bus, identity, orgs, projects
 - **Names only the vocabulary of**: access, environments, jobs
-
-## jobs
-
-- **api.py**: `FailedCreations`, `JobDispatcher`, `JobDispatcherDep`, `JobRepository`
-- **Provides**: `SubmoduleReportsPort`
-- **Requires**: `AgentVersionGate`, `CreationRoom`, `EnvironmentProjects`, `JobAgents`, `PlatformDomainsPort`, `RenewedImagePort`
-- **Publishes**: `JobChanged`
-- **Consumes**: `AgentDeleted`, `EnvironmentRemoved`
-- **Config**: —
-- **Uses the api of**: access, identity, orgs
-- **Names only the vocabulary of**: agents, bus, cluster, domains, environments
 
 ## storage
 
@@ -223,13 +212,24 @@ import graph; change the code, not this file. In boot order.
 ## environments
 
 - **api.py**: `CloneEnvironmentRequest`, `DeploymentHistory`, `EnvironmentActions`, `EnvironmentBackups`, `EnvironmentConfigResponse`, `EnvironmentListing`, `EnvironmentLoadResponse`, `EnvironmentOwnership`, `EnvironmentSnapshots`, `TemporaryCopies`
-- **Provides**: `JobOutcomePort`, `ProjectSummaries`, `WorkerPort`
+- **Provides**: `EnvironmentProjects`, `JobOutcomePort`, `ProjectSummaries`, `WorkerPort`
 - **Requires**: `AgentReleases`
 - **Publishes**: `EnvironmentChanged`, `EnvironmentRemoved`, `EnvironmentsGone`
 - **Consumes**: `ProjectDeleted`, `ProjectsReconciled`
 - **Config**: —
-- **Uses the api of**: access, agents, audit, bus, certificates, domains, identity, jobs, nats_identity, projects, resources, storage
-- **Names only the vocabulary of**: —
+- **Uses the api of**: agents, audit, bus, certificates, domains, identity, jobs, nats_identity, projects, resources, storage
+- **Names only the vocabulary of**: access
+
+## jobs
+
+- **api.py**: `FailedCreations`, `JobDispatcher`, `JobDispatcherDep`, `JobRepository`
+- **Provides**: `SubmoduleReportsPort`
+- **Requires**: `AgentVersionGate`, `CreationRoom`, `EnvironmentProjects`, `JobAgents`, `PlatformDomainsPort`, `RenewedImagePort`
+- **Publishes**: `JobChanged`
+- **Consumes**: `AgentDeleted`, `EnvironmentRemoved`
+- **Config**: —
+- **Uses the api of**: access, identity, orgs
+- **Names only the vocabulary of**: agents, bus, cluster, domains, environments
 
 ## console
 
@@ -237,7 +237,7 @@ import graph; change the code, not this file. In boot order.
 - **Provides**: —
 - **Requires**: —
 - **Publishes**: —
-- **Consumes**: `EnvironmentRemoved`, `EnvironmentsGone`, `ProjectDeleted`, `ProjectsReconciled`
+- **Consumes**: `EnvironmentRemoved`, `EnvironmentsGone`, `JobChanged`, `ProjectDeleted`, `ProjectsReconciled`
 - **Config**: —
 - **Uses the api of**: agents, audit, bus, identity, jobs, nats_identity, orgs, projects
 - **Names only the vocabulary of**: access, environments
@@ -283,7 +283,7 @@ import graph; change the code, not this file. In boot order.
 - **Publishes**: —
 - **Consumes**: `EnvironmentRemoved`, `EnvironmentsGone`
 - **Config**: —
-- **Uses the api of**: agents, audit, bus, domains, environments, identity, projects
+- **Uses the api of**: audit, bus, domains, environments, identity, projects
 - **Names only the vocabulary of**: access
 
 ## status_pages

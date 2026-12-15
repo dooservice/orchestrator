@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from dooservice_orchestrator.modules.agents.api import AgentReleases
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.jobs.api import JobDispatcher, JobRepository
-from dooservice_orchestrator.modules.jobs.ports import JobOutcomePort
+from dooservice_orchestrator.modules.jobs.ports import EnvironmentProjects, JobOutcomePort
 from dooservice_orchestrator.modules.projects.api import ProjectRepository
 from dooservice_orchestrator.modules.projects.events import ProjectDeleted, ProjectsReconciled
 from dooservice_orchestrator.modules.resources.ports import WorkerPort
@@ -36,7 +36,7 @@ class EnvironmentsModule(Module):
     while its server is away, and when each temporary copy expires."""
 
     name = "environments"
-    provides = (WorkerPort, JobOutcomePort, ProjectSummaries)
+    provides = (WorkerPort, JobOutcomePort, ProjectSummaries, EnvironmentProjects)
     requires = (AgentReleases,)
     orm_model_modules = (
         "dooservice_orchestrator.modules.environments.temporary",
@@ -65,6 +65,7 @@ class EnvironmentsModule(Module):
         ports.provide(WorkerPort, WorkerDispatcher(ports.get(JobTransport), dispatcher, ProjectRepository()))
         ports.provide(JobOutcomePort, EnvironmentOutcomes(ports, ports.get(Events)))
         ports.provide(ProjectSummaries, ProjectSummaries(ports.get(JobTransport), ports))
+        ports.provide(EnvironmentProjects, EnvironmentSnapshots())
 
     def listeners(self, app: FastAPI) -> Sequence[Listener]:
         return (TemporaryCopiesSweeper(app),)

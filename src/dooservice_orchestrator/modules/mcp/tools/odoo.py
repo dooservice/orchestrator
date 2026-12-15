@@ -16,7 +16,6 @@ from mcp.server.mcpserver import MCPServer
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.bus.api import AgentQueries
 from dooservice_orchestrator.modules.console.api import ConsolePolicies
-from dooservice_orchestrator.modules.environments.api import EnvironmentOwnership
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess
 from dooservice_protocol import AgentCapability, EnvironmentMode, OdooOperation, OdooQueryArgs
 
@@ -141,8 +140,7 @@ class OdooTools:
         grant = await self.access.grant()
         access = await self.access.project(grant, project_id, Permission.ENVIRONMENT_CONSOLE)
         target = str(environment_id)
-        await self.access.environment(access, target)
-        if await EnvironmentOwnership.mode_of(access, target, self.access.transport) is EnvironmentMode.PRODUCTION:
+        if await self.access.environment(access, target) is EnvironmentMode.PRODUCTION:
             access = await self.access.project(grant, project_id, Permission.ENVIRONMENT_CONSOLE_PRODUCTION)
             if not (await ConsolePolicies().of(grant.org_id)).production_ai:
                 raise McpProductionDataClosedError()

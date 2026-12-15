@@ -26,27 +26,20 @@ class EnvironmentOwnership:
     server that is away still opens.
     """
 
+    @classmethod
+    async def check(cls, access: ProjectAccess, environment_id: str, transport: JobTransport) -> None:
+        await cls.locate(access, environment_id, transport)
+
     @staticmethod
-    async def check(access: ProjectAccess, environment_id: str, transport: JobTransport) -> None:
+    async def locate(access: ProjectAccess, environment_id: str, transport: JobTransport) -> EnvironmentMode:
+        """The environment's mode, once it is known to be this project's."""
         try:
             wanted = uuid.UUID(environment_id)
         except ValueError as malformed:
             raise EnvironmentNotFoundError(environment_id) from malformed
         reading = await UsageRepository.reading(wanted) or await EnvironmentSnapshots().get(wanted)
-        if reading is not None:
-            if reading.project_id != access.project_id:
-                raise EnvironmentNotFoundError(environment_id)
-            return
-        listed = await AgentQueries(transport).environments(
-            access.agent_id, access.mapping.project_name, access.project_id
-        )
-        if listed.find(str(wanted)) is None:
+        if reading is not None and reading.project_id != access.project_id:
             raise EnvironmentNotFoundError(environment_id)
-
-    @staticmethod
-    async def mode_of(access: ProjectAccess, environment_id: str, transport: JobTransport) -> EnvironmentMode:
-        wanted = uuid.UUID(environment_id)
-        reading = await UsageRepository.reading(wanted) or await EnvironmentSnapshots().get(wanted)
         if reading is not None and reading.mode in set(EnvironmentMode):
             return EnvironmentMode(reading.mode)
         listed = await AgentQueries(transport).environments(
@@ -63,7 +56,7 @@ class EnvironmentOwnership:
     ) -> None:
         if access.membership.role is ProjectRole.ADMIN:
             return
-        if await cls.mode_of(access, environment_id, transport) is EnvironmentMode.PRODUCTION:
+        if await cls.locate(access, environment_id, transport) is EnvironmentMode.PRODUCTION:
             raise ProductionNeedsAdminError()
 
     @classmethod

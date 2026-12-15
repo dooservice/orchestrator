@@ -63,7 +63,7 @@ class ConnectController:
     ) -> ConnectLinkResponse:
         if not access.agent.can(AgentCapability.CONNECT):
             raise ConnectUnavailableError()
-        production = await EnvironmentOwnership.mode_of(access, environment_id, transport) is EnvironmentMode.PRODUCTION
+        production = await EnvironmentOwnership.locate(access, environment_id, transport) is EnvironmentMode.PRODUCTION
         if production and access.membership.role is not ProjectRole.ADMIN:
             raise ConnectProductionNeedsAdminError()
         published = await PublishedHostnameRepository.find(HostnameOwner.ENVIRONMENT, environment_id)

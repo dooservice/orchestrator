@@ -9,7 +9,6 @@ from dooservice_kernel.validated import Description, OptionalIdentifier
 from mcp.server.mcpserver import MCPServer
 
 from dooservice_orchestrator.modules.access.domain import Permission
-from dooservice_orchestrator.modules.environments.api import EnvironmentOwnership
 from dooservice_protocol import EnvironmentMode
 
 from ..access import ToolAccess
@@ -63,8 +62,7 @@ class ProposalTools:
         grant = await self.access.grant()
         access = await self.access.project(grant, project_id, action.permission, GrantLevel.PROPOSE)
         target = str(environment_id)
-        await self.access.environment(access, target)
-        if await EnvironmentOwnership.mode_of(access, target, self.access.transport) is not EnvironmentMode.PRODUCTION:
+        if await self.access.environment(access, target) is not EnvironmentMode.PRODUCTION:
             raise McpNotProductionError()
         proposal = await Proposals(self.access.app).propose(grant, access, target, action, reason, backup_id, revision)
         await self.access.record(grant, access, "propose_production_action", target, {"action": str(action)})

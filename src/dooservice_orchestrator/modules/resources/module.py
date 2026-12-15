@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from dooservice_orchestrator.database.pruning import TablePruning
 from dooservice_orchestrator.modules.agents.ports import UsagePort
 from dooservice_orchestrator.modules.environments.events import EnvironmentsGone
-from dooservice_orchestrator.modules.jobs.ports import CreationRoom, EnvironmentProjects
+from dooservice_orchestrator.modules.jobs.ports import CreationRoom
 from dooservice_orchestrator.modules.orgs.events import OrgDeleted
 from dooservice_orchestrator.modules.projects.api import ProjectRepository
 from dooservice_orchestrator.modules.projects.events import ProjectDeleted, ProjectsReconciled
@@ -47,7 +47,6 @@ class ResourcesModule(Module):
         UsagePort,
         ProjectResourcesPort,
         CreationRoom,
-        EnvironmentProjects,
     )
     orm_model_modules = ("dooservice_orchestrator.modules.resources.models",)
 
@@ -88,4 +87,3 @@ class ResourcesModule(Module):
         ports.provide(UsagePort, UsageMeter(UsageRepository(), ProjectRepository()))
         ports.provide(ProjectResourcesPort, ResourcesAdapter(ProjectResources()))
         ports.provide(CreationRoom, AgentCapacity())
-        ports.provide(EnvironmentProjects, UsageRepository())

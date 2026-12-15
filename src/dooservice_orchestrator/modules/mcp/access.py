@@ -92,13 +92,13 @@ class ToolAccess:
             raise ProjectNotFoundError(str(project_id))
         return access
 
-    async def environment(self, access: ProjectAccess, environment_id: str) -> None:
-        await EnvironmentOwnership.check(access, environment_id, self.transport)
+    async def environment(self, access: ProjectAccess, environment_id: str) -> EnvironmentMode:
+        """One of the project's environments, and its mode."""
+        return await EnvironmentOwnership.locate(access, environment_id, self.transport)
 
     async def workable(self, access: ProjectAccess, environment_id: str) -> None:
         """One of the project's environments that is not production."""
-        await self.environment(access, environment_id)
-        if await EnvironmentOwnership.mode_of(access, environment_id, self.transport) is EnvironmentMode.PRODUCTION:
+        if await self.environment(access, environment_id) is EnvironmentMode.PRODUCTION:
             raise McpProductionClosedError()
 
     async def admit_job(self, grant: Grant) -> None:

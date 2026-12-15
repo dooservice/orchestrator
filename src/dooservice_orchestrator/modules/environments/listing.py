@@ -104,18 +104,18 @@ class EnvironmentListing:
 
     async def of(self, access: ProjectAccess, live: bool = False) -> EnvironmentListResponse:
         """Each with when it deletes itself, if it is a temporary copy."""
-        listed = await self.listing(access, live)
+        readings = await UsageRepository().current_for_project(access.project_id)
+        listed = await self.listing(access, live, readings)
         temporary = await TemporaryCopies().of_project(access.project_id)
-        loads = await self.loads(access)
+        loads = await self.loads(access, readings)
         for environment in listed.environments:
             environment.temporary_until = temporary.get(str(environment.id))
             environment.load = loads.get(environment.id)
         return listed
 
     @staticmethod
-    async def loads(access: ProjectAccess) -> dict[uuid.UUID, EnvironmentLoadResponse]:
+    async def loads(access: ProjectAccess, readings: list[UsageReading]) -> dict[uuid.UUID, EnvironmentLoadResponse]:
         """From each environment's last heartbeat reading; none from agents too old to say."""
-        readings = await UsageRepository().current_for_project(access.project_id)
         since = datetime.now(UTC) - LOAD_RESTARTS_WINDOW
         restarts = await AgentUsageRepository().restarts_since(access.agent_pk, since)
         return {
@@ -136,7 +136,7 @@ class EnvironmentListing:
             if reading.container_status
         }
 
-    async def listing(self, access: ProjectAccess, live: bool) -> EnvironmentListResponse:
+    async def listing(self, access: ProjectAccess, live: bool, readings: list[UsageReading]) -> EnvironmentListResponse:
         if live:
             return await self.asked(access, timeout=None)
         online = access.agent.online
@@ -147,7 +147,7 @@ class EnvironmentListing:
                 log.warning(
                     "the server of project %s did not list its environments; serving the kept ones", access.project_id
                 )
-        return await self.kept(access, online)
+        return await self.kept(access, online, readings)
 
     async def asked(self, access: ProjectAccess, timeout: int | None) -> EnvironmentListResponse:
         name = access.mapping.project_name
@@ -163,11 +163,8 @@ class EnvironmentListing:
             agent_online=True,
         )
 
-    async def kept(self, access: ProjectAccess, online: bool) -> EnvironmentListResponse:
-        kept = KeptEnvironments(
-            await self.snapshots.of_project(access.project_id),
-            await UsageRepository().current_for_project(access.project_id),
-        )
+    async def kept(self, access: ProjectAccess, online: bool, readings: list[UsageReading]) -> EnvironmentListResponse:
+        kept = KeptEnvironments(await self.snapshots.of_project(access.project_id), readings)
         return EnvironmentListResponse(
             environments=[EnvironmentResponse.of(each) for each in kept.environments()],
             stale=True,

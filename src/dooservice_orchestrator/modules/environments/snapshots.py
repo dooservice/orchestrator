@@ -19,6 +19,8 @@ from tortoise.models import Model
 from dooservice_orchestrator.modules.resources.api import UsageRepository
 from dooservice_protocol import EnvironmentMode, EnvironmentState, ListedEnvironment
 
+from .constants import SNAPSHOT_FIELDS
+
 
 class EnvironmentSnapshotModel(Model):
     """`listing` is the environment as the server last listed it, secrets already stripped; empty
@@ -55,21 +57,24 @@ class EnvironmentSnapshots:
             "environment_id", "project_id"
         )
         elsewhere = {environment_id for environment_id, holder in held if holder != project_id}
+        rows = [
+            EnvironmentSnapshotModel(
+                environment_id=key,
+                project_id=project_id,
+                agent_id=agent_pk,
+                name=environment.name,
+                mode=str(environment.mode),
+                runtime_state=str(environment.runtime_state),
+                listing=msgspec.to_builtins(environment),
+                refreshed_at=now,
+            )
+            for key, environment in listed.items()
+            if key not in elsewhere
+        ]
         async with UnitOfWork.atomic():
-            for key, environment in listed.items():
-                if key in elsewhere:
-                    continue
-                await EnvironmentSnapshotModel.update_or_create(
-                    environment_id=key,
-                    defaults={
-                        "project_id": project_id,
-                        "agent_id": agent_pk,
-                        "name": environment.name,
-                        "mode": str(environment.mode),
-                        "runtime_state": str(environment.runtime_state),
-                        "listing": msgspec.to_builtins(environment),
-                        "refreshed_at": now,
-                    },
+            if rows:
+                await EnvironmentSnapshotModel.bulk_create(
+                    rows, on_conflict=("environment_id",), update_fields=SNAPSHOT_FIELDS
                 )
             await (
                 EnvironmentSnapshotModel.filter(project_id=project_id)

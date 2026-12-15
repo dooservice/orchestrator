@@ -49,3 +49,6 @@ SUMMARY_CONCURRENCY = 8
 
 #: The stretch an environment's restarts are counted over for the panel.
 LOAD_RESTARTS_WINDOW = timedelta(hours=1)
+
+#: What a listing rewrites of each environment it names.
+SNAPSHOT_FIELDS = ("project_id", "agent_id", "name", "mode", "runtime_state", "listing", "refreshed_at")

@@ -25,14 +25,23 @@ DIGEST = "a9993e364706816aba3e25717850c26c9cd0d89d"
 ENVIRONMENTS = [str(uuid.UUID(int=number)) for number in (4, 9, 14, 19)]
 
 
-def destination(name: str, role: str = "primary", **days: int | bool) -> StorageDestinationConfig:
+def destination(
+    name: str, role: str = "primary", writing: bool = True, files_kept_days: int = 0, files_locked_days: int = 0
+) -> StorageDestinationConfig:
     return StorageDestinationConfig(
-        name=name, endpoint=f"https://{name}.example.com", access_key="AKIA", secret_key="secret", role=role, **days
+        name=name,
+        endpoint=f"https://{name}.example.com",
+        access_key="AKIA",
+        secret_key="secret",
+        role=role,
+        writing=writing,
+        files_kept_days=files_kept_days,
+        files_locked_days=files_locked_days,
     )
 
 
-def vault_v2(**days: int | bool) -> StorageDestinationConfig:
-    return destination("vault-v2", "vault", files_kept_days=64, files_locked_days=43, **days)
+def vault_v2() -> StorageDestinationConfig:
+    return destination("vault-v2", "vault", files_kept_days=64, files_locked_days=43)
 
 
 def with_both_vaults() -> PlatformStorageConfig:

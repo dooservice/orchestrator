@@ -14,17 +14,19 @@ from dooservice_orchestrator.modules.identity.api import CurrentUserId, UserRepo
 from dooservice_orchestrator.modules.orgs.api import OrgAdminAccess, OrgServiceDep
 from dooservice_orchestrator.modules.orgs.domain import OrgRole
 from dooservice_orchestrator.modules.orgs.errors import OrganizationNotFoundError, OrgPermissionDeniedError
+from dooservice_orchestrator.modules.resources.api import UsageRepository
 
 from .consent import Consent
 from .domain import Proposal
-from .errors import McpGrantNotFoundError
+from .errors import McpGrantNotFoundError, McpOdooAuthorizationNotFoundError
 from .proposals import ProposalNames, Proposals
-from .repository import GrantRepository, OrgPolicyRepository
+from .repository import GrantRepository, OdooAuthorizations, OrgPolicyRepository
 from .schemas import (
     ConsentAnswer,
     ConsentApproval,
     ConsentRequestResponse,
     GrantResponse,
+    OdooAuthorizationResponse,
     OrgMcpResponse,
     OrgMcpUpdate,
     ProposalResponse,
@@ -40,6 +42,13 @@ class McpController:
         add("/mcp/requests/{request_id}/deny", self.deny, methods=["POST"], response_model=ConsentAnswer)
         add("/mcp/grants", self.mine, methods=["GET"], response_model=list[GrantResponse])
         add("/mcp/grants/{grant_id}", self.revoke, methods=["DELETE"], status_code=204)
+        add(
+            "/mcp/odoo-authorizations",
+            self.odoo_authorizations,
+            methods=["GET"],
+            response_model=list[OdooAuthorizationResponse],
+        )
+        add("/mcp/odoo-authorizations/{authorization_id}", self.unauthorize, methods=["DELETE"], status_code=204)
         add("/orgs/{org_id}/mcp", self.of_org, methods=["GET"], response_model=OrgMcpResponse)
         add("/orgs/{org_id}/mcp", self.set_org, methods=["PUT"], response_model=OrgMcpResponse)
         add("/mcp/proposals", self.waiting, methods=["GET"], response_model=list[ProposalResponse])
@@ -113,6 +122,27 @@ class McpController:
                 {"client": grant.client_name},
             )
         )
+        return Response(status_code=204)
+
+    async def odoo_authorizations(self, user_id: CurrentUserId) -> list[OdooAuthorizationResponse]:
+        usage = UsageRepository()
+        return [
+            OdooAuthorizationResponse(
+                id=row.id,
+                project_id=row.project_id,
+                environment_id=row.environment_id,
+                environment_name=await usage.environment_name(row.environment_id),
+                odoo_name=row.odoo_name,
+                odoo_login=row.odoo_login,
+                expires_at=row.expires_at,
+            )
+            for row in await OdooAuthorizations().of_user(user_id)
+        ]
+
+    async def unauthorize(self, authorization_id: uuid.UUID, user_id: CurrentUserId) -> Response:
+        """Only the person who authorized their Odoo user takes it back."""
+        if not await OdooAuthorizations().remove(user_id, authorization_id):
+            raise McpOdooAuthorizationNotFoundError()
         return Response(status_code=204)
 
     async def of_org(self, access: OrgAdminAccess) -> OrgMcpResponse:

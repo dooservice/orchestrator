@@ -31,7 +31,7 @@ import graph; change the code, not this file. In boot order.
 | [status_pages](#status_pages) | The page a server shows while an environment is down. | server_status_pages |
 | [live](#live) | Short notices to the panel over NATS, so a page refetches when something changed instead of asking every few seconds. | — |
 | [collector](#collector) | Nightly collection rounds that clear what servers no longer hold. | collector_runs |
-| [mcp](#mcp) |  | mcp_clients, mcp_grants, mcp_jobs, mcp_org_policies, mcp_proposals, mcp_requests, mcp_secrets, mcp_workspaces |
+| [mcp](#mcp) |  | mcp_clients, mcp_grants, mcp_jobs, mcp_org_policies, mcp_proposals, mcp_requests, mcp_secrets, mcp_workspaces, odoo_authorizations |
 
 ## cluster
 
@@ -277,7 +277,7 @@ import graph; change the code, not this file. In boot order.
 
 ## connect
 
-- **api.py**: —
+- **api.py**: `ConnectKeys`, `OdooSigning`
 - **Provides**: `ConnectKeys`
 - **Requires**: —
 - **Publishes**: —
@@ -325,7 +325,7 @@ import graph; change the code, not this file. In boot order.
 - **Provides**: —
 - **Requires**: —
 - **Publishes**: —
-- **Consumes**: —
+- **Consumes**: `EnvironmentRemoved`, `EnvironmentsGone`
 - **Config**: `[mcp]`
-- **Uses the api of**: access, addons, agents, audit, bus, console, environments, identity, jobs, notifications, orgs, projects, resources, storage
+- **Uses the api of**: access, addons, agents, audit, bus, connect, console, domains, environments, identity, jobs, notifications, orgs, projects, resources, storage
 - **Names only the vocabulary of**: —

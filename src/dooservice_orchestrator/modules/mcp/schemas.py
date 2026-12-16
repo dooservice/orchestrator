@@ -119,3 +119,15 @@ class ProposalResponse(Schema):
             job_id=proposal.job_id,
             can_decide=can_decide and proposal.state is ProposalState.PENDING,
         )
+
+
+class OdooAuthorizationResponse(Schema):
+    """An environment where the person's AI reads Odoo as their Odoo user, until `expires_at`."""
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    environment_id: str
+    environment_name: str
+    odoo_name: str
+    odoo_login: str
+    expires_at: datetime

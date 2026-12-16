@@ -201,6 +201,8 @@ class RouteTable:
             ("POST", "/api/v2/mcp/requests/{request_id}/deny"),
             ("GET", "/api/v2/mcp/grants"),
             ("DELETE", "/api/v2/mcp/grants/{grant_id}"),
+            ("GET", "/api/v2/mcp/odoo-authorizations"),
+            ("DELETE", "/api/v2/mcp/odoo-authorizations/{authorization_id}"),
             ("GET", "/api/v2/mcp/proposals"),
             ("GET", "/api/v2/mcp/proposals/{proposal_id}"),
             ("POST", "/api/v2/mcp/proposals/{proposal_id}/approve"),

@@ -2,6 +2,12 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.125.0] — 2026-12-16
+
+### Added
+- Four warnings about production: `environment_errors` (20 or more server errors in the last hour, 5 % of its requests), `environment_slow` (a p95 above 3 s over at least 100 requests), `memory_at_limit` (90 % of the container's ceiling) and `disk_filling` (a server's disk full within 30 days at its last week's pace, before `disk_low`). The three of an environment keep quiet while it is down.
+- The weekly report: on Mondays from 08:00 UTC, everyone who hears an organization's warnings gets each production environment's last Monday to Sunday — requests, server errors, the slowest p95, memory peak against its ceiling, mean CPU, database and files with their growth, restarts and alerts. `weekly_reports` records each one so it goes out once.
+
 ## [24.124.0] — 2026-12-16
 
 ### Added

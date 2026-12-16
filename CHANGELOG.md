@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.122.0] — 2026-12-16
+
+### Changed
+- Memory is promised by guarantee, not by ceiling. An Odoo's guarantee is what it needs at work (1.4 GB for two workers, 0.6 GB for a development environment); its ceiling stays the container limit Docker enforces (3.0 GB and 1.25 GB). A server can promise its memory less 5 % for the system (at least 1 GB) and PostgreSQL's quarter (at most 16 GB), and the memory it reports free must also cover the newcomer. A 62.7 GB server running twelve productions and six developments had 0.3 GB left to promise; it now has 22.9 GB.
+- Capacity answers carry `memory_allocatable_gb`, `memory_guaranteed_gb` (replacing `memory_committed_gb`) and the worker tiers, each with its guarantee (`memory_gb`) and `ceiling_gb`.
+
+### Added
+- `insufficient_free_memory`: refused because the memory in use right now leaves too little, as opposed to `insufficient_capacity`, everything already promised.
+
 ## [24.121.1] — 2026-12-15
 
 ### Fixed

@@ -125,7 +125,7 @@ class McpOdooUnavailableError(ConflictError):
     title = "Odoo Not Reachable Yet"
 
     def __init__(self) -> None:
-        super().__init__("this server's agent cannot reach Odoo for agents yet; it does once it updates")
+        super().__init__("this server's agent cannot read Odoo as its users yet; it can once it updates")
 
 
 class McpProductionDataClosedError(ForbiddenError):
@@ -150,3 +150,41 @@ class McpWorkspaceNotFoundError(NotFoundError):
 
     def __init__(self) -> None:
         super().__init__("this workspace does not exist, is closed, or was opened by another connection")
+
+
+class McpOdooAuthorizationNeededError(ForbiddenError):
+    """The link is for the person, not the agent: it opens their Odoo, where they sign in."""
+
+    code = "mcp_odoo_authorization_needed"
+    title = "Odoo Authorization Needed"
+
+    def __init__(self, url: str) -> None:
+        super().__init__(
+            f"Odoo is read as the person's own Odoo user. Ask them to open {url}, sign in to Odoo and "
+            "authorize it, then try again. The link works once, for 10 minutes.",
+            {"url": url},
+        )
+
+
+class McpOdooRefusedError(ConflictError):
+    code = "mcp_odoo_refused"
+    title = "Odoo Refused"
+
+    def __init__(self, reason: str, detail: str) -> None:
+        super().__init__(f"Odoo refused it ({reason}): {detail}", {"reason": reason, "detail": detail})
+
+
+class McpOdooAddressMissingError(ConflictError):
+    code = "mcp_odoo_address_missing"
+    title = "No Address To Authorize At"
+
+    def __init__(self) -> None:
+        super().__init__("this environment has no published address, so nobody can sign in to its Odoo to authorize")
+
+
+class McpOdooAuthorizationNotFoundError(NotFoundError):
+    code = "mcp_odoo_authorization_not_found"
+    title = "Authorization Not Found"
+
+    def __init__(self) -> None:
+        super().__init__("no such Odoo authorization of yours")

@@ -13,6 +13,7 @@ import hashlib
 import json
 import secrets
 from urllib.parse import parse_qs, urlparse
+import uuid
 
 from dooservice_kernel.config import Config
 from fastapi import FastAPI
@@ -20,7 +21,10 @@ from httpx import ASGITransport, AsyncClient
 import pytest
 
 from dooservice_orchestrator.modules.agents.models import AgentModel
+from dooservice_orchestrator.modules.domains.domain import HostnameOwner
+from dooservice_orchestrator.modules.domains.models import PublishedHostnameModel
 from dooservice_orchestrator.modules.mcp.config import McpConfig
+from dooservice_orchestrator.modules.mcp.models import OdooAuthorizationModel
 from dooservice_orchestrator.testing.factories import Factory
 from dooservice_orchestrator.testing.fakes import FakeMailer, FakeTransport
 from dooservice_orchestrator.testing.harness import AppHarness
@@ -237,20 +241,42 @@ async def test_an_agent_proposes_on_production_and_runs_nothing_until_an_admin_a
     assert Agent.result(followed)["state"] == "approved"
 
 
-async def test_an_agent_reads_odoo_where_the_console_may_and_never_changes_production(
+async def test_an_agent_reads_odoo_as_the_person_once_they_authorize_and_never_changes_production(
     app: FastAPI, client: AsyncClient, factory: Factory, fake_transport: FakeTransport
 ) -> None:
+    """The first read answers with the link to authorize in Odoo; once Odoo says who accepted it,
+    reads run as that Odoo user and the record says who it was."""
     org_id, chosen, _ = await setup(factory, fake_transport)
-    await AgentModel.all().update(announced_capabilities=str(AgentCapability.ODOO_QUERY))
-    fake_transport.replies["query.odoo"] = {"answer": {"count": 1, "records": [{"id": 7, "display_name": "Acme"}]}}
+    agent_row = await AgentModel.first()
+    assert agent_row is not None
+    await AgentModel.all().update(announced_capabilities=str(AgentCapability.ODOO_AS_USER))
+    await PublishedHostnameModel.create(
+        label="acme",
+        fqdn="acme.dooservice.sh",
+        owner_kind=str(HostnameOwner.ENVIRONMENT),
+        owner_id=ENVIRONMENT,
+        project_id=uuid.UUID(chosen),
+        agent_pk=agent_row.id,
+    )
     agent = Agent(app, client)
     await agent.connect(org_id, [chosen], level="work")
 
+    _, first = await agent.call("odoo_search_read", project_id=chosen, environment_id=ENVIRONMENT, model="res.partner")
+    told = first["result"]["content"][0]["text"]
+    assert "mcp_odoo_authorization_needed" in told
+    assert "https://acme.dooservice.sh/_dooservice/authorize?token=" in told
+
+    fake_transport.replies["query.odoo"] = {
+        "ok": True,
+        "answer": {"uid": 7, "login": "maria", "name": "María", "count": 1, "records": [{"id": 7}]},
+    }
     status, read = await agent.call(
         "odoo_search_read", project_id=chosen, environment_id=ENVIRONMENT, model="res.partner"
     )
     assert status == 200
-    assert Agent.result(read)["records"] == [{"id": 7, "display_name": "Acme"}]
+    assert Agent.result(read)["records"] == [{"id": 7}]
+    authorization = await OdooAuthorizationModel.get(environment_id=ENVIRONMENT)
+    assert (authorization.odoo_uid, authorization.odoo_login) == (7, "maria")
 
     _, closed = await agent.call("odoo_models", project_id=chosen, environment_id=PRODUCTION)
     assert "mcp_production_data_closed" in closed["result"]["content"][0]["text"]

@@ -156,6 +156,7 @@ class RouteTable:
             ("POST", "/api/v2/alerts/audience/confirm"),
             ("POST", "/api/v2/alerts/audience/leave"),
             ("GET", "/api/v2/connect/public-key"),
+            ("GET", "/api/v2/mcp/odoo-authorize/{request_id}"),
             ("GET", "/api/v2/public/status/{slug}"),
             ("POST", "/webhooks/github"),
         }

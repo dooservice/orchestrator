@@ -90,3 +90,7 @@ ODOO_AUTHORIZATION_SECONDS = 30 * 24 * 3600
 ODOO_AUTHORIZATION_PENDING_SECONDS = 600
 #: What Odoo answers when the user it was asked to act as may not any more.
 ODOO_NOT_AUTHORIZED = "not_authorized"
+#: Where the short authorization link points, on the orchestrator's own address.
+AUTHORIZE_LINK_PATH = "/api/v2/mcp/odoo-authorize/{request}"
+#: The words of Odoo's authorization page, from the person's language.
+AUTHORIZE_TEXTS = ("title", "body", "allow", "cancel", "done", "refused")

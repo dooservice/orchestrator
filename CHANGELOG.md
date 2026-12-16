@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.123.1] — 2026-12-16
+
+### Changed
+- The Odoo authorization link the AI shows is short: `/api/v2/mcp/odoo-authorize/{request}` on the orchestrator, which signs the link to the environment's Odoo when it is opened and redirects there. It works for the 10 minutes the request waits.
+
 ## [24.123.0] — 2026-12-16
 
 ### Changed

@@ -264,7 +264,12 @@ async def test_an_agent_reads_odoo_as_the_person_once_they_authorize_and_never_c
     _, first = await agent.call("odoo_search_read", project_id=chosen, environment_id=ENVIRONMENT, model="res.partner")
     told = first["result"]["content"][0]["text"]
     assert "mcp_odoo_authorization_needed" in told
-    assert "https://acme.dooservice.sh/_dooservice/authorize?token=" in told
+    pending = await OdooAuthorizationModel.get(environment_id=ENVIRONMENT)
+    path = f"/api/v2/mcp/odoo-authorize/{pending.request}"
+    assert path in told
+    opened = await client.get(path)
+    assert opened.status_code == 303
+    assert opened.headers["location"].startswith("https://acme.dooservice.sh/_dooservice/authorize?token=")
 
     fake_transport.replies["query.odoo"] = {
         "ok": True,

@@ -161,7 +161,7 @@ class McpOdooAuthorizationNeededError(ForbiddenError):
     def __init__(self, url: str) -> None:
         super().__init__(
             f"Odoo is read as the person's own Odoo user. Ask them to open {url}, sign in to Odoo and "
-            "authorize it, then try again. The link works once, for 10 minutes.",
+            "authorize it, then try again. The link works for 10 minutes.",
             {"url": url},
         )
 

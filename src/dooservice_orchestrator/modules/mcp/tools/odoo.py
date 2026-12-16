@@ -19,10 +19,6 @@ from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.bus.api import AgentQueries
 from dooservice_orchestrator.modules.connect.api import ConnectKeys, OdooSigning
 from dooservice_orchestrator.modules.console.api import ConsolePolicies
-from dooservice_orchestrator.modules.domains.api import PublishedHostnameRepository
-from dooservice_orchestrator.modules.domains.domain import HostnameOwner
-from dooservice_orchestrator.modules.identity.api import UserRepository
-from dooservice_orchestrator.modules.notifications.api import EmailTemplates
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess
 from dooservice_protocol import AgentCapability, EnvironmentMode, OdooOperation, OdooQueryArgs, OdooReply
 
@@ -30,18 +26,15 @@ from ..access import ToolAccess
 from ..constants import DEFAULT_ODOO_ROWS, MAX_ODOO_ROWS, ODOO_NOT_AUTHORIZED
 from ..domain import Grant, GrantLevel
 from ..errors import (
-    McpOdooAddressMissingError,
     McpOdooAuthorizationNeededError,
     McpOdooRefusedError,
     McpOdooUnavailableError,
     McpProductionDataClosedError,
 )
 from ..models import OdooAuthorizationModel
+from ..odoo_links import OdooAuthorizeLinks
 from ..repository import OdooAuthorizations
 from .hints import READS, WORKS
-
-#: The words of Odoo's authorization page, from the person's language.
-AUTHORIZE_TEXTS = ("title", "body", "allow", "cancel", "done", "refused")
 
 
 class OdooTools:
@@ -213,17 +206,8 @@ class OdooTools:
         raise McpOdooAuthorizationNeededError(await self.link(grant, access, environment_id))
 
     async def link(self, grant: Grant, access: ProjectAccess, environment_id: str) -> str:
-        published = await PublishedHostnameRepository.find(HostnameOwner.ENVIRONMENT, environment_id)
-        if published is None or published.project_id != access.project_id:
-            raise McpOdooAddressMissingError()
-        pending = await self.authorizations.pending(grant.user_id, environment_id)
-        if pending is None:
-            pending = await self.authorizations.open(grant.user_id, access.project_id, environment_id)
-        user = await UserRepository().get(grant.user_id)
-        templates = self.access.ports.get(EmailTemplates)
-        kept = {"client": grant.client_name, "user": "{user}", "database": "{database}"}
-        texts = {key: templates.text(user.language, f"mcp.authorize.{key}", **kept) for key in AUTHORIZE_TEXTS}
-        return self.signing.authorize_link(published.fqdn, environment_id, user.email, pending.request, texts)
+        links = OdooAuthorizeLinks(self.access.ports)
+        return await links.offer(grant.user_id, access.project_id, environment_id, grant.client_name)
 
     async def send(
         self, access: ProjectAccess, environment_id: str, operation: OdooOperation, values: dict[str, Any]

@@ -6,6 +6,7 @@ import uuid
 
 from dooservice_kernel.ports import Ports
 from fastapi import APIRouter, Request, Response
+from fastapi.responses import RedirectResponse
 
 from dooservice_orchestrator.modules.access.api import AccessServiceDep
 from dooservice_orchestrator.modules.audit.domain import Actor, AuditAction, AuditScope, Subject, SubjectKind
@@ -19,6 +20,7 @@ from dooservice_orchestrator.modules.resources.api import UsageRepository
 from .consent import Consent
 from .domain import Proposal
 from .errors import McpGrantNotFoundError, McpOdooAuthorizationNotFoundError
+from .odoo_links import OdooAuthorizeLinks
 from .proposals import ProposalNames, Proposals
 from .repository import GrantRepository, OdooAuthorizations, OrgPolicyRepository
 from .schemas import (
@@ -49,6 +51,7 @@ class McpController:
             response_model=list[OdooAuthorizationResponse],
         )
         add("/mcp/odoo-authorizations/{authorization_id}", self.unauthorize, methods=["DELETE"], status_code=204)
+        add("/mcp/odoo-authorize/{request_id}", self.to_odoo, methods=["GET"], include_in_schema=False)
         add("/orgs/{org_id}/mcp", self.of_org, methods=["GET"], response_model=OrgMcpResponse)
         add("/orgs/{org_id}/mcp", self.set_org, methods=["PUT"], response_model=OrgMcpResponse)
         add("/mcp/proposals", self.waiting, methods=["GET"], response_model=list[ProposalResponse])
@@ -138,6 +141,13 @@ class McpController:
             )
             for row in await OdooAuthorizations().of_user(user_id)
         ]
+
+    async def to_odoo(self, request_id: str, request: Request) -> RedirectResponse:
+        """The short link from the AI: on to the environment's Odoo, signed now, while it waits."""
+        row = await OdooAuthorizations().waiting(request_id)
+        if row is None:
+            raise McpOdooAuthorizationNotFoundError()
+        return RedirectResponse(await OdooAuthorizeLinks(Ports.of(request.app)).signed(row), status_code=303)
 
     async def unauthorize(self, authorization_id: uuid.UUID, user_id: CurrentUserId) -> Response:
         """Only the person who authorized their Odoo user takes it back."""

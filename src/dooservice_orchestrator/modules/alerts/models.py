@@ -54,3 +54,17 @@ class AlertDeliveryModel(Model):
 
     class Meta(Model.Meta):
         table = "alert_deliveries"
+
+
+class WeeklyReportModel(Model):
+    """A week's report of an organization, written as it is mailed so a second replica or a restart
+    never mails it twice."""
+
+    id = fields.CharField(max_length=64, primary_key=True)
+    org_id = fields.UUIDField(db_index=True)
+    week = fields.DateField()
+    delivered = fields.IntField(default=0)
+    sent_at = fields.DatetimeField(auto_now_add=True)
+
+    class Meta(Model.Meta):
+        table = "weekly_reports"

@@ -4,6 +4,7 @@ from collections.abc import Mapping, Sequence
 
 from dooservice_kernel.config import Config
 from dooservice_kernel.events import Events, Handler
+from dooservice_kernel.periodic import Periodic
 from dooservice_kernel.ports import Ports
 from dooservice_kernel.registry import Listener, Module
 from fastapi import FastAPI
@@ -18,11 +19,13 @@ from dooservice_orchestrator.modules.orgs.events import OrgDeleted
 from dooservice_orchestrator.modules.projects.events import ProjectDeleted, ProjectsReconciled
 from dooservice_orchestrator.modules.storage.api import BackupHealth
 
+from .constants import WEEKLY_REPORT_CHECK_SECONDS
 from .forgetting import AlertForgetting
 from .repository import AlertRepository
 from .router import AlertsController
 from .service import AlertService
 from .sweeper import AlertSweeper
+from .weekly import WeeklyMail
 
 
 class AlertsModule(Module):
@@ -79,4 +82,14 @@ class AlertsModule(Module):
             panel_url=ports.get(Config).server.frontend_url,
             events=ports.get(Events),
         )
-        return (AlertSweeper(service), TablePruning("resolved alerts", AlertRepository().prune))
+        weekly = WeeklyMail(
+            ports.get(AlertRecipientPort),
+            ports.get(Mailer),
+            ports.get(EmailTemplates),
+            ports.get(Config).server.frontend_url,
+        )
+        return (
+            AlertSweeper(service),
+            TablePruning("resolved alerts", AlertRepository().prune),
+            Periodic("weekly report", weekly.run, every=WEEKLY_REPORT_CHECK_SECONDS, first_after=300),
+        )

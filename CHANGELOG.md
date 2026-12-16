@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.127.0] — 2026-12-16
+
+### Added
+- Six MCP tools on how production holds up: `usage_history` (an environment's load over a day, a week, a month or a year, with the period added up), `server_health` (the project's server now, the days until its disk is full, its maintenance window and each environment against its memory ceiling), `list_alerts` (what is open on the project's server and environments), `log_errors` (the errors of the last 2000 log lines grouped by what they say, with counts and the latest traceback), `weekly_report` (the last seven days and the workers production needs, with the reason) and `resize_workers`.
+- `resize_workers` proposes giving production 1, 2, 4 or 8 workers; approved, the change waits for the server's maintenance window, as the panel's own does. Proposals carry `workers`.
+
+### Removed
+- `explain_slowness`: its load is in `usage_history` and `server_health`, its slow statements on the panel's database health.
+
 ## [24.126.0] — 2026-12-16
 
 ### Added

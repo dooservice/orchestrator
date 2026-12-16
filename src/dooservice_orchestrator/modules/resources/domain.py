@@ -84,3 +84,22 @@ class UsageReading(msgspec.Struct, frozen=True):
     server_errors: int = 0
     p95_ms: int = 0
     revived: int = 0
+
+
+class LoadSummary(msgspec.Struct, frozen=True):
+    """An environment's days added up: requests and failures summed, the slowest day's p95, the memory
+    peak, the mean CPU of one core, and how much its database and files grew from the first day to the last."""
+
+    environment_id: uuid.UUID
+    days: int
+    requests: int
+    server_errors: int
+    p95_ms: int
+    memory_peak_bytes: int
+    cpu_mean: float
+    restarts: int
+    out_of_memory: int
+    database_bytes: int
+    database_growth_bytes: int
+    filestore_bytes: int
+    filestore_growth_bytes: int

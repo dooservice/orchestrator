@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import uuid
 
 from .constants import LOAD_PERIODS
+from .domain import LoadSummary
 from .models import UsageDailyModel, UsageHourlyModel
 
 
@@ -135,3 +136,32 @@ class LoadHistory:
             return [LoadPoint.of_hour(row) for row in rows]
         days = await UsageDailyModel.filter(**owned, day__gte=since.date()).order_by("day")
         return [LoadPoint.of_day(row) for row in days]
+
+
+class LoadSummaries:
+    @staticmethod
+    async def of(environment_ids: list[uuid.UUID], first: date, last: date) -> dict[uuid.UUID, LoadSummary]:
+        """Each environment's days from `first` to `last`, both counted; one with no day there is left out."""
+        days: dict[uuid.UUID, list[UsageDailyModel]] = defaultdict(list)
+        rows = UsageDailyModel.filter(environment_id__in=environment_ids, day__gte=first, day__lte=last)
+        for row in await rows.order_by("day"):
+            days[row.environment_id].append(row)
+        return {environment_id: LoadSummaries.summed(environment_id, rows) for environment_id, rows in days.items()}
+
+    @staticmethod
+    def summed(environment_id: uuid.UUID, rows: list[UsageDailyModel]) -> LoadSummary:
+        return LoadSummary(
+            environment_id=environment_id,
+            days=len(rows),
+            requests=sum(row.requests for row in rows),
+            server_errors=sum(row.server_errors for row in rows),
+            p95_ms=max(row.p95_ms for row in rows),
+            memory_peak_bytes=max(row.memory_peak_bytes for row in rows),
+            cpu_mean=round(sum(row.cpu_mean for row in rows) / len(rows), 1),
+            restarts=sum(row.restarts for row in rows),
+            out_of_memory=sum(row.out_of_memory for row in rows),
+            database_bytes=rows[-1].db_bytes,
+            database_growth_bytes=rows[-1].db_bytes - rows[0].db_bytes,
+            filestore_bytes=rows[-1].filestore_bytes,
+            filestore_growth_bytes=rows[-1].filestore_bytes - rows[0].filestore_bytes,
+        )

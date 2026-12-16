@@ -50,14 +50,18 @@ the error lines of Odoo's log — each marked line with three around it and ever
 whole, at most 150 of the last 600. It asks `environment:logs` and `deployment:read`, like
 `read_logs` and `list_deployments`, so any connection has it.
 
-### Explaining slowness
+### Infrastructure
 
-`explain_slowness` gathers why an environment is slow: its container's CPU and memory
-against its limit, the requests, server errors and 95th percentile response time the proxy
-saw over the last hour, the twenty statements that took its database the most time
-(`pg_stat_statements`, which a server has once PostgreSQL is swapped in its maintenance
-window), the large tables read whole more often than through an index, and the heaviest
-tables. It asks `project:read`, so any connection has it.
+Five reads tell how production holds up, from what the agents report every minute and the
+orchestrator keeps hour by hour for a month and day by day for a year:
+
+| Tool | Permission | What it answers |
+|---|---|---|
+| `usage_history` | `project:read` | An environment's requests, server errors, p95, memory, CPU, restarts and sizes over a day, a week, a month or a year, with the period added up |
+| `server_health` | `project:read` | The project's server now: CPU, memory, disk and the days until it is full, memory promised, services down, maintenance window, and each environment against its memory ceiling |
+| `list_alerts` | `project:read` | The alerts open on the project's server and environments, with their figures |
+| `log_errors` | `environment:logs` | The errors of the last 2000 log lines, grouped by what they say, with counts and the latest traceback |
+| `weekly_report` | `project:read` | Each production environment's last seven days, and the workers it needs with the reason |
 
 ### Working
 
@@ -119,9 +123,11 @@ publish), and is taken away by `workspace_close` or after a week.
 ### Proposing on production
 
 A connection allowed to propose (`level = propose`, offered to admins of a chosen project)
-also has `propose_production_action` and `get_proposal`. The agent asks to restore a backup
-(`backup_id`), go back to a deployment (`revision`) or rebuild a production environment, with
-the reason a person will read; the proposal needs the same permission the panel's button does.
+also has `propose_production_action`, `resize_workers` and `get_proposal`. The agent asks to
+restore a backup (`backup_id`), go back to a deployment (`revision`), rebuild a production
+environment or give it 1, 2, 4 or 8 workers (`project:update`), with the reason a person will
+read; the proposal needs the same permission the panel's button does. An approved resize waits
+for the server's maintenance window, as the panel's own does, and starts no job.
 
 ```
 agent ── propose_production_action ──▶ mcp_proposals (pending, a day)

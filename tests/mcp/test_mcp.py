@@ -25,6 +25,7 @@ from dooservice_orchestrator.modules.domains.domain import HostnameOwner
 from dooservice_orchestrator.modules.domains.models import PublishedHostnameModel
 from dooservice_orchestrator.modules.mcp.config import McpConfig
 from dooservice_orchestrator.modules.mcp.models import OdooAuthorizationModel
+from dooservice_orchestrator.modules.resources.models import ProjectResourcesModel
 from dooservice_orchestrator.testing.factories import Factory
 from dooservice_orchestrator.testing.fakes import FakeMailer, FakeTransport
 from dooservice_orchestrator.testing.harness import AppHarness
@@ -97,7 +98,7 @@ class Agent:
         assert token.status_code == 200, token.text
         self.token = token.json()["access_token"]
 
-    async def call(self, tool: str, **arguments: str) -> tuple[int, dict]:
+    async def call(self, tool: str, **arguments: object) -> tuple[int, dict]:
         self.calls += 1
         answer = await self.mcp.post(
             "/mcp",
@@ -336,3 +337,27 @@ async def test_explain_failure_gathers_the_lines_of_the_log_worth_reading(
     errors = Agent.result(explained)["log"]["errors"]
     assert "ParseError: Field insurer_id does not exist" in errors
     assert "2026-11-10 INFO odoo: loading 10" not in errors
+
+
+async def test_an_agent_proposes_production_workers_and_the_change_waits_for_the_window(
+    app: FastAPI, client: AsyncClient, factory: Factory, fake_transport: FakeTransport, mailer: FakeMailer
+) -> None:
+    """Workers are production's alone, so resizing is always a proposal; approved, it waits for the
+    server's maintenance window like the panel's own, and dispatches nothing now."""
+    org_id, chosen, _ = await setup(factory, fake_transport)
+    agent = Agent(app, client)
+    await agent.connect(org_id, [chosen], level="propose")
+
+    _, proposed = await agent.call(
+        "resize_workers", project_id=chosen, environment_id=PRODUCTION, workers=2, reason="slow every afternoon"
+    )
+    proposal = Agent.result(proposed)
+    assert (proposal["action"], proposal["current"]) == ("resize", 1)
+    dispatched = len(fake_transport.dispatches)
+
+    approved = await client.post(f"/api/v2/mcp/proposals/{proposal['proposal_id']}/approve")
+
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["workers"] == 2
+    assert (await ProjectResourcesModel.get(project_id=chosen)).pending_workers == 2
+    assert len(fake_transport.dispatches) == dispatched

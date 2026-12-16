@@ -75,9 +75,7 @@ PRUNE_SECONDS = 3600
 #: Bytes in a megabyte, as memory is counted.
 MEGABYTE = 1024 * 1024
 #: How long the server has to read a database's statistics.
-SLOWNESS_TIMEOUT_SECONDS = 60
 #: The heaviest tables shown beside the slow statements.
-SLOWNESS_TOP_TABLES = 5
 
 #: What a server answers when there is nothing left to take away: the workspace is gone.
 WORKSPACE_ALREADY_GONE = frozenset(
@@ -94,3 +92,12 @@ ODOO_NOT_AUTHORIZED = "not_authorized"
 AUTHORIZE_LINK_PATH = "/api/v2/mcp/odoo-authorize/{request}"
 #: The words of Odoo's authorization page, from the person's language.
 AUTHORIZE_TEXTS = ("title", "body", "allow", "cancel", "done", "refused")
+
+#: Log lines `log_errors` reads, the most distinct errors it returns, and the traceback lines kept of each.
+LOG_ERRORS_LINES = 2000
+LOG_ERROR_GROUPS = 20
+LOG_TRACEBACK_LINES = 30
+#: Odoo's levels a log line is an error at.
+LOG_ERROR_LEVELS = frozenset({"ERROR", "CRITICAL"})
+#: Each error's message is grouped on this many characters of it.
+LOG_MESSAGE_CHARS = 200

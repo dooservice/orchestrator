@@ -24,12 +24,12 @@ from .tools.backups import BackupTools
 from .tools.deployments import DeploymentTools
 from .tools.environments import EnvironmentTools
 from .tools.failures import FailureTools
+from .tools.infrastructure import InfrastructureTools
 from .tools.jobs import JobTools
 from .tools.logs import LogTools
 from .tools.odoo import OdooTools
 from .tools.projects import ProjectTools
 from .tools.proposals import ProposalTools
-from .tools.slowness import SlownessTools
 from .tools.work import WorkTools
 from .tools.workspaces import WorkspaceTools
 
@@ -88,7 +88,7 @@ class DooserviceMcp:
             EnvironmentTools(access),
             LogTools(access),
             FailureTools(access),
-            SlownessTools(access),
+            InfrastructureTools(access),
             DeploymentTools(access),
             BackupTools(access),
             JobTools(access),

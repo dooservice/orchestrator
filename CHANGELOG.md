@@ -2,6 +2,12 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.126.0] — 2026-12-16
+
+### Added
+- A worker recommendation for each project's production, read from its last 14 days hour by hour (at least 7): a tier up when memory reached 90 % of its ceiling or Odoo was killed for it, or when on 3 days or more it had more than an hour slow (p95 above 1.5 s over 50 requests) with its workers at 70 % of a core each; a tier down when its busiest hour would have used under half of the lower tier's cores and memory. `GET /resources/projects/{id}` carries it as `advice`, with its reason, figures and whether it fits; the weekly report shows it.
+- `PUT /resources/projects/{id}/workers` takes `when`: `now` restarts Odoo at once and only grows, as before; `maintenance` leaves the change, up or down, for the server's maintenance window, checked against its memory again then. `pending_workers` shows it; asking for the current count cancels it. Lower tiers now report `fits`.
+
 ## [24.125.0] — 2026-12-16
 
 ### Added

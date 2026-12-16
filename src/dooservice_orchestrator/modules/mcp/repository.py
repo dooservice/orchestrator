@@ -302,13 +302,21 @@ class OdooAuthorizations:
     async def pending(self, user_id: uuid.UUID, environment_id: str) -> OdooAuthorizationModel | None:
         return await self.live(user_id, environment_id).filter(odoo_uid__isnull=True).first()
 
-    async def open(self, user_id: uuid.UUID, project_id: uuid.UUID, environment_id: str) -> OdooAuthorizationModel:
+    async def open(
+        self, user_id: uuid.UUID, project_id: uuid.UUID, environment_id: str, client_name: str
+    ) -> OdooAuthorizationModel:
         return await OdooAuthorizationModel.create(
             request=uuid.uuid4().hex,
             user_id=user_id,
             project_id=project_id,
             environment_id=environment_id,
+            client_name=client_name,
             expires_at=datetime.now(UTC) + timedelta(seconds=ODOO_AUTHORIZATION_PENDING_SECONDS),
+        )
+
+    async def waiting(self, request: str) -> OdooAuthorizationModel | None:
+        return await OdooAuthorizationModel.get_or_none(
+            request=request, odoo_uid__isnull=True, expires_at__gt=datetime.now(UTC)
         )
 
     async def confirm(self, row: OdooAuthorizationModel, uid: int, login: str, name: str) -> OdooAuthorizationModel:

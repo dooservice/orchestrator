@@ -47,6 +47,8 @@ UPDATE_SETTLES_SECONDS = 600
 
 #: A server's load is written down at most this often: a day is 288 points.
 METRICS_EVERY_SECONDS = 300
+#: The least stretch of history, in days, a disk's pace is taken over.
+DISK_PACE_MIN_DAYS = 2
 #: And kept this long, for the server page's charts.
 METRICS_KEPT_DAYS = 30
 #: The most hours of history one request may ask for.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .dependencies import AgentDirectoryDep, AgentReleasesDep, AgentRepositoryDep
 from .enrolment.service import EnrollmentService
-from .history import AgentMetric, MetricsHistory
+from .history import AgentMetric, DiskPace, MetricsHistory
 from .releases.releases import AgentReleases
 from .repository import AgentRepository, EnrollmentTokenRepository
 
@@ -15,6 +15,7 @@ __all__ = [
     "AgentReleasesDep",
     "AgentRepository",
     "AgentRepositoryDep",
+    "DiskPace",
     "EnrollmentService",
     "EnrollmentTokenRepository",
     "MetricsHistory",

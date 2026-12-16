@@ -7,7 +7,7 @@ import uuid
 
 from dooservice_transport.releases import AgentVersion
 
-from dooservice_orchestrator.modules.agents.api import AgentReleases
+from dooservice_orchestrator.modules.agents.api import AgentReleases, DiskPace
 from dooservice_orchestrator.modules.agents.domain import Agent, AgentPlatform
 from dooservice_protocol import AgentCapability, EnvironmentMode, EnvironmentState
 
@@ -18,7 +18,6 @@ from .constants import (
     BUSY_PERCENT,
     DISK_FULL_WITHIN_DAYS,
     DISK_LOW_PERCENT,
-    DISK_TREND_MIN_DAYS,
     DOWN_CONTAINER_STATUSES,
     DOWN_STATES,
     ERRORS_MIN,
@@ -117,19 +116,14 @@ class AlertDetector:
     def disk_filling(self, agent: Agent, points: list) -> Alert | None:
         """At the pace of the points given, the disk is full within `DISK_FULL_WITHIN_DAYS`. Quiet once
         `disk_low` speaks, and on a history too short to have a pace."""
-        known = [point for point in points if point.disk_used_gb is not None]
-        if not agent.online or not agent.disk_total_gb or agent.disk_used_gb is None or len(known) < 2:
+        if not agent.online or not agent.disk_total_gb or agent.disk_used_gb is None:
             return None
         if agent.disk_used_gb / agent.disk_total_gb * 100 >= DISK_LOW_PERCENT:
             return None
-        days = (known[-1].at - known[0].at).total_seconds() / 86400
-        per_day = (known[-1].disk_used_gb - known[0].disk_used_gb) / days if days >= DISK_TREND_MIN_DAYS else 0
-        if per_day <= 0:
+        left = DiskPace.days_left(agent, points)
+        if left is None or left > DISK_FULL_WITHIN_DAYS:
             return None
-        left = (agent.disk_total_gb - agent.disk_used_gb) / per_day
-        if left > DISK_FULL_WITHIN_DAYS:
-            return None
-        figures = {"days": max(1, round(left)), "per_day_gb": round(per_day, 1)}
+        figures = {"days": max(1, round(left)), "per_day_gb": round(DiskPace.per_day_gb(points), 1)}
         return self.alert(agent, AlertKind.DISK_FILLING, json.dumps(figures))
 
     def offline(self, agent: Agent) -> Alert | None:

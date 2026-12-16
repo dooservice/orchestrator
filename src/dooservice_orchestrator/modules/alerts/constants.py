@@ -51,9 +51,8 @@ SLOW_MIN_REQUESTS = 100
 MEMORY_LIMIT_PERCENT = 90.0
 #: A disk that at its last week's pace fills within this many days is warned of.
 DISK_FULL_WITHIN_DAYS = 30
-#: The stretch the disk's pace is taken over, and the least of it the history must cover.
+#: The stretch the disk's pace is taken over.
 DISK_TREND_FOR = timedelta(days=7)
-DISK_TREND_MIN_DAYS = 2
 #: Kinds that say nothing new about an instance that is down: the down alert already does.
 QUIET_WHILE_DOWN = frozenset({"environment_unstable", "environment_errors", "environment_slow", "memory_at_limit"})
 #: Days a published platform release may wait on a server before it is mailed as behind.

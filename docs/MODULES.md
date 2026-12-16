@@ -101,7 +101,7 @@ import graph; change the code, not this file. In boot order.
 
 ## agents
 
-- **api.py**: `AgentDirectoryDep`, `AgentMetric`, `AgentReleases`, `AgentReleasesDep`, `AgentRepository`, `AgentRepositoryDep`, `EnrollmentService`, `EnrollmentTokenRepository`, `MetricsHistory`
+- **api.py**: `AgentDirectoryDep`, `AgentMetric`, `AgentReleases`, `AgentReleasesDep`, `AgentRepository`, `AgentRepositoryDep`, `DiskPace`, `EnrollmentService`, `EnrollmentTokenRepository`, `MetricsHistory`
 - **Provides**: `AgentRecords`, `AgentReleases`, `AgentVersionGate`, `JobAgents`, `RenewedImagePort`
 - **Requires**: `PlatformDomainsPort`
 - **Publishes**: `AgentChanged`, `AgentDeleted`
@@ -156,7 +156,7 @@ import graph; change the code, not this file. In boot order.
 
 ## resources
 
-- **api.py**: `AgentCapacity`, `AgentUsageRepository`, `LoadSummaries`, `UsageRepository`, `UsageRepositoryDep`, `WorkerAdvice`, `WorkerAdvisor`
+- **api.py**: `AgentCapacity`, `AgentUsageRepository`, `LoadHistory`, `LoadSummaries`, `ProjectResources`, `UsageRepository`, `UsageRepositoryDep`, `WorkerAdvice`, `WorkerAdvisor`, `WorkerChangeTime`
 - **Provides**: `CreationRoom`, `ProjectResourcesPort`, `UsagePort`
 - **Requires**: —
 - **Publishes**: —
@@ -200,7 +200,7 @@ import graph; change the code, not this file. In boot order.
 
 ## alerts
 
-- **api.py**: `AlertRepository`
+- **api.py**: `AlertRepository`, `WeeklyReports`
 - **Provides**: —
 - **Requires**: `AgentReleases`, `AlertRecipientPort`, `EmailTemplates`, `Mailer`
 - **Publishes**: `AlertChanged`
@@ -327,5 +327,5 @@ import graph; change the code, not this file. In boot order.
 - **Publishes**: —
 - **Consumes**: `EnvironmentRemoved`, `EnvironmentsGone`
 - **Config**: `[mcp]`
-- **Uses the api of**: access, addons, agents, audit, bus, connect, console, domains, environments, identity, jobs, notifications, orgs, projects, resources, storage
+- **Uses the api of**: access, addons, agents, alerts, audit, bus, connect, console, domains, environments, identity, jobs, notifications, orgs, projects, resources, storage
 - **Names only the vocabulary of**: —

@@ -89,6 +89,7 @@ class ProposalResponse(Schema):
     reason: str
     backup_id: str
     revision: int | None
+    workers: int | None
     state: ProposalState
     created_at: datetime
     expires_at: datetime
@@ -112,6 +113,7 @@ class ProposalResponse(Schema):
             reason=proposal.reason,
             backup_id=proposal.backup_id,
             revision=proposal.revision,
+            workers=proposal.workers,
             state=proposal.state,
             created_at=proposal.created_at,
             expires_at=proposal.expires_at,

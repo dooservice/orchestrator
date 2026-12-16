@@ -54,6 +54,7 @@ class ProposalAction(StrEnum):
     RESTORE = "restore"
     ROLLBACK = "rollback"
     REBUILD = "rebuild"
+    RESIZE = "resize"
 
     @property
     def permission(self) -> Permission:
@@ -62,6 +63,8 @@ class ProposalAction(StrEnum):
             return Permission.BACKUP_RESTORE
         if self is ProposalAction.ROLLBACK:
             return Permission.DEPLOYMENT_ROLLBACK
+        if self is ProposalAction.RESIZE:
+            return Permission.PROJECT_UPDATE
         return Permission.ENVIRONMENT_OPERATE
 
 
@@ -92,3 +95,4 @@ class Proposal(msgspec.Struct, frozen=True):
     decided_by: uuid.UUID | None = None
     decided_at: datetime | None = None
     job_id: uuid.UUID | None = None
+    workers: int | None = None

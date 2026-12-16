@@ -24,7 +24,8 @@ from dooservice_orchestrator.modules.notifications.api import EmailTemplates, Ma
 from dooservice_orchestrator.modules.orgs.api import OrganizationRepository
 from dooservice_orchestrator.modules.projects.api import ProjectGuard, ProjectRepository
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess
-from dooservice_orchestrator.modules.resources.api import UsageRepository
+from dooservice_orchestrator.modules.resources.api import ProjectResources, UsageRepository, WorkerChangeTime
+from dooservice_orchestrator.modules.resources.ports import WorkerPort
 
 from .constants import PROPOSAL_PATH
 from .domain import Grant, Proposal, ProposalAction, ProposalState
@@ -45,15 +46,18 @@ class Proposals:
         environment_id: str,
         action: ProposalAction,
         reason: str,
-        backup_id: str,
-        revision: int | None,
+        backup_id: str = "",
+        revision: int | None = None,
+        workers: int | None = None,
     ) -> Proposal:
         if action is ProposalAction.RESTORE and not backup_id:
             raise McpProposalIncompleteError("backup_id")
         if action is ProposalAction.ROLLBACK and revision is None:
             raise McpProposalIncompleteError("revision")
+        if action is ProposalAction.RESIZE and workers is None:
+            raise McpProposalIncompleteError("workers")
         proposal = await self.repository.open(
-            grant, access.project_id, environment_id, action, reason, backup_id, revision
+            grant, access.project_id, environment_id, action, reason, backup_id, revision, workers
         )
         await self.record(Actor.user(grant.user_id), AuditAction.MCP_PROPOSED, proposal)
         await ProposalMails(self.ports).send(proposal, access.mapping.project_name)
@@ -79,17 +83,27 @@ class Proposals:
         access = await self.decider(proposal, user_id)
         if not await self.repository.decide(proposal.id, ProposalState.APPROVED, user_id):
             raise McpProposalClosedError()
+        job_id = await self.run(proposal, access, user_id)
+        if job_id is not None:
+            await self.repository.started(proposal.id, job_id)
+        await self.record(Actor.user(user_id), AuditAction.MCP_PROPOSAL_APPROVED, proposal)
+        return await self.readable(proposal.id, user_id)
+
+    async def run(self, proposal: Proposal, access: ProjectAccess, user_id: uuid.UUID) -> uuid.UUID | None:
+        """The job it started; a resize has none, since it waits for the maintenance window."""
         actions = EnvironmentActions.of(self.app)
         target = proposal.environment_id
         if proposal.action is ProposalAction.RESTORE:
-            job_id = await actions.restore(access, target, proposal.backup_id)
-        elif proposal.action is ProposalAction.ROLLBACK:
-            job_id = await actions.rollback(access, target, proposal.revision or 0)
-        else:
-            job_id = await actions.rebuild(access, target)
-        await self.repository.started(proposal.id, job_id)
-        await self.record(Actor.user(user_id), AuditAction.MCP_PROPOSAL_APPROVED, proposal)
-        return await self.readable(proposal.id, user_id)
+            return await actions.restore(access, target, proposal.backup_id)
+        if proposal.action is ProposalAction.ROLLBACK:
+            return await actions.rollback(access, target, proposal.revision or 0)
+        if proposal.action is ProposalAction.RESIZE:
+            resources = ProjectResources(self.ports.get(WorkerPort))
+            await resources.set_workers(
+                proposal.project_id, proposal.workers or 1, user_id, WorkerChangeTime.MAINTENANCE
+            )
+            return None
+        return await actions.rebuild(access, target)
 
     async def reject(self, proposal_id: uuid.UUID, user_id: uuid.UUID) -> Proposal:
         proposal = await self.readable(proposal_id, user_id)
@@ -141,7 +155,7 @@ class ProposalMails:
             await self.mailer.send(email, subject, html)
 
     def compose(self, proposal: Proposal, project: str, environment: str, url: str, language: str) -> tuple[str, str]:
-        action = self.templates.text(language, f"mcp.proposal.actions.{proposal.action}")
+        action = self.templates.text(language, f"mcp.proposal.actions.{proposal.action}", workers=proposal.workers)
         values = {
             "client": proposal.client_name,
             "action": action,

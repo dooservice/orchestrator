@@ -101,6 +101,7 @@ class McpProposalModel(Model):
     reason = fields.TextField()
     backup_id = fields.CharField(max_length=64, default="")
     revision = fields.IntField(null=True)
+    workers = fields.IntField(null=True)
     state = fields.CharField(max_length=16)
     created_at = fields.DatetimeField(auto_now_add=True)
     expires_at = fields.DatetimeField()

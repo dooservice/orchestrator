@@ -201,6 +201,7 @@ class ProposalRepository:
         reason: str,
         backup_id: str = "",
         revision: int | None = None,
+        workers: int | None = None,
     ) -> Proposal:
         row = await McpProposalModel.create(
             grant_id=grant.id,
@@ -213,6 +214,7 @@ class ProposalRepository:
             reason=reason,
             backup_id=backup_id,
             revision=revision,
+            workers=workers,
             state=str(ProposalState.PENDING),
             expires_at=datetime.now(UTC) + timedelta(seconds=PROPOSAL_SECONDS),
         )
@@ -268,6 +270,7 @@ class ProposalRepository:
             decided_by=row.decided_by,
             decided_at=row.decided_at,
             job_id=row.job_id,
+            workers=row.workers,
         )
 
 

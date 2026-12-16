@@ -6,15 +6,20 @@ from __future__ import annotations
 from .advice import WorkerAdvice, WorkerAdvisor
 from .capacity import AgentCapacity
 from .dependencies import UsageRepositoryDep
-from .load import LoadSummaries
+from .domain import WorkerChangeTime
+from .load import LoadHistory, LoadSummaries
 from .repository import AgentUsageRepository, UsageRepository
+from .service import ProjectResources
 
 __all__ = [
     "AgentCapacity",
     "AgentUsageRepository",
+    "LoadHistory",
     "LoadSummaries",
+    "ProjectResources",
     "UsageRepository",
     "UsageRepositoryDep",
     "WorkerAdvice",
     "WorkerAdvisor",
+    "WorkerChangeTime",
 ]

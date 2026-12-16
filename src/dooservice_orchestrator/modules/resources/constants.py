@@ -79,3 +79,21 @@ SYSTEM_MEMORY_MIN_GB = 1.0
 #: The share of a process's recycling size an Odoo is guaranteed: what it uses at work, measured
 #: at 0.3 to 1.1 GB for two workers against a 3 GB ceiling.
 ODOO_GUARANTEED_SHARE = 0.5
+
+#: Days of hours a worker recommendation reads, and the least of them it needs to say anything.
+ADVICE_DAYS = 14
+ADVICE_MIN_DAYS = 7
+#: An hour is busy when its p95 is above this over at least `ADVICE_BUSY_MIN_REQUESTS`, with its
+#: workers using `ADVICE_BUSY_CPU_PERCENT` of a core each.
+ADVICE_SLOW_MS = 1500
+ADVICE_BUSY_MIN_REQUESTS = 50
+ADVICE_BUSY_CPU_PERCENT = 70.0
+#: More than this many busy hours in a day make it a busy day, and this many busy days a tier up.
+ADVICE_BUSY_HOURS_A_DAY = 1
+ADVICE_BUSY_DAYS = 3
+#: Memory above this share of the ceiling, or a kill for memory, is a tier up.
+ADVICE_MEMORY_PERCENT = 90.0
+#: A tier down when the busiest hour used less than this share of the lower tier's cores and memory.
+ADVICE_IDLE_PERCENT = 50.0
+#: How often a change left for the maintenance window is looked at.
+WORKER_CHANGES_SECONDS = 300

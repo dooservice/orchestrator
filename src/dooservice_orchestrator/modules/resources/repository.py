@@ -7,10 +7,18 @@ from dooservice_kernel.uow import UnitOfWork
 
 from dooservice_protocol import EnvironmentMode, EnvironmentState
 
-from .constants import BYTES_PER_GB, DAILY_FIELDS, DAILY_USAGE_KEPT_DAYS, RESTARTS_KEPT_DAYS
+from .constants import (
+    BYTES_PER_GB,
+    DAILY_FIELDS,
+    DAILY_USAGE_KEPT_DAYS,
+    HOURLY_FIELDS,
+    HOURLY_USAGE_KEPT_DAYS,
+    RESTARTS_KEPT_DAYS,
+)
 from .days import UsageDays
 from .domain import HeldReading, StorageBreakdown, StorageLine, StorageProject, UsageReading
-from .models import ContainerRestartModel, UsageCurrentModel, UsageDailyModel
+from .load import LoadHours, Restarts
+from .models import ContainerRestartModel, UsageCurrentModel, UsageDailyModel, UsageHourlyModel
 
 
 class UsageRepository:
@@ -81,20 +89,28 @@ class UsageRepository:
         return await UsageDailyModel.filter(day__lt=cutoff).delete()
 
     async def record(self, samples: list[dict], before: dict[uuid.UUID, HeldReading]) -> None:
-        """One upsert of every reading and one of the days that changed, in one transaction: the
+        """One upsert of every reading, its hour, and the days that changed, in one transaction: the
         day's last beat stands, so a drop shows the same day. `before` is what was held until now."""
         if not samples:
             return
         now = datetime.now(UTC)
+        grown = {
+            sample["environment_id"]: Restarts.grown(
+                sample, before[sample["environment_id"]].restart_count if sample["environment_id"] in before else None
+            )
+            for sample in samples
+        }
         current = [UsageCurrentModel(**sample, received_at=now) for sample in samples]
+        hours = await LoadHours.folded(samples, grown, now)
         days = UsageDays.changed(samples, now)
         async with UnitOfWork.atomic():
-            await self.record_restarts(samples, before, now)
+            await self.record_restarts(samples, grown, now)
             await UsageCurrentModel.bulk_create(
                 current,
                 on_conflict=("environment_id",),
                 update_fields=[*samples[0].keys() - {"environment_id"}, "received_at"],
             )
+            await UsageHourlyModel.bulk_create(hours, on_conflict=("id",), update_fields=HOURLY_FIELDS)
             if days:
                 await UsageDailyModel.bulk_create(
                     days, on_conflict=("id",), update_fields=[*DAILY_FIELDS, "recorded_at"]
@@ -111,27 +127,25 @@ class UsageRepository:
         return {row["environment_id"]: HeldReading(row["project_id"], row["restart_count"]) for row in rows}
 
     @staticmethod
-    async def record_restarts(samples: list[dict], before: dict[uuid.UUID, HeldReading], now: datetime) -> None:
-        """A count that grew is a container Docker restarted by itself; one that fell is a new
-        container, made by a deployment or a rebuild, and says nothing."""
-        restarts = []
-        for sample in samples:
-            previous = before.get(sample["environment_id"])
-            grown = sample.get("restart_count", 0) - (previous.restart_count if previous else 0)
-            if previous is None or grown <= 0:
-                continue
-            restarts.append(
-                ContainerRestartModel(
-                    id=uuid.uuid4(),
-                    environment_id=sample["environment_id"],
-                    agent_id=sample["agent_id"],
-                    restarts=grown,
-                    oom_killed=sample.get("oom_killed", False),
-                    occurred_at=now,
-                )
+    async def record_restarts(samples: list[dict], grown: dict[uuid.UUID, int], now: datetime) -> None:
+        restarts = [
+            ContainerRestartModel(
+                id=uuid.uuid4(),
+                environment_id=sample["environment_id"],
+                agent_id=sample["agent_id"],
+                restarts=grown[sample["environment_id"]],
+                oom_killed=sample.get("oom_killed", False),
+                occurred_at=now,
             )
+            for sample in samples
+            if grown[sample["environment_id"]]
+        ]
         if restarts:
             await ContainerRestartModel.bulk_create(restarts)
+
+    async def prune_hours(self) -> int:
+        cutoff = datetime.now(UTC) - timedelta(days=HOURLY_USAGE_KEPT_DAYS)
+        return await UsageHourlyModel.filter(hour__lt=cutoff).delete()
 
     async def prune_restarts(self) -> int:
         cutoff = datetime.now(UTC) - timedelta(days=RESTARTS_KEPT_DAYS)
@@ -166,21 +180,26 @@ class UsageRepository:
             return
         await UsageCurrentModel.filter(environment_id=key).delete()
         await UsageDailyModel.filter(environment_id=key).delete()
+        await UsageHourlyModel.filter(environment_id=key).delete()
 
     async def forget_history(self, environment_ids: frozenset[str]) -> None:
         await UsageDailyModel.filter(environment_id__in=list(environment_ids)).delete()
+        await UsageHourlyModel.filter(environment_id__in=list(environment_ids)).delete()
 
     async def forget_project(self, project_id: uuid.UUID) -> None:
         await UsageCurrentModel.filter(project_id=project_id).delete()
         await UsageDailyModel.filter(project_id=project_id).delete()
+        await UsageHourlyModel.filter(project_id=project_id).delete()
 
     async def forget_projects_except(self, existing: frozenset[uuid.UUID]) -> None:
         await UsageCurrentModel.exclude(project_id__in=list(existing)).delete()
         await UsageDailyModel.exclude(project_id__in=list(existing)).delete()
+        await UsageHourlyModel.exclude(project_id__in=list(existing)).delete()
 
     async def forget_org(self, org_id: uuid.UUID) -> None:
         await UsageCurrentModel.filter(org_id=org_id).delete()
         await UsageDailyModel.filter(org_id=org_id).delete()
+        await UsageHourlyModel.filter(org_id=org_id).delete()
 
     async def environment_name(self, environment_id: str) -> str:
         """The only place this side records an environment's name; empty until one is reported."""

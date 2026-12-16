@@ -21,6 +21,34 @@ DAILY_FIELDS = (
 #: A day's row unchanged since it was written is written again only after this long.
 DAILY_REWRITE_SECONDS = 900
 
+#: An environment's load hour by hour is kept a month; the days keep it after that.
+HOURLY_USAGE_KEPT_DAYS = 30
+#: What a heartbeat updates in its hour's row.
+HOURLY_FIELDS = (
+    "samples",
+    "requests",
+    "server_errors",
+    "p95_ms",
+    "memory_sum_bytes",
+    "memory_peak_bytes",
+    "memory_limit_bytes",
+    "cpu_sum",
+    "cpu_peak",
+    "restarts",
+    "out_of_memory",
+    "db_bytes",
+    "filestore_bytes",
+)
+#: How often the days take in their hours.
+DAY_ROLLUP_SECONDS = 900
+#: How far back an environment's load chart reaches, and whether it reads hours or days.
+LOAD_PERIODS = {
+    "day": (timedelta(days=1), True),
+    "week": (timedelta(days=7), True),
+    "month": (timedelta(days=30), True),
+    "year": (timedelta(days=365), False),
+}
+
 #: A container's restarts are kept this long; alerts read the last hour of them.
 RESTARTS_KEPT_DAYS = 7
 

@@ -31,6 +31,14 @@ class UsageDailyModel(Model):
     backup_local_bytes = fields.BigIntField(default=0)
     backup_remote_bytes = fields.BigIntField(default=0)
 
+    requests = fields.IntField(default=0, db_default=0)
+    server_errors = fields.IntField(default=0, db_default=0)
+    p95_ms = fields.IntField(default=0, db_default=0)
+    memory_peak_bytes = fields.BigIntField(default=0, db_default=0)
+    cpu_mean = fields.FloatField(default=0, db_default=0)
+    restarts = fields.IntField(default=0, db_default=0)
+    out_of_memory = fields.IntField(default=0, db_default=0)
+
     recorded_at = fields.DatetimeField()
 
     class Meta(Model.Meta):
@@ -105,6 +113,35 @@ class UsageCurrentModel(Model):
             p95_ms=self.p95_ms,
             revived=self.revived,
         )
+
+
+class UsageHourlyModel(Model):
+    """An environment's load in one hour, folded from each heartbeat as it arrives.
+
+    The proxy counts requests over the last hour, so the hour's last beat holds its own count.
+    """
+
+    id = fields.CharField(max_length=64, primary_key=True)
+    hour = fields.DatetimeField(db_index=True)
+    environment_id = fields.UUIDField(db_index=True)
+    project_id = fields.UUIDField(db_index=True)
+    org_id = fields.UUIDField(db_index=True)
+    samples = fields.IntField(default=0)
+    requests = fields.IntField(default=0)
+    server_errors = fields.IntField(default=0)
+    p95_ms = fields.IntField(default=0)
+    memory_sum_bytes = fields.BigIntField(default=0)
+    memory_peak_bytes = fields.BigIntField(default=0)
+    memory_limit_bytes = fields.BigIntField(default=0)
+    cpu_sum = fields.FloatField(default=0)
+    cpu_peak = fields.FloatField(default=0)
+    restarts = fields.IntField(default=0)
+    out_of_memory = fields.IntField(default=0)
+    db_bytes = fields.BigIntField(default=0)
+    filestore_bytes = fields.BigIntField(default=0)
+
+    class Meta(Model.Meta):
+        table = "usage_hourly"
 
 
 class ContainerRestartModel(Model):

@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.123.3] — 2026-12-16
+
+### Changed
+- The audit trail keeps what an AI read or changed, not every lookup: Odoo records read and methods run, logs read, backups, environment actions and workspaces opened or published. Listing environments, deployments, backups, jobs or proposals, describing an environment, and listing Odoo models or fields are no longer recorded. Each entry carries the environment's name, and an Odoo read counts the records returned rather than every match.
+
 ## [24.123.2] — 2026-12-16
 
 ### Fixed

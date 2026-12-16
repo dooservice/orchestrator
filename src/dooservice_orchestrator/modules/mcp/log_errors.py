@@ -6,6 +6,8 @@ after one that do not start with a date are its traceback.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import msgspec
 
 from .constants import LOG_ERROR_GROUPS, LOG_ERROR_LEVELS, LOG_MESSAGE_CHARS, LOG_TRACEBACK_LINES
@@ -22,7 +24,7 @@ class LogError(msgspec.Struct):
 
 
 class LogErrors:
-    def grouped(self, lines: list[str]) -> list[LogError]:
+    def grouped(self, lines: Sequence[str]) -> list[LogError]:
         """The most frequent first."""
         found: dict[tuple[str, str], LogError] = {}
         current: LogError | None = None

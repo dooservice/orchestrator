@@ -156,7 +156,7 @@ import graph; change the code, not this file. In boot order.
 
 ## resources
 
-- **api.py**: `AgentCapacity`, `AgentUsageRepository`, `LoadSummaries`, `UsageRepository`, `UsageRepositoryDep`
+- **api.py**: `AgentCapacity`, `AgentUsageRepository`, `LoadSummaries`, `UsageRepository`, `UsageRepositoryDep`, `WorkerAdvice`, `WorkerAdvisor`
 - **Provides**: `CreationRoom`, `ProjectResourcesPort`, `UsagePort`
 - **Requires**: —
 - **Publishes**: —

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 import json
+from types import SimpleNamespace
 import uuid
 
 from dooservice_transport.releases import AgentBinary, ReleaseManifest
@@ -17,6 +18,7 @@ import msgspec
 
 from dooservice_orchestrator.modules.agents.config import AgentsConfig
 from dooservice_orchestrator.modules.agents.domain import AgentOwnership
+from dooservice_orchestrator.modules.agents.history import AgentMetric
 from dooservice_orchestrator.modules.agents.models import AgentModel
 from dooservice_orchestrator.modules.agents.releases.releases import AgentReleases
 from dooservice_orchestrator.modules.agents.repository import AgentRepository
@@ -561,3 +563,40 @@ def test_a_rolled_back_update_is_a_problem_until_the_server_moves_past_it() -> N
     assert detector.update_failed(behind) is not None
     assert detector.update_failed(past_it) is None
     assert detector.update_failed(msgspec.structs.replace(offline_agent(), agent_version="1.85.0")) is None
+
+
+def test_a_disk_filling_within_a_month_is_warned_of_before_it_is_low() -> None:
+    """60 GB used of 100, growing 2 GB a day: full in 20 days, long before 90 % is reached."""
+    week_ago = datetime.now(UTC) - timedelta(days=7)
+    points = [
+        AgentMetric(week_ago + timedelta(days=day), None, None, None, disk_used_gb=46.0 + 2 * day) for day in range(8)
+    ]
+    detector = AlertDetector(no_release())
+
+    alert = detector.disk_filling(offline_agent(disk_used_gb=60.0, disk_total_gb=100.0), points)
+
+    assert alert is not None
+    assert json.loads(alert.detail) == {"days": 20, "per_day_gb": 2.0}
+    assert detector.disk_filling(offline_agent(disk_used_gb=60.0, disk_total_gb=100.0), points[-1:]) is None
+
+
+def test_production_hurting_its_users_is_warned_of() -> None:
+    """Errors, slowness and memory about to run out, from the last hour of the proxy and the container."""
+    row = SimpleNamespace(
+        environment_id=uuid.uuid4(),
+        environment_name="production",
+        project_id=uuid.uuid4(),
+        requests=400,
+        server_errors=40,
+        p95_ms=4200,
+        memory_bytes=950,
+        memory_limit_bytes=1000,
+    )
+
+    kinds = {alert.kind: json.loads(alert.detail) for alert in AlertDetector(no_release()).load(offline_agent(), row)}
+
+    assert kinds == {
+        AlertKind.ENVIRONMENT_ERRORS: {"errors": 40, "requests": 400},
+        AlertKind.ENVIRONMENT_SLOW: {"seconds": 4.2},
+        AlertKind.MEMORY_AT_LIMIT: {"percent": 95},
+    }

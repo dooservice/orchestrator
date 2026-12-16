@@ -41,6 +41,21 @@ INFRASTRUCTURE_DOWN_SETTLED_SECONDS = 120
 BACKUP_FAILURE_SETTLED_SECONDS = 600
 #: Disk use, in percent, at which a server is warned of before it fills.
 DISK_LOW_PERCENT = 90.0
+#: Server errors in production's last hour that are mailed, when also `ERRORS_PERCENT` of its requests.
+ERRORS_MIN = 20
+ERRORS_PERCENT = 5.0
+#: A production hour whose p95 is above this, over at least `SLOW_MIN_REQUESTS`, is slow for its users.
+SLOW_P95_MS = 3000
+SLOW_MIN_REQUESTS = 100
+#: Memory in use, in percent of the container's ceiling, past which Odoo is about to be killed.
+MEMORY_LIMIT_PERCENT = 90.0
+#: A disk that at its last week's pace fills within this many days is warned of.
+DISK_FULL_WITHIN_DAYS = 30
+#: The stretch the disk's pace is taken over, and the least of it the history must cover.
+DISK_TREND_FOR = timedelta(days=7)
+DISK_TREND_MIN_DAYS = 2
+#: Kinds that say nothing new about an instance that is down: the down alert already does.
+QUIET_WHILE_DOWN = frozenset({"environment_unstable", "environment_errors", "environment_slow", "memory_at_limit"})
 #: Days a published platform release may wait on a server before it is mailed as behind.
 PLATFORM_BEHIND_AFTER_DAYS = 7
 
@@ -55,6 +70,10 @@ WARNING_KINDS = frozenset(
         "backup_suspicious",
         "backup_growing",
         "server_busy",
+        "environment_errors",
+        "environment_slow",
+        "memory_at_limit",
+        "disk_filling",
     }
 )
 #: The panel's area for each kind; kinds missing here are about backups.
@@ -65,6 +84,10 @@ AREA_OF_KIND = {
     "environment_unstable": "environment",
     "infrastructure_down": "server",
     "server_busy": "server",
+    "disk_filling": "server",
+    "environment_errors": "environment",
+    "environment_slow": "environment",
+    "memory_at_limit": "environment",
     "agent_outdated": "update",
     "agent_version_unknown": "update",
     "update_failed": "update",
@@ -95,3 +118,8 @@ ALERT_SWEEP_INTERVAL_SECONDS = 60
 
 #: Resolved alerts and their delivery records are pruned after this.
 RESOLVED_ALERTS_KEPT_DAYS = 180
+
+#: The weekly report goes out on Mondays from this hour, UTC, with the seven days before.
+WEEKLY_REPORT_HOUR = 8
+#: How often the weekly report checks whether one is due.
+WEEKLY_REPORT_CHECK_SECONDS = 3600

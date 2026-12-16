@@ -43,6 +43,10 @@ class AlertKind(StrEnum):
     ENVIRONMENT_UNSTABLE = "environment_unstable"
     INFRASTRUCTURE_DOWN = "infrastructure_down"
     SERVER_BUSY = "server_busy"
+    ENVIRONMENT_ERRORS = "environment_errors"
+    ENVIRONMENT_SLOW = "environment_slow"
+    MEMORY_AT_LIMIT = "memory_at_limit"
+    DISK_FILLING = "disk_filling"
 
     @property
     def severity(self) -> AlertSeverity:

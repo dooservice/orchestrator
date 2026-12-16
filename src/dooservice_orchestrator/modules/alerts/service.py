@@ -16,8 +16,10 @@ from .constants import (
     ALERT_QUIET_AFTER_RESOLVED_SECONDS,
     BUSY_FOR,
     CONTAINER_DOWN_SETTLED,
+    DISK_TREND_FOR,
     DOWN_CONTAINER_STATUSES,
     MAIL_AFTER,
+    QUIET_WHILE_DOWN,
     RECOVERY_SETTLED,
     UNSTABLE_WINDOW,
 )
@@ -100,9 +102,11 @@ class AlertService:
         self, agent, already_open: dict[str, AlertModel], health: dict[str, EnvironmentBackups] | None = None
     ) -> int:
         problems = self.detector.problems(agent)
-        busy = self.detector.busy(agent, await MetricsHistory.since(agent.id, datetime.now(UTC) - BUSY_FOR))
-        if busy is not None:
-            problems.append(busy)
+        now = datetime.now(UTC)
+        week = await MetricsHistory.since(agent.id, now - DISK_TREND_FOR)
+        busy = self.detector.busy(agent, [point for point in week if point.at >= now - BUSY_FOR])
+        filling = self.detector.disk_filling(agent, week)
+        problems += [alert for alert in (busy, filling) if alert is not None]
         stopped: set[str] = set()
 
         if agent.online:
@@ -171,12 +175,12 @@ class AlertService:
 
     @staticmethod
     def overshadowed(kind: str, subject_id: str, down: set[str]) -> bool:
-        """Restarts of an instance that is down are not news: the down alert already says it.
+        """Restarts, errors or memory of an instance that is down are not news: the down alert already says it.
 
         Its agent restarts it a few times before giving up, and those restarts would mail it
         again as unstable. One already open stays open until the instance is up again.
         """
-        return kind == AlertKind.ENVIRONMENT_UNSTABLE and subject_id in down
+        return kind in QUIET_WHILE_DOWN and subject_id in down
 
     async def announce_when_lasting(self, agent, opened: AlertModel) -> int:
         """Mailed once, when it has lasted long enough; tried again only after a restart."""

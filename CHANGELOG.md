@@ -2,6 +2,12 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.124.0] — 2026-12-16
+
+### Added
+- Each environment's load is kept: `usage_hourly` folds every heartbeat into its hour (requests and server errors as the proxy counts them over the hour, p95, memory and CPU mean and peak, restarts and out-of-memory kills, database and files) for 30 days, and every 15 minutes the day's row in `usage_daily` takes in its hours for 400 days (requests and errors added up, the slowest hour's p95, the memory peak, the mean CPU, restarts).
+- `GET /resources/projects/{project_id}/environments/{environment_id}/load?period=day|week|month|year`: hours for a day, a week or a month, days for a year, with the container's memory ceiling.
+
 ## [24.123.3] — 2026-12-16
 
 ### Changed

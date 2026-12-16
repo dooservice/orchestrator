@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.123.2] — 2026-12-16
+
+### Fixed
+- Migration 0007 makes `odoo_authorizations` again with `client_name`: SQLite refused adding a NOT NULL column to the table that had rows. 24.123.1 was never deployed.
+
 ## [24.123.1] — 2026-12-16
 
 ### Changed

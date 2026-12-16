@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from enum import StrEnum
 import uuid
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from dooservice_transport.protocol.update_schedule import UpdateSchedule
 from dooservice_transport.releases import ReleaseManifest
@@ -162,6 +163,15 @@ class Agent(msgspec.Struct):
 
     def usable_by(self, org_id: uuid.UUID) -> bool:
         return self.ownership is AgentOwnership.DEDICATED and self.owner_org_id == org_id
+
+    def in_maintenance(self, now: datetime) -> bool:
+        """Read in the zone its owner set, else the server's own, else UTC."""
+        zone = self.update_schedule.timezone or self.platform.system_timezone or "UTC"
+        try:
+            local = now.astimezone(ZoneInfo(zone))
+        except (ZoneInfoNotFoundError, ValueError):
+            local = now.astimezone(UTC)
+        return self.update_schedule.maintenance_window.contains(local.hour)
 
 
 class EnrollmentToken(msgspec.Struct):

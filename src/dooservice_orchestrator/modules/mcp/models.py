@@ -127,3 +127,25 @@ class McpWorkspaceModel(Model):
 
     class Meta(Model.Meta):
         table = "mcp_workspaces"
+
+
+class OdooAuthorizationModel(Model):
+    """A person's Odoo user in one environment, as they authorized it in that Odoo.
+
+    Pending until Odoo reports who accepted `request`; then it names the user until it expires.
+    """
+
+    id = fields.UUIDField(primary_key=True, default=uuid.uuid4)
+    request = fields.CharField(max_length=64, unique=True)
+    user_id = fields.UUIDField()
+    project_id = fields.UUIDField()
+    environment_id = fields.CharField(max_length=64, db_index=True)
+    odoo_uid = fields.IntField(null=True)
+    odoo_login = fields.CharField(max_length=255, default="")
+    odoo_name = fields.CharField(max_length=255, default="")
+    created_at = fields.DatetimeField(auto_now_add=True)
+    expires_at = fields.DatetimeField(db_index=True)
+
+    class Meta(Model.Meta):
+        table = "odoo_authorizations"
+        indexes = (Index(fields=("user_id", "environment_id")),)

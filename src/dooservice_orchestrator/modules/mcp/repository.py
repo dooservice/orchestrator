@@ -6,7 +6,13 @@ import uuid
 
 from dooservice_orchestrator.modules.jobs.api import JobRepository
 
-from .constants import JOB_RECORD_SECONDS, PROPOSAL_SECONDS, WORKSPACE_SECONDS
+from .constants import (
+    JOB_RECORD_SECONDS,
+    ODOO_AUTHORIZATION_PENDING_SECONDS,
+    ODOO_AUTHORIZATION_SECONDS,
+    PROPOSAL_SECONDS,
+    WORKSPACE_SECONDS,
+)
 from .domain import Grant, GrantLevel, Proposal, ProposalAction, ProposalState
 from .models import (
     McpClientModel,
@@ -17,6 +23,7 @@ from .models import (
     McpRequestModel,
     McpSecretModel,
     McpWorkspaceModel,
+    OdooAuthorizationModel,
 )
 from .secrets import SecretKind, Secrets
 
@@ -283,3 +290,52 @@ class WorkspaceRecord:
     async def stale(self) -> list[McpWorkspaceModel]:
         since = datetime.now(UTC) - timedelta(seconds=WORKSPACE_SECONDS)
         return await McpWorkspaceModel.filter(closed_at=None, created_at__lte=since)
+
+
+class OdooAuthorizations:
+    """Who each person is in each environment's Odoo. A pending row waits for Odoo to say which
+    user accepted its request; an expired one, pending or not, is as good as gone."""
+
+    async def current(self, user_id: uuid.UUID, environment_id: str) -> OdooAuthorizationModel | None:
+        return await self.live(user_id, environment_id).filter(odoo_uid__isnull=False).first()
+
+    async def pending(self, user_id: uuid.UUID, environment_id: str) -> OdooAuthorizationModel | None:
+        return await self.live(user_id, environment_id).filter(odoo_uid__isnull=True).first()
+
+    async def open(self, user_id: uuid.UUID, project_id: uuid.UUID, environment_id: str) -> OdooAuthorizationModel:
+        return await OdooAuthorizationModel.create(
+            request=uuid.uuid4().hex,
+            user_id=user_id,
+            project_id=project_id,
+            environment_id=environment_id,
+            expires_at=datetime.now(UTC) + timedelta(seconds=ODOO_AUTHORIZATION_PENDING_SECONDS),
+        )
+
+    async def confirm(self, row: OdooAuthorizationModel, uid: int, login: str, name: str) -> OdooAuthorizationModel:
+        row.odoo_uid, row.odoo_login, row.odoo_name = uid, login, name
+        row.expires_at = datetime.now(UTC) + timedelta(seconds=ODOO_AUTHORIZATION_SECONDS)
+        await row.save()
+        return row
+
+    async def of_user(self, user_id: uuid.UUID) -> list[OdooAuthorizationModel]:
+        return await OdooAuthorizationModel.filter(
+            user_id=user_id, odoo_uid__isnull=False, expires_at__gt=datetime.now(UTC)
+        ).order_by("-created_at")
+
+    async def remove(self, user_id: uuid.UUID, authorization_id: uuid.UUID) -> bool:
+        return bool(await OdooAuthorizationModel.filter(id=authorization_id, user_id=user_id).delete())
+
+    async def forget(self, row: OdooAuthorizationModel) -> None:
+        await row.delete()
+
+    async def forget_environments(self, environment_ids: frozenset[str]) -> None:
+        await OdooAuthorizationModel.filter(environment_id__in=list(environment_ids)).delete()
+
+    async def prune(self) -> None:
+        await OdooAuthorizationModel.filter(expires_at__lte=datetime.now(UTC)).delete()
+
+    @staticmethod
+    def live(user_id: uuid.UUID, environment_id: str):
+        return OdooAuthorizationModel.filter(
+            user_id=user_id, environment_id=environment_id, expires_at__gt=datetime.now(UTC)
+        ).order_by("-created_at")

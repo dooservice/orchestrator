@@ -83,3 +83,10 @@ SLOWNESS_TOP_TABLES = 5
 WORKSPACE_ALREADY_GONE = frozenset(
     {FailureCode.WORKSPACE_NOT_FOUND, FailureCode.ENVIRONMENT_NOT_FOUND, FailureCode.PROJECT_NOT_FOUND}
 )
+
+#: How long a person's Odoo user stays authorized before they authorize it again.
+ODOO_AUTHORIZATION_SECONDS = 30 * 24 * 3600
+#: How long an authorization link waits for the person to accept it in Odoo.
+ODOO_AUTHORIZATION_PENDING_SECONDS = 600
+#: What Odoo answers when the user it was asked to act as may not any more.
+ODOO_NOT_AUTHORIZED = "not_authorized"

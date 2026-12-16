@@ -11,7 +11,7 @@ import msgspec
 
 from dooservice_orchestrator.modules.notifications.api import EmailTemplates
 from dooservice_orchestrator.modules.projects.api import ProjectRepository
-from dooservice_orchestrator.modules.resources.api import LoadSummaries, UsageRepository
+from dooservice_orchestrator.modules.resources.api import LoadSummaries, UsageRepository, WorkerAdvice, WorkerAdvisor
 from dooservice_orchestrator.modules.resources.domain import LoadSummary
 from dooservice_protocol import EnvironmentMode
 
@@ -32,6 +32,7 @@ class WeeklyEnvironment(msgspec.Struct):
     memory_limit_bytes: int
     alerts: int
     load: LoadSummary | None = None
+    advice: WorkerAdvice | None = None
 
 
 class WeeklyReport(msgspec.Struct):
@@ -74,6 +75,7 @@ class WeeklyReports:
                 memory_limit_bytes=reading.memory_limit_bytes,
                 alerts=per_environment[reading.environment_id],
                 load=loads.get(reading.environment_id),
+                advice=await WorkerAdvisor().of(reading.project_id, reading.workers),
             )
             for reading in readings
         ]
@@ -142,6 +144,12 @@ class WeeklyMailWriter:
             rows.append((text("weekly.rows.restarts"), restarts))
         if environment.alerts:
             rows.append((text("weekly.rows.alerts"), str(environment.alerts)))
+        advice = environment.advice
+        if advice is not None and advice.changes:
+            words = text(
+                f"weekly.advice.{advice.reason}", current=advice.current, suggested=advice.suggested, **advice.figures
+            )
+            rows.append((text("weekly.rows.workers"), words))
         return rows
 
     def grown(self, language: str, size: int, growth: int) -> str:

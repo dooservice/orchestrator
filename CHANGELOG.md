@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.123.0] — 2026-12-16
+
+### Changed
+- MCP reads Odoo as each person's own Odoo user, never as a shared one. The first read in an environment answers `mcp_odoo_authorization_needed` with a link to that environment's Odoo, where the person signs in and authorizes it; reads then carry an operation signed with the Connect key and run with that user's rights for 30 days. Every read is on the audit trail with the Odoo user, the model and how many records. Needs agents announcing `odoo/as-user` (core 3.68.0) and Odoo images with the current `dooservice_connect`.
+- Odoo's refusals arrive as `mcp_odoo_refused` with Odoo's reason.
+
+### Added
+- `GET /mcp/odoo-authorizations` and `DELETE /mcp/odoo-authorizations/{id}`: a person's Odoo authorizations, to see and take back. They also go when they expire or their environment is removed.
+
 ## [24.122.0] — 2026-12-16
 
 ### Changed

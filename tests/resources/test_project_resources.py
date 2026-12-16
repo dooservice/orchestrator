@@ -7,7 +7,13 @@ machine has. Everything else on this screen is measured, not chosen.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
+from dooservice_kernel.ports import Ports
+
+from dooservice_orchestrator.modules.agents.models import AgentModel
 from dooservice_orchestrator.modules.resources.models import ProjectResourcesModel
+from dooservice_orchestrator.modules.resources.worker_changes import WorkerChanges
 from dooservice_orchestrator.testing.factories import Factory
 
 
@@ -98,3 +104,30 @@ async def test_workers_do_not_shrink(client, factory: Factory) -> None:
 
     assert response.status_code == 409
     assert response.json()["code"] == "workers_cannot_decrease"
+
+
+async def test_fewer_workers_wait_for_the_maintenance_window(app, client, factory: Factory, fake_transport) -> None:
+    """Nobody is working then, so a restart cuts nobody off; outside it nothing is sent."""
+    user = await factory.signed_in_user("owner@example.com")
+    organization = await factory.org(user)
+    agent = await factory.agent(region="eu", mem_total_gb=32, mem_used_gb=4, disk_total_gb=200, disk_used_gb=20)
+    project = await factory.project(user, agent, name="shop", org_id=organization.id, production_workers=4)
+    fake_transport.replies["query.environments"] = {
+        "environments": [{"id": str(project.project_id), "mode": "production"}]
+    }
+    hour = datetime.now(UTC).hour
+    await AgentModel.filter(id=agent.id).update(maintenance_start=(hour + 1) % 24, maintenance_end=(hour + 2) % 24)
+
+    response = await client.put(
+        f"/api/v2/resources/projects/{project.project_id}/workers",
+        json={"production_workers": 2, "when": "maintenance"},
+    )
+    assert response.json()["pending_workers"] == 2
+    assert await WorkerChanges(Ports.of(app)).run() == 0
+
+    await AgentModel.filter(id=agent.id).update(maintenance_start=hour, maintenance_end=(hour + 1) % 24)
+    assert await WorkerChanges(Ports.of(app)).run() == 1
+
+    resources = await ProjectResourcesModel.get(project_id=project.project_id)
+    assert (resources.production_workers, resources.pending_workers) == (2, None)
+    assert any(kind == "env.update_workers" for _, kind, _ in fake_transport.dispatches)

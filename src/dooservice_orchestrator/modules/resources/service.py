@@ -6,6 +6,7 @@ from dooservice_orchestrator.modules.projects.api import ProjectRepository
 
 from .capacity import AgentCapacity, Capacity
 from .constants import DEFAULT_WORKERS
+from .domain import WorkerChangeTime
 from .errors import ProjectResourcesNotFoundError, WorkersCannotDecreaseError
 from .models import ProjectResourcesModel
 from .ports import WorkerPort
@@ -39,23 +40,41 @@ class ProjectResources:
         return await self.capacity.of(mapping.agent_id)
 
     async def set_workers(
-        self, project_id: uuid.UUID, workers: int, changed_by: uuid.UUID | None = None
+        self,
+        project_id: uuid.UUID,
+        workers: int,
+        changed_by: uuid.UUID | None = None,
+        when: WorkerChangeTime = WorkerChangeTime.NOW,
     ) -> ProjectResourcesModel:
-        """Refused downwards, since shrinking strands live sessions, and beyond the machine's memory,
-        since the container would fail to start.
-        """
+        """Now restarts Odoo at once, so it only grows: shrinking would strand live sessions. In the
+        maintenance window it may also shrink, since nobody is working then. Either way it must fit the
+        machine's memory, or the container would fail to start."""
         resources = await self.of(project_id)
-        if workers < resources.production_workers:
-            raise WorkersCannotDecreaseError(resources.production_workers, workers)
-
-        if workers != resources.production_workers:
-            capacity = await self.capacity_for(project_id)
-            capacity.check(workers, replacing=resources.production_workers)
-
-            if self.workers is not None:
-                await self.workers.set_workers(project_id, workers)
-
-        resources.production_workers = workers
+        current = resources.production_workers
+        if when is WorkerChangeTime.NOW and workers < current:
+            raise WorkersCannotDecreaseError(current, workers)
+        if workers > current:
+            (await self.capacity_for(project_id)).check(workers, replacing=current)
+        if when is WorkerChangeTime.MAINTENANCE:
+            resources.pending_workers = workers if workers != current else None
+        else:
+            await self.applied(resources, workers)
         resources.updated_by = changed_by
         await resources.save()
         return resources
+
+    async def apply_pending(self, resources: ProjectResourcesModel) -> None:
+        """Checked against the machine again: room promised at night may have gone since."""
+        workers = resources.pending_workers
+        if workers is None:
+            return
+        if workers > resources.production_workers:
+            (await self.capacity_for(resources.project_id)).check(workers, replacing=resources.production_workers)
+        await self.applied(resources, workers)
+        await resources.save()
+
+    async def applied(self, resources: ProjectResourcesModel, workers: int) -> None:
+        if workers != resources.production_workers and self.workers is not None:
+            await self.workers.set_workers(resources.project_id, workers)
+        resources.production_workers = workers
+        resources.pending_workers = None

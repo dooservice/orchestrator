@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from enum import StrEnum
 import uuid
 
 import msgspec
@@ -103,3 +104,10 @@ class LoadSummary(msgspec.Struct, frozen=True):
     database_growth_bytes: int
     filestore_bytes: int
     filestore_growth_bytes: int
+
+
+class WorkerChangeTime(StrEnum):
+    """`now` restarts Odoo at once; `maintenance` waits for the server's maintenance window."""
+
+    NOW = "now"
+    MAINTENANCE = "maintenance"

@@ -3,6 +3,7 @@ an environment's load over some days."""
 
 from __future__ import annotations
 
+from .advice import WorkerAdvice, WorkerAdvisor
 from .capacity import AgentCapacity
 from .dependencies import UsageRepositoryDep
 from .load import LoadSummaries
@@ -14,4 +15,6 @@ __all__ = [
     "LoadSummaries",
     "UsageRepository",
     "UsageRepositoryDep",
+    "WorkerAdvice",
+    "WorkerAdvisor",
 ]

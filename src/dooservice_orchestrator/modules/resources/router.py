@@ -16,6 +16,7 @@ from dooservice_orchestrator.modules.projects.api import ProjectGuard, ProjectRe
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess
 from dooservice_protocol.jobs import JobKind
 
+from .advice import WorkerAdvisor
 from .capacity import AgentCapacity, OdooMemory
 from .constants import USAGE_HISTORY_DAYS
 from .dependencies import ProjectResourcesDep, UsageRepositoryDep
@@ -32,6 +33,7 @@ from .schemas import (
     StorageResponse,
     UpdateWorkersRequest,
     UsageHistoryResponse,
+    WorkerAdviceResponse,
     WorkerTierResponse,
 )
 
@@ -171,8 +173,8 @@ class ResourcesController:
         resources: ProjectResourcesDep,
         usage: UsageRepositoryDep,
     ) -> ProjectResourcesResponse:
-        """Needs update rights rather than read: it restarts Odoo."""
-        await resources.set_workers(access.project_id, data.production_workers, access.user_id)
+        """Needs update rights rather than read: it restarts Odoo, now or in the maintenance window."""
+        await resources.set_workers(access.project_id, data.production_workers, access.user_id, data.when)
         return await self.described(access.project_id, resources, usage)
 
     async def described(
@@ -183,6 +185,10 @@ class ResourcesController:
         return ProjectResourcesResponse(
             project_id=str(project_id),
             production_workers=configured.production_workers,
+            pending_workers=configured.pending_workers,
+            advice=WorkerAdviceResponse.of(
+                await WorkerAdvisor().of(project_id, configured.production_workers), capacity
+            ),
             memory_gb=OdooMemory.guaranteed_gb(configured.production_workers),
             storage_gb=await usage.storage_gb(project_id),
             capacity=CapacityResponse.of(capacity),

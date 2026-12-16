@@ -18,12 +18,13 @@ from dooservice_orchestrator.modules.projects.events import ProjectDeleted, Proj
 from dooservice_orchestrator.modules.projects.ports import ProjectResourcesPort
 
 from .capacity import AgentCapacity, Reservations
-from .constants import DAY_ROLLUP_SECONDS
+from .constants import DAY_ROLLUP_SECONDS, WORKER_CHANGES_SECONDS
 from .load import LoadDays
 from .meter import UsageMeter
 from .repository import UsageRepository
 from .router import ResourcesController
 from .service import ProjectResources
+from .worker_changes import WorkerChanges
 
 
 class ResourcesAdapter:
@@ -85,6 +86,7 @@ class ResourcesModule(Module):
             TablePruning("hourly usage", UsageRepository().prune_hours),
             TablePruning("container restarts", UsageRepository().prune_restarts),
             Periodic("usage days", LoadDays.run, every=DAY_ROLLUP_SECONDS, first_after=DAY_ROLLUP_SECONDS),
+            Periodic("worker changes", WorkerChanges(Ports.of(app)).run, every=WORKER_CHANGES_SECONDS, first_after=60),
         )
 
     async def on_startup(self, app: FastAPI) -> None:

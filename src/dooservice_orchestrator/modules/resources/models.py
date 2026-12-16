@@ -160,10 +160,12 @@ class ContainerRestartModel(Model):
 
 
 class ProjectResourcesModel(Model):
-    """Only production workers are configured: storage is measured and environments are counted."""
+    """Only production workers are configured: storage is measured and environments are counted.
+    `pending_workers` waits for the server's maintenance window."""
 
     project_id = fields.UUIDField(primary_key=True)
     production_workers = fields.IntField(default=1)
+    pending_workers = fields.IntField(null=True)
     updated_by = fields.UUIDField(null=True)
     updated_at = fields.DatetimeField(auto_now=True)
 

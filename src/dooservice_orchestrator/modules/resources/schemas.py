@@ -6,9 +6,10 @@ from typing import Literal
 from dooservice_kernel.http import Schema
 from pydantic import Field
 
+from .advice import AdviceReason, WorkerAdvice
 from .capacity import Capacity, OdooMemory
 from .constants import WORKER_TIERS
-from .domain import StorageBreakdown, StorageLine, StorageProject
+from .domain import StorageBreakdown, StorageLine, StorageProject, WorkerChangeTime
 
 
 class StorageLineResponse(Schema):
@@ -81,13 +82,13 @@ class WorkerTierResponse(Schema):
 
     @classmethod
     def all_for(cls, capacity: Capacity, running: int | None = None) -> list[WorkerTierResponse]:
-        """`running` is the project's current tier; tiers below it never fit, since shrinking is refused."""
+        """`running` is the project's current tier; one below it fits, but only in the maintenance window."""
         return [
             cls(
                 workers=workers,
                 memory_gb=OdooMemory.guaranteed_gb(workers),
                 ceiling_gb=OdooMemory.ceiling_gb(workers),
-                fits=(running is None or workers >= running) and capacity.fits(workers, replacing=running),
+                fits=capacity.fits(workers, replacing=running),
             )
             for workers in WORKER_TIERS
         ]
@@ -136,12 +137,36 @@ class CapacityResponse(Schema):
         )
 
 
+class WorkerAdviceResponse(Schema):
+    """`suggested` equals `current` when nothing should change; `fits` says whether the machine holds it."""
+
+    current: int
+    suggested: int
+    reason: AdviceReason
+    figures: dict[str, int] = Field(default_factory=dict)
+    fits: bool = True
+
+    @classmethod
+    def of(cls, advice: WorkerAdvice, capacity: Capacity) -> WorkerAdviceResponse:
+        return cls(
+            current=advice.current,
+            suggested=advice.suggested,
+            reason=advice.reason,
+            figures=advice.figures,
+            fits=capacity.fits(advice.suggested, replacing=advice.current),
+        )
+
+
 class ProjectResourcesResponse(Schema):
+    """`pending_workers` is a change left for the server's maintenance window."""
+
     project_id: str
     production_workers: int
     memory_gb: float
     storage_gb: float
     capacity: CapacityResponse
+    advice: WorkerAdviceResponse
+    pending_workers: int | None = None
     tiers: list[WorkerTierResponse] = Field(default_factory=list)
 
 
@@ -230,9 +255,10 @@ class DatabaseHealthResponse(Schema):
 
 
 class UpdateWorkersRequest(Schema):
-    """The total, not a delta, so screens need not agree on a base."""
+    """The total, not a delta, so screens need not agree on a base. Fewer workers only `maintenance`."""
 
     production_workers: int
+    when: WorkerChangeTime = WorkerChangeTime.NOW
 
 
 LoadPeriod = Literal["day", "week", "month", "year"]

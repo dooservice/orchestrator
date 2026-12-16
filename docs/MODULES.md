@@ -20,7 +20,7 @@ import graph; change the code, not this file. In boot order.
 | [storage](#storage) | Backup storage: destinations, their credentials, and where each copy landed. | backup_checks, backup_copies, org_backup_storage, storage_figures |
 | [audit](#audit) | Append-only trail of sensitive actions, chained by hash and anchored hourly. | audit_anchors, audit_events |
 | [audience](#audience) | Who hears an organization's alerts: owners and admins at their chosen level, and the addresses it added once they confirm. | alert_member_levels, alert_recipients |
-| [alerts](#alerts) | Alerts about servers and environments, and the mails that tell people. | alert_deliveries, alerts |
+| [alerts](#alerts) | Alerts about servers and environments, and the mails that tell people. | alert_deliveries, alerts, weekly_reports |
 | [environments](#environments) | Environment routes, temporary copies, backups and deployments through the agent. | environment_snapshots, temporary_environments |
 | [jobs](#jobs) | Jobs sent to agents and their results. | jobs |
 | [console](#console) | Console sessions, the production policy and the pull requests they publish. | console_change_grants, console_policies, console_pull_requests, console_sessions |
@@ -156,7 +156,7 @@ import graph; change the code, not this file. In boot order.
 
 ## resources
 
-- **api.py**: `AgentCapacity`, `AgentUsageRepository`, `UsageRepository`, `UsageRepositoryDep`
+- **api.py**: `AgentCapacity`, `AgentUsageRepository`, `LoadSummaries`, `UsageRepository`, `UsageRepositoryDep`
 - **Provides**: `CreationRoom`, `ProjectResourcesPort`, `UsagePort`
 - **Requires**: —
 - **Publishes**: —

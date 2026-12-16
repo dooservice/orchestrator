@@ -65,7 +65,6 @@ class ProposalTools:
         if await self.access.environment(access, target) is not EnvironmentMode.PRODUCTION:
             raise McpNotProductionError()
         proposal = await Proposals(self.access.app).propose(grant, access, target, action, reason, backup_id, revision)
-        await self.access.record(grant, access, "propose_production_action", target, {"action": str(action)})
         return self.answer(proposal) | {"next": WAIT}
 
     async def get_proposal(self, proposal_id: uuid.UUID) -> dict[str, Any]:
@@ -73,8 +72,7 @@ class ProposalTools:
         proposal = await ProposalRepository().get(proposal_id)
         if proposal is None or proposal.org_id != grant.org_id or not grant.covers(proposal.project_id):
             raise McpProposalNotFoundError()
-        access = await self.access.project(grant, proposal.project_id, Permission.PROJECT_READ)
-        await self.access.record(grant, access, "get_proposal", proposal.environment_id)
+        await self.access.project(grant, proposal.project_id, Permission.PROJECT_READ)
         return self.answer(proposal)
 
     def answer(self, proposal: Proposal) -> dict[str, Any]:

@@ -31,6 +31,7 @@ from dooservice_orchestrator.modules.environments.api import EnvironmentOwnershi
 from dooservice_orchestrator.modules.identity.ports import AttemptLimits
 from dooservice_orchestrator.modules.projects.api import ProjectGuard
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess
+from dooservice_orchestrator.modules.resources.api import UsageRepository
 from dooservice_protocol import EnvironmentMode
 
 from .constants import CALL_WINDOW_SECONDS, CALLS_PER_WINDOW, MAX_JOBS_AT_ONCE
@@ -113,7 +114,7 @@ class ToolAccess:
         environment_id: str = "",
         data: dict[str, AuditValue] | None = None,
     ) -> None:
-        """Every call is on the record, as the person it acts for and through which agent."""
+        """What an agent read or changed is on the record, as the person it acts for and through which agent."""
         subject = (
             Subject(SubjectKind.ENVIRONMENT, environment_id)
             if environment_id
@@ -124,6 +125,8 @@ class ToolAccess:
             "client": grant.client_name,
             "project_name": access.mapping.project_name,
         }
+        if environment_id:
+            details["environment_name"] = await UsageRepository().environment_name(environment_id)
         await self.ports.get(AuditTrail).record(
             Actor.user(grant.user_id),
             AuditAction.MCP_TOOL_CALLED,

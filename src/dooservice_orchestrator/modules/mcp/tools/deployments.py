@@ -37,5 +37,4 @@ class DeploymentTools:
         await self.access.environment(access, str(environment_id))
         history = DeploymentHistory(AgentQueries(self.access.transport), self.access.ports.get(GitHubIntegrationPort))
         answer = await history.of(access, str(environment_id))
-        await self.access.record(grant, access, "list_deployments", str(environment_id))
         return answer.model_dump(mode="json")

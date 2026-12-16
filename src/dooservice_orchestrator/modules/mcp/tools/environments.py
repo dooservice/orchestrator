@@ -14,12 +14,10 @@ from dooservice_orchestrator.modules.environments.api import (
     EnvironmentSnapshots,
 )
 from dooservice_orchestrator.modules.environments.errors import EnvironmentNotFoundError
-from dooservice_orchestrator.modules.projects.domain import ProjectAccess
 from dooservice_protocol import DomainState
 
 from ..access import ToolAccess
 from ..constants import MEGABYTE
-from ..domain import Grant
 from .hints import READS
 
 
@@ -51,15 +49,13 @@ class EnvironmentTools:
             annotations=READS,
         )
 
-    async def listing(self, project_id: uuid.UUID) -> tuple[Grant, ProjectAccess, Any]:
+    async def listing(self, project_id: uuid.UUID) -> Any:
         grant = await self.access.grant()
         access = await self.access.project(grant, project_id, Permission.ENVIRONMENT_READ)
-        listing = EnvironmentListing(AgentQueries(self.access.transport), EnvironmentSnapshots())
-        return grant, access, await listing.of(access)
+        return await EnvironmentListing(AgentQueries(self.access.transport), EnvironmentSnapshots()).of(access)
 
     async def list_environments(self, project_id: uuid.UUID) -> dict[str, Any]:
-        grant, access, listed = await self.listing(project_id)
-        await self.access.record(grant, access, "list_environments")
+        listed = await self.listing(project_id)
         return {
             "environments": [
                 {
@@ -110,9 +106,8 @@ class EnvironmentTools:
         return None if custom is None else {"domain": custom.domain, "status": str(custom.status)}
 
     async def describe_environment(self, project_id: uuid.UUID, environment_id: uuid.UUID) -> dict[str, Any]:
-        grant, access, listed = await self.listing(project_id)
+        listed = await self.listing(project_id)
         found = next((environment for environment in listed.environments if environment.id == environment_id), None)
         if found is None:
             raise EnvironmentNotFoundError(str(environment_id))
-        await self.access.record(grant, access, "describe_environment", str(environment_id))
         return found.model_dump(mode="json") | {"stale": listed.stale, "server_online": listed.agent_online}

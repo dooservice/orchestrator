@@ -36,6 +36,9 @@ from ..odoo_links import OdooAuthorizeLinks
 from ..repository import OdooAuthorizations
 from .hints import READS, WORKS
 
+#: Reading records and calling methods touch data; listing models and fields only describes them.
+RECORDED_OPERATIONS = frozenset({OdooOperation.SEARCH_READ, OdooOperation.CALL})
+
 
 class OdooTools:
     def __init__(self, access: ToolAccess) -> None:
@@ -170,19 +173,20 @@ class OdooTools:
         """Run as the person's Odoo user and put on the record what was read, or why not."""
         authorization = await self.authorized(grant, access, environment_id)
         reply = await self.send(access, environment_id, operation, values | {"uid": authorization.odoo_uid})
-        await self.access.record(
-            grant,
-            access,
-            tool,
-            environment_id,
-            {
-                "model": values.get("model") or None,
-                "method": values.get("method") or None,
-                "odoo_user": authorization.odoo_login,
-                "records": reply.answer.get("count") if reply.ok else None,
-                "refused": reply.code or None,
-            },
-        )
+        if operation in RECORDED_OPERATIONS:
+            await self.access.record(
+                grant,
+                access,
+                tool,
+                environment_id,
+                {
+                    "model": values.get("model") or None,
+                    "method": values.get("method") or None,
+                    "odoo_user": authorization.odoo_login,
+                    "records": len(reply.answer.get("records") or []) if reply.ok else None,
+                    "refused": reply.code or None,
+                },
+            )
         if reply.code == ODOO_NOT_AUTHORIZED:
             await self.authorizations.forget(authorization)
             raise McpOdooAuthorizationNeededError(await self.link(grant, access, environment_id))

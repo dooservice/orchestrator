@@ -75,7 +75,6 @@ class BackupTools:
             ProjectActions(ports.get(AuditTrail)),
         )
         page = await backups.page(access, str(environment_id), None, max(1, min(limit, MAX_BACKUPS)))
-        await self.access.record(grant, access, "list_backups", str(environment_id))
         return {
             "backups": [item.model_dump(mode="json", include=set(BACKUP_FIELDS)) for item in page.items],
             "unavailable": page.unavailable,

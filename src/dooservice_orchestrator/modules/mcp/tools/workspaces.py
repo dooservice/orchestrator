@@ -133,20 +133,18 @@ class WorkspaceTools:
         return {"workspace_id": str(workspace_id), "branch": branch, "job_id": str(job_id), "next": FOLLOW}
 
     async def workspace_files(self, workspace_id: uuid.UUID, path: str = "") -> dict[str, Any]:
-        return await self.ask(workspace_id, JobKind.WORKSPACE_FILES, "workspace_files", path=path)
+        return await self.ask(workspace_id, JobKind.WORKSPACE_FILES, path=path)
 
     async def workspace_read(self, workspace_id: uuid.UUID, path: str) -> dict[str, Any]:
-        return await self.ask(workspace_id, JobKind.WORKSPACE_READ, "workspace_read", path=path)
+        return await self.ask(workspace_id, JobKind.WORKSPACE_READ, path=path)
 
     async def workspace_write(
         self, workspace_id: uuid.UUID, path: str, content: str = "", delete: bool = False
     ) -> dict[str, Any]:
-        return await self.ask(
-            workspace_id, JobKind.WORKSPACE_WRITE, "workspace_write", path=path, content=content, delete=delete
-        )
+        return await self.ask(workspace_id, JobKind.WORKSPACE_WRITE, path=path, content=content, delete=delete)
 
     async def workspace_diff(self, workspace_id: uuid.UUID) -> dict[str, Any]:
-        return await self.ask(workspace_id, JobKind.WORKSPACE_DIFF, "workspace_diff")
+        return await self.ask(workspace_id, JobKind.WORKSPACE_DIFF)
 
     async def workspace_publish(self, workspace_id: uuid.UUID, message: str, title: str, body: str) -> dict[str, Any]:
         grant, access, workspace = await self.workspace(workspace_id, Permission.CODE_PUBLISH)
@@ -177,7 +175,7 @@ class WorkspaceTools:
         }
 
     async def workspace_close(self, workspace_id: uuid.UUID) -> dict[str, Any]:
-        answer = await self.ask(workspace_id, JobKind.WORKSPACE_REMOVE, "workspace_close")
+        answer = await self.ask(workspace_id, JobKind.WORKSPACE_REMOVE)
         await self.record.close(workspace_id)
         return answer
 
@@ -192,14 +190,10 @@ class WorkspaceTools:
         access = await self.access.project(grant, workspace.project_id, permission, GrantLevel.WORK)
         return grant, access, workspace
 
-    async def ask(self, workspace_id: uuid.UUID, kind: JobKind, tool: str, **values: Any) -> dict[str, Any]:
-        grant, access, workspace = await self.workspace(workspace_id, Permission.ENVIRONMENT_CONSOLE)
+    async def ask(self, workspace_id: uuid.UUID, kind: JobKind, **values: Any) -> dict[str, Any]:
+        _, access, workspace = await self.workspace(workspace_id, Permission.ENVIRONMENT_CONSOLE)
         args = WorkspaceArgs(environment_id=workspace.environment_id, workspace_id=str(workspace.id), **values)
         reply = await AgentQueries(self.access.transport).workspace(access.agent_id, kind, args)
-        if kind is not JobKind.WORKSPACE_READ and kind is not JobKind.WORKSPACE_FILES:
-            await self.access.record(
-                grant, access, tool, workspace.environment_id, {"path": values.get("path") or None}
-            )
         return reply.answer
 
     async def dispatch(

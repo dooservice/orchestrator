@@ -48,7 +48,6 @@ class SlownessTools:
             {"environment_id": target},
             timeout=SLOWNESS_TIMEOUT_SECONDS,
         )
-        await self.access.record(grant, access, "explain_slowness", target)
         return {
             "load": await self.load(access.project_id, environment_id),
             "slow_statements": report.get("slow_statements", []),

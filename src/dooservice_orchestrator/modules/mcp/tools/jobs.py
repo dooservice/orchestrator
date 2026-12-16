@@ -41,8 +41,7 @@ class JobTools:
         project_id = await EnvironmentSnapshots().project_of(job.environment_id)
         if project_id is None or not grant.covers(project_id):
             raise JobNotFoundError(str(job_id))
-        access = await self.access.project(grant, project_id, Permission.PROJECT_READ)
-        await self.access.record(grant, access, "follow_job", job.environment_id)
+        await self.access.project(grant, project_id, Permission.PROJECT_READ)
         return {
             "id": str(job.id),
             "kind": job.kind,

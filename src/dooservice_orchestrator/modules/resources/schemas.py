@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from typing import Literal
 
 from dooservice_kernel.http import Schema
 from pydantic import Field
@@ -232,3 +233,30 @@ class UpdateWorkersRequest(Schema):
     """The total, not a delta, so screens need not agree on a base."""
 
     production_workers: int
+
+
+LoadPeriod = Literal["day", "week", "month", "year"]
+
+
+class LoadPointResponse(Schema):
+    """An hour, or a day on the year's chart. Requests and failures are counts in it; the p95 is a
+    day's slowest hour; CPU is of one core, 100 being one core busy."""
+
+    at: str
+    requests: int
+    server_errors: int
+    p95_ms: int
+    memory_peak_bytes: int
+    cpu_mean: float
+    restarts: int
+    out_of_memory: int
+    database_bytes: int
+    filestore_bytes: int
+
+
+class LoadResponse(Schema):
+    """Oldest first; `memory_limit_bytes` is the container's ceiling now."""
+
+    period: LoadPeriod
+    memory_limit_bytes: int
+    points: list[LoadPointResponse] = Field(default_factory=list)

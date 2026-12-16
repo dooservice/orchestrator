@@ -20,10 +20,14 @@ from .capacity import AgentCapacity, OdooMemory
 from .constants import USAGE_HISTORY_DAYS
 from .dependencies import ProjectResourcesDep, UsageRepositoryDep
 from .errors import EnvironmentNotInProjectError
+from .load import LoadHistory
 from .models import UsageCurrentModel
 from .schemas import (
     CapacityResponse,
     DatabaseHealthResponse,
+    LoadPeriod,
+    LoadPointResponse,
+    LoadResponse,
     ProjectResourcesResponse,
     StorageResponse,
     UpdateWorkersRequest,
@@ -61,6 +65,12 @@ class ResourcesController:
             self.history,
             methods=["GET"],
             response_model=UsageHistoryResponse,
+        )
+        self.router.add_api_route(
+            "/projects/{project_id}/environments/{environment_id}/load",
+            self.load,
+            methods=["GET"],
+            response_model=LoadResponse,
         )
         self.router.add_api_route(
             "/projects/{project_id}/workers",
@@ -120,6 +130,18 @@ class ResourcesController:
     ) -> UsageHistoryResponse:
         window = max(1, min(days, 365))
         return UsageHistoryResponse.of(await usage.history(access.project_id, window), window)
+
+    async def load(
+        self, access: ResourcesReadAccess, environment_id: uuid.UUID, period: LoadPeriod = "week"
+    ) -> LoadResponse:
+        current = await UsageCurrentModel.get_or_none(environment_id=environment_id, project_id=access.project_id)
+        return LoadResponse(
+            period=period,
+            memory_limit_bytes=current.memory_limit_bytes if current else 0,
+            points=[
+                LoadPointResponse(**point) for point in await LoadHistory.of(access.project_id, environment_id, period)
+            ],
+        )
 
     async def database_health(
         self,

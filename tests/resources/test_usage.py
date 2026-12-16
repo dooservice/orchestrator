@@ -22,6 +22,7 @@ from dooservice_orchestrator.modules.agents.fleet.heartbeat import HeartbeatList
 from dooservice_orchestrator.modules.projects.models import ProjectAgentModel
 from dooservice_orchestrator.modules.projects.repository import ProjectRepository
 from dooservice_orchestrator.modules.registry import OrchestratorModules
+from dooservice_orchestrator.modules.resources.load import LoadDays
 from dooservice_orchestrator.modules.resources.meter import UsageMeter
 from dooservice_orchestrator.modules.resources.models import UsageCurrentModel, UsageDailyModel
 from dooservice_orchestrator.modules.resources.repository import UsageRepository
@@ -401,3 +402,29 @@ async def test_an_agent_speaks_only_for_its_own_projects_and_environments(client
     assert current.project_id == victim.project_id
     assert current.mode == "production"
     assert current.agent_id == honest.id
+
+
+async def test_an_hour_folds_its_beats_and_the_day_takes_it_in(client, factory: Factory) -> None:
+    """The proxy's hour of requests is the last beat's; memory and CPU are the hour's peak and
+    mean; a restart the count grew by is the hour's, and the day adds them up."""
+    user = await factory.signed_in_user("owner@example.com")
+    organization = await factory.org(user)
+    agent = await factory.agent(region="eu", owner_org_id=organization.id)
+    project = await factory.project(user, agent, name="shop", org_id=organization.id)
+    environment = uuid.uuid4()
+    beats = (
+        {"requests": 100, "memory_bytes": GB, "cpu_percent": 20.0, "restart_count": 0},
+        {"requests": 160, "memory_bytes": 3 * GB, "cpu_percent": 60.0, "restart_count": 1, "oom_killed": True},
+    )
+    for beat in beats:
+        await meter().record(heartbeat(project.project_id, environment_id=environment, **beat), agent.id)
+    await LoadDays.roll_up(datetime.now(UTC))
+
+    path = f"/api/v2/resources/projects/{project.project_id}/environments/{environment}/load?period=day"
+    hour = (await client.get(path)).json()["points"]
+    day = (await client.get(path.replace("day", "year"))).json()["points"]
+
+    assert len(hour) == 1
+    assert (hour[0]["requests"], hour[0]["memory_peak_bytes"], hour[0]["cpu_mean"]) == (160, 3 * GB, 40.0)
+    assert (hour[0]["restarts"], hour[0]["out_of_memory"]) == (1, 1)
+    assert (day[-1]["requests"], day[-1]["restarts"]) == (160, 1)

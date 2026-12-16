@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 
 from dooservice_kernel.events import Handler
+from dooservice_kernel.periodic import Periodic
 from dooservice_kernel.ports import Ports
 from dooservice_kernel.registry import Listener, Module
 from fastapi import FastAPI
@@ -17,6 +18,8 @@ from dooservice_orchestrator.modules.projects.events import ProjectDeleted, Proj
 from dooservice_orchestrator.modules.projects.ports import ProjectResourcesPort
 
 from .capacity import AgentCapacity, Reservations
+from .constants import DAY_ROLLUP_SECONDS
+from .load import LoadDays
 from .meter import UsageMeter
 from .repository import UsageRepository
 from .router import ResourcesController
@@ -79,7 +82,9 @@ class ResourcesModule(Module):
     def listeners(self, app: FastAPI) -> Sequence[Listener]:
         return (
             TablePruning("daily usage", UsageRepository().prune),
+            TablePruning("hourly usage", UsageRepository().prune_hours),
             TablePruning("container restarts", UsageRepository().prune_restarts),
+            Periodic("usage days", LoadDays.run, every=DAY_ROLLUP_SECONDS, first_after=DAY_ROLLUP_SECONDS),
         )
 
     async def on_startup(self, app: FastAPI) -> None:

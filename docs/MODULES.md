@@ -16,7 +16,7 @@ import graph; change the code, not this file. In boot order.
 | [nats_identity](#nats_identity) | Per-identity NATS credentials: every agent and every browser watching a job connects with a JWT that carries its own permissions. | — |
 | [bus](#bus) | The bus to the agents over NATS. | — |
 | [projects](#projects) | Projects and the server each one runs on. | project_agents |
-| [resources](#resources) | What each project may use and what its environments measured: workers, storage and capacity. | capacity_reservations, container_restarts, project_resources, usage_current, usage_daily |
+| [resources](#resources) | What each project may use and what its environments measured: workers, storage and capacity. | capacity_reservations, container_restarts, project_resources, usage_current, usage_daily, usage_hourly |
 | [storage](#storage) | Backup storage: destinations, their credentials, and where each copy landed. | backup_checks, backup_copies, org_backup_storage, storage_figures |
 | [audit](#audit) | Append-only trail of sensitive actions, chained by hash and anchored hourly. | audit_anchors, audit_events |
 | [audience](#audience) | Who hears an organization's alerts: owners and admins at their chosen level, and the addresses it added once they confirm. | alert_member_levels, alert_recipients |

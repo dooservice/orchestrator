@@ -42,6 +42,12 @@ WORKER_TIERS = (1, 2, 4, 8)
 #: Workers of a project created without saying.
 DEFAULT_WORKERS = 1
 
-#: PostgreSQL's cache, as the agent sizes it: a quarter of the machine, up to 16 GB.
+#: PostgreSQL's shared buffers, as the agent sizes them: a quarter of the machine, up to 16 GB.
 POSTGRES_MEMORY_SHARE = 0.25
 POSTGRES_MEMORY_MAX_GB = 16.0
+#: Kept for the system, Docker, the proxy and the agent: a share of the machine, at least 1 GB.
+SYSTEM_MEMORY_SHARE = 0.05
+SYSTEM_MEMORY_MIN_GB = 1.0
+#: The share of a process's recycling size an Odoo is guaranteed: what it uses at work, measured
+#: at 0.3 to 1.1 GB for two workers against a 3 GB ceiling.
+ODOO_GUARANTEED_SHARE = 0.5

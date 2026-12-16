@@ -26,7 +26,7 @@ async def test_a_project_reports_its_size_beside_its_server(client, factory: Fac
     assert response.status_code == 200
     body = response.json()
     assert body["production_workers"] == 2
-    assert body["memory_gb"] == 3.0
+    assert body["memory_gb"] == 1.4375
     assert body["capacity"]["agent_name"] == "geo-1"
     assert body["capacity"]["memory_free_gb"] == 12
 
@@ -42,9 +42,9 @@ async def test_the_rungs_carry_their_cost_and_whether_they_fit(client, factory: 
     response = await client.get(f"/api/v2/resources/projects/{project.project_id}")
 
     tiers = {tier["workers"]: tier for tier in response.json()["tiers"]}
-    assert tiers[2]["memory_gb"] == 3.0
-    assert tiers[2]["fits"], "1 GB free covers the 0.625 GB more that two workers take"
-    assert not tiers[8]["fits"], "five more gigabytes on a machine with one"
+    assert (tiers[2]["memory_gb"], tiers[2]["ceiling_gb"]) == (1.4375, 3.0)
+    assert tiers[2]["fits"], "1 GB free covers the 0.3125 GB more that two workers are guaranteed"
+    assert not tiers[8]["fits"], "2.2 GB more on a machine with 1 GB free"
 
 
 async def test_growing_deploys_and_is_remembered(client, factory: Factory, fake_transport) -> None:

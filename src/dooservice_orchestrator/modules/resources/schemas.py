@@ -5,7 +5,8 @@ import math
 from dooservice_kernel.http import Schema
 from pydantic import Field
 
-from .capacity import Capacity
+from .capacity import Capacity, OdooMemory
+from .constants import WORKER_TIERS
 from .domain import StorageBreakdown, StorageLine, StorageProject
 
 
@@ -65,21 +66,54 @@ class StorageResponse(Schema):
         )
 
 
+class WorkerTierResponse(Schema):
+    """Costed server-side from the agent's sizing constants, so the browser keeps no second copy.
+
+    `memory_gb` is what the tier is guaranteed and counted against the server; `ceiling_gb` is
+    where Docker stops it.
+    """
+
+    workers: int
+    memory_gb: float
+    ceiling_gb: float
+    fits: bool
+
+    @classmethod
+    def all_for(cls, capacity: Capacity, running: int | None = None) -> list[WorkerTierResponse]:
+        """`running` is the project's current tier; tiers below it never fit, since shrinking is refused."""
+        return [
+            cls(
+                workers=workers,
+                memory_gb=OdooMemory.guaranteed_gb(workers),
+                ceiling_gb=OdooMemory.ceiling_gb(workers),
+                fits=(running is None or workers >= running) and capacity.fits(workers, replacing=running),
+            )
+            for workers in WORKER_TIERS
+        ]
+
+
 class CapacityResponse(Schema):
-    """`known` is false until the server reports once; an empty bar would read as an idle server."""
+    """`known` is false until the server reports once; an empty bar would read as an idle server.
+
+    Memory in use is what the heartbeat reports; guaranteed is what the environments are promised
+    out of `memory_allocatable_gb`, the machine less the system and PostgreSQL. `room_gb` is the
+    smaller of what is left to promise and what is free.
+    """
 
     agent_name: str
     memory_total_gb: float
     memory_used_gb: float
     memory_free_gb: float
     memory_percent: float
-    memory_committed_gb: float
+    memory_allocatable_gb: float
+    memory_guaranteed_gb: float
     oversubscribed: bool
     room_gb: float
     disk_total_gb: float
     disk_used_gb: float
     disk_free_gb: float
     known: bool
+    tiers: list[WorkerTierResponse] = Field(default_factory=list)
 
     @classmethod
     def of(cls, capacity: Capacity) -> CapacityResponse:
@@ -89,22 +123,16 @@ class CapacityResponse(Schema):
             memory_used_gb=round(capacity.memory_used_gb, 1),
             memory_free_gb=round(capacity.memory_free_gb, 1),
             memory_percent=round(capacity.memory_percent),
-            memory_committed_gb=round(capacity.memory_committed_gb, 1),
+            memory_allocatable_gb=round(capacity.memory_allocatable_gb, 1),
+            memory_guaranteed_gb=round(capacity.memory_guaranteed_gb, 1),
             oversubscribed=capacity.oversubscribed,
             room_gb=math.floor(capacity.room_gb * 10) / 10,
             disk_total_gb=round(capacity.disk_total_gb, 1),
             disk_used_gb=round(capacity.disk_used_gb, 1),
             disk_free_gb=round(capacity.disk_free_gb, 1),
             known=capacity.known,
+            tiers=WorkerTierResponse.all_for(capacity),
         )
-
-
-class WorkerTierResponse(Schema):
-    """Costed server-side from the agent's sizing constants, so the browser keeps no second copy."""
-
-    workers: int
-    memory_gb: float
-    fits: bool
 
 
 class ProjectResourcesResponse(Schema):

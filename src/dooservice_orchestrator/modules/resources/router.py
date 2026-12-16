@@ -16,8 +16,8 @@ from dooservice_orchestrator.modules.projects.api import ProjectGuard, ProjectRe
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess
 from dooservice_protocol.jobs import JobKind
 
-from .capacity import AgentCapacity, Capacity
-from .constants import USAGE_HISTORY_DAYS, WORKER_TIERS
+from .capacity import AgentCapacity, OdooMemory
+from .constants import USAGE_HISTORY_DAYS
 from .dependencies import ProjectResourcesDep, UsageRepositoryDep
 from .errors import EnvironmentNotInProjectError
 from .models import UsageCurrentModel
@@ -161,20 +161,8 @@ class ResourcesController:
         return ProjectResourcesResponse(
             project_id=str(project_id),
             production_workers=configured.production_workers,
-            memory_gb=Capacity.memory_for(configured.production_workers),
+            memory_gb=OdooMemory.guaranteed_gb(configured.production_workers),
             storage_gb=await usage.storage_gb(project_id),
             capacity=CapacityResponse.of(capacity),
-            tiers=self.tiers(capacity, configured.production_workers),
+            tiers=WorkerTierResponse.all_for(capacity, configured.production_workers),
         )
-
-    @staticmethod
-    def tiers(capacity: Capacity, running: int) -> list[WorkerTierResponse]:
-        """Each tier says whether it fits, so the screen can disable it rather than fail on press."""
-        return [
-            WorkerTierResponse(
-                workers=workers,
-                memory_gb=Capacity.memory_for(workers),
-                fits=workers >= running and capacity.fits(workers, replacing=running),
-            )
-            for workers in WORKER_TIERS
-        ]

@@ -161,7 +161,7 @@ async def test_deleting_a_servers_last_project_frees_its_memory(
 
     assert deleted.status_code == 200
     assert await UsageCurrentModel.filter(project_id=project.project_id).count() == 0
-    assert (await AgentCapacity().of(agent.id)).memory_committed_gb == 0.9325, "only what PostgreSQL holds is left"
+    assert (await AgentCapacity().of(agent.id)).memory_guaranteed_gb == 0, "nothing is promised any more"
 
 
 async def test_agent_hosting_projects_cannot_be_deleted(client: AsyncClient, factory: Factory) -> None:

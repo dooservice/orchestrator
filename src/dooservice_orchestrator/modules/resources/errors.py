@@ -6,7 +6,7 @@ from dooservice_kernel.errors import ConflictError, NotFoundError
 
 
 class InsufficientCapacityError(ConflictError):
-    """409: the answer is a smaller ask or a bigger server.
+    """409: the memory the server can promise is promised to its other environments.
 
     Carries the figures so a screen can say how much is missing.
     """
@@ -18,12 +18,37 @@ class InsufficientCapacityError(ConflictError):
         self.agent = agent
         self.needed_gb = needed_gb
         self.free_gb = free_gb
-        free = f"{math.floor(free_gb * 10) / 10:.1f}"
-        needed = f"{math.ceil(needed_gb * 10) / 10:.1f}"
+        figures = MemoryFigures(agent, needed_gb, free_gb)
         super().__init__(
-            f"{agent} has {free} GB of memory left to promise and this needs {needed} GB",
-            {"agent": agent, "needed": needed, "free": free},
+            f"{agent} has {figures.free} GB of memory left to promise and this needs {figures.needed} GB",
+            figures.params(),
         )
+
+
+class InsufficientFreeMemoryError(ConflictError):
+    """409: there is memory to promise, but what runs is using it right now."""
+
+    code = "insufficient_free_memory"
+    title = "Not Enough Free Memory"
+
+    def __init__(self, agent: str, needed_gb: float, free_gb: float) -> None:
+        figures = MemoryFigures(agent, needed_gb, free_gb)
+        super().__init__(
+            f"{agent} has {figures.free} GB of memory free right now and this needs {figures.needed} GB",
+            figures.params(),
+        )
+
+
+class MemoryFigures:
+    """Rounded against the asker: what is left down, what is needed up."""
+
+    def __init__(self, agent: str, needed_gb: float, free_gb: float) -> None:
+        self.agent = agent
+        self.free = f"{math.floor(free_gb * 10) / 10:.1f}"
+        self.needed = f"{math.ceil(needed_gb * 10) / 10:.1f}"
+
+    def params(self) -> dict[str, str | int]:
+        return {"agent": self.agent, "needed": self.needed, "free": self.free}
 
 
 class WorkersCannotDecreaseError(ConflictError):

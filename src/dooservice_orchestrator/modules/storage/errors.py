@@ -1,12 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import (
-    BadRequestError,
-    ConflictError,
-    ForbiddenError,
-    NotFoundError,
-    UnavailableError,
-)
+from spica.errors.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnavailableError
 
 
 class StorageNotConfiguredError(NotFoundError):

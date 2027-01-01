@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import DomainError
+from spica.errors.errors import DomainError
 
 
 class CertificateError(DomainError):

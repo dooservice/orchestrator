@@ -3,10 +3,10 @@ from __future__ import annotations
 import logging
 import uuid
 
-from dooservice_kernel.periodic import Periodic
 from dooservice_transport.errors import ReleaseSignatureError
 from dooservice_transport.releases import MANIFEST_PATH, SIGNATURE_PATH, AgentVersion, ReleaseManifest, ReleaseSignature
 import httpx
+from spica.background.periodic import Periodic
 
 from dooservice_orchestrator.modules.cluster.domain import EveryReplica
 from dooservice_protocol.jobs import JobKind

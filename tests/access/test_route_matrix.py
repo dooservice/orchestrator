@@ -12,10 +12,10 @@ from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 import uuid
 
-from dooservice_kernel.ports import Ports
 from httpx import ASGITransport, AsyncClient, Response
 import pytest
 import pytest_asyncio
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.orgs.domain import OrgAccess
 from dooservice_orchestrator.modules.projects.guards import ProjectGuard

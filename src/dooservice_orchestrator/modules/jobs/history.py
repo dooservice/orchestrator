@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Annotated
 import uuid
 
-from dooservice_kernel.paging import PageCursor, UnreadableCursorError
 from fastapi import APIRouter, Query
+from spica.http.paging import PageCursor, UnreadableCursorError
 
 from dooservice_orchestrator.modules.identity.api import CurrentUserId, UserRepository, UserRepositoryDep
 from dooservice_orchestrator.modules.orgs.api import OrgServiceDep

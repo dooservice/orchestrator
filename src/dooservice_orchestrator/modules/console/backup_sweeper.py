@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.periodic import Periodic
+from spica.background.periodic import Periodic
 
 from .constants import SWEEP_SECONDS
 from .production_backup import ProductionConsoleBackup

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import (
+from spica.errors.errors import (
     BadRequestError,
     ConflictError,
     ForbiddenError,

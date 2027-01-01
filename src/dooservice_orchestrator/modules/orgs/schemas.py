@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import datetime
 import uuid
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import DisplayName
 from pydantic import Field
+from spica.fields.validated import DisplayName
+from spica.http.responses import Schema
 
 from dooservice_orchestrator.modules.identity.domain import User
 

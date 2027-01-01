@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.events import Events
-from dooservice_kernel.uow import UnitOfWork
+from spica.database.unit_of_work import UnitOfWork
+from spica.events.events import Events
 
 from dooservice_orchestrator.modules.identity.api import UserRepository
 

@@ -5,8 +5,8 @@ With no project at all nothing is published: an empty list would mark every row 
 
 from __future__ import annotations
 
-from dooservice_kernel.events import Events
-from dooservice_kernel.periodic import Periodic
+from spica.background.periodic import Periodic
+from spica.events.events import Events
 
 from .constants import FIRST_RECONCILE_AFTER_SECONDS, RECONCILE_EVERY_SECONDS
 from .events import ProjectsReconciled

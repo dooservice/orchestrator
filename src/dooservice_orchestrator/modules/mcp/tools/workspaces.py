@@ -12,12 +12,12 @@ import logging
 from typing import Any
 import uuid
 
-from dooservice_kernel.errors import DomainError
-from dooservice_kernel.ports import Ports
 from dooservice_transport.errors import AgentError
 from fastapi import FastAPI
 from mcp.server.mcpserver import MCPServer
 import msgspec
+from spica.errors.errors import DomainError
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.agents.api import AgentRepository

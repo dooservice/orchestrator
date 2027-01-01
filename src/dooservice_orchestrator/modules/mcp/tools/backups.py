@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import Any
 import uuid
 
-from dooservice_kernel.validated import Description
 from mcp.server.mcpserver import MCPServer
+from spica.fields.validated import Description
 
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.agents.api import AgentRepository

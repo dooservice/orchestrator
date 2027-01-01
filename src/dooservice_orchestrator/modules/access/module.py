@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.registry import Module
+from spica.modules.registry import Module
 
 
 class AccessModule(Module):

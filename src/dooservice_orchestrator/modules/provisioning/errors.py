@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import BadRequestError, NotFoundError, UnavailableError, UpstreamError
+from spica.errors.errors import BadRequestError, NotFoundError, UnavailableError, UpstreamError
 
 
 class CloudNotConfiguredError(NotFoundError):

@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.events import Handler
-from dooservice_kernel.ports import Ports
-from dooservice_kernel.registry import Module
 from fastapi import FastAPI
+from spica.config.config import Config
+from spica.events.events import Handler
+from spica.modules.ports import Ports
+from spica.modules.registry import Module
 
 from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.bus.ports import JobTransport

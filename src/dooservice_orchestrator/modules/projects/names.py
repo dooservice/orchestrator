@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from dooservice_kernel.validated import DnsLabel
 from pydantic import AfterValidator, Field, TypeAdapter, ValidationError
 from pydantic_core import PydanticCustomError
+from spica.fields.validated import DnsLabel
 
 from dooservice_orchestrator.modules.domains.constants import RESERVED_LABELS
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dooservice_kernel.dependencies import AppConfig
 from fastapi import APIRouter
+from spica.modules.dependencies import AppConfig
 
 from dooservice_orchestrator.modules.identity.api import CurrentUserId
 

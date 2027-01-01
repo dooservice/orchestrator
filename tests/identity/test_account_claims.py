@@ -3,8 +3,8 @@ login takes as long whether the account exists or not."""
 
 from __future__ import annotations
 
-from dooservice_kernel.security import PasswordHasher
 import pytest
+from spica.security.passwords import PasswordHasher
 
 from dooservice_orchestrator.modules.identity.domain import OAuthUserInfo
 from dooservice_orchestrator.modules.identity.errors import InvalidCredentialsError

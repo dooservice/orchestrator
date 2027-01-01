@@ -3,8 +3,8 @@ from __future__ import annotations
 import logging
 import uuid
 
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.certificates.api import BackgroundIssuing, CertificateService

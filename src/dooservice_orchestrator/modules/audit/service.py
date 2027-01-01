@@ -6,7 +6,7 @@ from enum import StrEnum
 import logging
 import uuid
 
-from dooservice_kernel.uow import UnitOfWork
+from spica.database.unit_of_work import UnitOfWork
 from tortoise.exceptions import IntegrityError
 
 from dooservice_orchestrator.database.locking import DatabaseLock

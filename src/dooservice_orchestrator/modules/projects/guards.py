@@ -4,8 +4,8 @@ from collections.abc import Callable, Coroutine
 from typing import Any
 import uuid
 
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI, Request
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.access.api import AccessService
 from dooservice_orchestrator.modules.access.domain import Permission

@@ -72,14 +72,14 @@ call or an extra notice:
 | S3 clients (`PresignService.clients`), ACME directory | storage, certificates | connection caches |
 | Background certificate issuing tasks | certificates | started by the replica that served the request |
 | Restore test tasks (`RestoreTests.running`) | storage | started only by the leader |
-| In-process event bus (`Events`) | kernel | handlers write the database, notices to panels go over NATS; an event is handled by the replica that raised it, which is all it needs |
-| OAuth state, sessions | kernel, identity | signed cookie with the shared session secret; sessions are rows |
+| In-process event bus (`Events`) | Spica | handlers write the database, notices to panels go over NATS; an event is handled by the replica that raised it, which is all it needs |
+| OAuth state, sessions | Spica, identity | signed cookie with the shared session secret; sessions are rows |
 
 ### SQL that only SQLite understands
 
 - **Runtime code:** none. Queries go through Tortoise; the only raw SQL is the advisory lock
   (Postgres only), the schema creation and the copy command, each with dialect branches.
-- **Pragmas:** WAL, `synchronous=NORMAL` and `busy_timeout` are added by the kernel to SQLite
+- **Pragmas:** WAL, `synchronous=NORMAL` and `busy_timeout` are added by Spica to SQLite
   URLs only (`SqlitePragmas`).
 - **Partial unique indexes** (`uid_agents_local_domain`, and any a module names in
   `hand_written_indexes`): the same statement works on both; they are added to every
@@ -108,7 +108,7 @@ call or an extra notice:
   hands over within 15–20 s. A replica that cannot write the lease refuses to start.
 - `OrchestratorEngine` / `OrchestratorMigrations` (`database.py`), `DatabaseCopy`
   (`database/copying.py`), `copy-database` command; `serve` and `migrate` create a new Postgres
-  database before the kernel migrates.
+  database before Spica migrates.
 - `asyncpg` is the `postgres` extra; the release build installs it and PyInstaller collects
   it.
 

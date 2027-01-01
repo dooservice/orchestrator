@@ -6,9 +6,9 @@ import json
 import logging
 import uuid
 
-from dooservice_kernel.events import Events
 from dooservice_transport.protocol.messages import AgentHeartbeat
 import msgspec
+from spica.events.events import Events
 
 from dooservice_orchestrator.modules.bus.constants import ORCHESTRATOR_QUEUE
 from dooservice_orchestrator.modules.bus.ports import JobTransport, Message

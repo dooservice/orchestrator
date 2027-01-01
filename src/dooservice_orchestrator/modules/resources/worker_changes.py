@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 import logging
 
-from dooservice_kernel.ports import Ports
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.projects.api import ProjectRepository

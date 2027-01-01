@@ -16,7 +16,7 @@ Panel ──HTTPS──▶ Orchestrator ──NATS──▶ Agent (one per serve
 |---|---|
 | [`dooservice/agent`](https://github.com/dooservice/agent) | The agent on each server |
 | [`dooservice/core`](https://github.com/dooservice/core) | SDK, models, transport and protocol shared with the agent |
-| [`dooservice/kernel`](https://github.com/dooservice/kernel) | The application kernel |
+| [`spica-framework/spica`](https://github.com/spica-framework/spica) | The framework it is built on |
 | [`dooservice/locales`](https://github.com/dooservice/locales) | Every text a person reads, in every language (a submodule here) |
 
 Documentation: [architecture](docs/ARCHITECTURE.md), [modules](docs/MODULES.md),
@@ -39,22 +39,22 @@ ready.
 ## Configuration
 
 The server reads a TOML file named by `DOOSERVICE_CONFIG` (default: `data/config.toml`).
-The kernel reads its sections; every other one belongs to the module that declares it,
+Spica reads its sections; every other one belongs to the module that declares it,
 in `modules/<module>/config.py`, and a section no module declares stops the server.
 
 ```toml
-[session]                      # kernel: the only required section
+[session]                      # Spica: the only required section
 secret = "<random 32+ characters>"
 cookie_secure = true
 
-[server]                       # kernel
+[server]                       # Spica
 public_url = "https://api.example.com"
 frontend_url = "https://app.example.com"
 
-[database]                     # kernel
+[database]                     # Spica
 url = "sqlite:///data/orch.db"
 
-[cors]                         # kernel
+[cors]                         # Spica
 origins = ["https://app.example.com"]
 
 [keys]                         # the master key: stored credentials and Connect

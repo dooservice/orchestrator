@@ -7,9 +7,9 @@ import asyncio
 import os
 from pathlib import Path
 
-from dooservice_kernel.constants import MIGRATIONS_TABLE
-from dooservice_kernel.migrations import MigrationRunner
 import pytest
+from spica.database.constants import MIGRATIONS_TABLE
+from spica.database.migrations import MigrationRunner
 from tortoise import Tortoise, connections
 
 from dooservice_orchestrator.constants import ORCHESTRATOR

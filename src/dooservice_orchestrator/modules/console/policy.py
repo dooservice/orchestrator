@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.http import Schema
 import msgspec
+from spica.http.responses import Schema
 from tortoise import fields
 from tortoise.models import Model
 

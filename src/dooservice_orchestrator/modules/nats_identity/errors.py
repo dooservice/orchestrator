@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import ForbiddenError, UnauthorizedError, UnavailableError
+from spica.errors.errors import ForbiddenError, UnauthorizedError, UnavailableError
 
 
 class NatsIdentityNotConfiguredError(UnavailableError):

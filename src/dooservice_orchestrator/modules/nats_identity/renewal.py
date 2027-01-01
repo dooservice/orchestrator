@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 import logging
 
-from dooservice_kernel.periodic import Periodic
+from spica.background.periodic import Periodic
 
 from .constants import FIRST_PASS_DELAY_SECONDS, RENEWAL_CHECK_EVERY_SECONDS
 from .fleet import FleetCredentials

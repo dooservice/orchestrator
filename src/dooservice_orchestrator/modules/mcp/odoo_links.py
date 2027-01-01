@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.ports import Ports
+from spica.config.config import Config
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.connect.api import ConnectKeys, OdooSigning
 from dooservice_orchestrator.modules.domains.api import PublishedHostnameRepository

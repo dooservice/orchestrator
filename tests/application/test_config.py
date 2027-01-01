@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from dooservice_kernel.config import UnknownSectionsError
 import msgspec
 import pytest
+from spica.config.config import UnknownSectionsError
 
 from dooservice_orchestrator.application import OrchestratorSettings
 from dooservice_orchestrator.modules.github.config import GitHubConfig

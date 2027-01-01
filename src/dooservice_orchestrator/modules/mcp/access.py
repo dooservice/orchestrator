@@ -10,10 +10,10 @@ from __future__ import annotations
 from typing import Any
 import uuid
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
 from mcp.server.auth.middleware.auth_context import get_access_token
+from spica.config.config import Config
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.access.errors import ProjectNotFoundError

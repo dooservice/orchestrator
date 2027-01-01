@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dooservice_kernel.throttle import TooManyAttemptsError
 import pytest
+from spica.security.throttle import TooManyAttemptsError
 
 from dooservice_orchestrator.modules.identity.models import AttemptModel
 from dooservice_orchestrator.modules.identity.repository import AttemptRepository

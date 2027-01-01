@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 import pytest
 
+from dooservice_orchestrator.modules.identity.config import AuthConfig
 from dooservice_orchestrator.modules.identity.domain import OAuthUserInfo
 from dooservice_orchestrator.modules.identity.errors import (
     OAuthEmailUnavailableError,
@@ -132,7 +133,7 @@ async def test_register_without_email_configured_returns_503(client: AsyncClient
 
 
 async def test_signups_disabled(client: AsyncClient, harness, mailer: FakeMailer) -> None:
-    harness.config.server.allow_signups = False
+    harness.config.section(AuthConfig).allow_signups = False
     response = await client.post("/api/v2/auth/register", json=REGISTER)
     assert response.status_code == 403
     assert response.json()["code"] == "signups_disabled"

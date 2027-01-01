@@ -4,17 +4,11 @@ from datetime import datetime
 from typing import Literal
 import uuid
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import (
-    DnsLabel,
-    Label,
-    Secret,
-    TextLine,
-    TimeZoneName,
-)
 from dooservice_transport.releases import ReleaseManifest
 import msgspec
 from pydantic import Field
+from spica.fields.validated import DnsLabel, Label, Secret, TextLine, TimeZoneName
+from spica.http.responses import Schema
 
 from dooservice_models import TlsMode
 from dooservice_orchestrator.modules.nats_identity.api import NatsUserKey

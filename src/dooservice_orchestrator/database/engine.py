@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from dooservice_kernel.catalog import TableCatalog
-from dooservice_kernel.constants import MIGRATIONS_TABLE
-from dooservice_kernel.db import DatabaseEngine
-from dooservice_kernel.migrations import MigrationRunner
-from dooservice_kernel.registry import Module, ModuleRegistry
-from dooservice_kernel.schemas import SchemaApp
+from spica.database.connection import DatabaseEngine
+from spica.database.constants import MIGRATIONS_TABLE
+from spica.database.migrations import MigrationRunner
+from spica.database.schemas import SchemaApp
+from spica.database.table_catalog import TableCatalog
+from spica.modules.registry import Module, ModuleRegistry
 from tortoise import Tortoise, connections
 
 from dooservice_orchestrator.constants import ORCHESTRATOR

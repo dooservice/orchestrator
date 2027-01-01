@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import logging
 
-from dooservice_kernel.errors import DomainError
 from dooservice_transport.errors import AgentError
 import msgspec
 import nats.errors
+from spica.errors.errors import DomainError
 
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.bus.api import AgentQueries

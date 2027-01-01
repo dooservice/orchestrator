@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from dooservice_kernel.ports import Ports
-from dooservice_kernel.security import TokenGenerator
 from fastapi import Depends, Request
+from spica.modules.ports import Ports
+from spica.security.tokens import TokenGenerator
 
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.domains.ports import PlatformDomainsPort

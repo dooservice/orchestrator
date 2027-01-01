@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.events import Events
-from dooservice_kernel.ports import Ports
+from spica.events.events import Events
+from spica.modules.ports import Ports
 
 from .domain import OrgId, OrgRole
 from .events import OrgDeleted

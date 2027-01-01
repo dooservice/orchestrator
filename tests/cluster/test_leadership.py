@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dooservice_kernel.periodic import Periodic
 import msgspec
 import pytest
+from spica.background.periodic import Periodic
 
 from dooservice_orchestrator.modules.cluster.config import ClusterConfig
 from dooservice_orchestrator.modules.cluster.constants import LEADER_BUCKET, LEADER_KEY

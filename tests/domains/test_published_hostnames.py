@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
 from httpx import AsyncClient
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.fleet.heartbeat import HeartbeatListener
 from dooservice_orchestrator.modules.agents.models import AgentModel

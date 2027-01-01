@@ -16,11 +16,11 @@ Panel ──HTTPS (edge → Traefik)──▶ Orchestrator ──NATS──▶ A
 One process, one FastAPI application, one SQLite database (WAL, `synchronous=NORMAL`),
 one NATS connection.
 
-- **[dooservice-kernel](https://github.com/dooservice/kernel)** knows no feature. It
+- **[Spica](https://github.com/spica-framework/spica)** knows no feature. It
   gives configuration, database and migrations, the module registry, typed ports,
   in-process events, periodic tasks, error rendering, page cursors, the caller's address,
   HTTP hardening and the application builder.
-- **`modules/`** are the features, each a `dooservice_kernel.registry.Module`: its
+- **`modules/`** are the features, each a `spica.modules.registry.Module`: its
   routers, configuration sections, ports it `provides` and `requires`, event
   subscriptions and listeners (NATS subscriptions and periodic tasks).
 - **`modules/registry.py`** is the only place that names every module, in boot order.
@@ -28,8 +28,8 @@ one NATS connection.
 - **`database/`** is the engine and its migrations, the lock shared by every replica,
   table pruning and copying a database to another engine.
 - **`credentials/`** is the platform's master key and the credentials sealed under it.
-- **`application.py`** reads `config.toml` and builds the app on the kernel: modules, the
-  bus as its boundary, and the kernel's web hardening.
+- **`application.py`** reads `config.toml` and builds the app on Spica: modules, the
+  bus as its boundary, and Spica's web hardening.
 - **`commands/`** holds the operator's commands, one class per area, and **`cli.py`** puts
   them on the command line with `serve` and each installed module's commands under its name.
 
@@ -43,7 +43,7 @@ one NATS connection.
 | `api.py` | What other modules may use of its behaviour: re-exported classes and request dependencies. |
 | `ports.py` | Protocols for what it needs of other modules or offers them, found by type. |
 | `domain.py` | `msgspec.Struct` values and `StrEnum` states. |
-| `schemas.py` | Request and response models (`dooservice_kernel.http.Schema`). |
+| `schemas.py` | Request and response models (`spica.http.responses.Schema`). |
 | `models.py` | Tortoise models. |
 | `errors.py` | Domain errors with a stable `code` the panel translates. |
 | `constants.py` | The module's constants, each documented with `#:`. |

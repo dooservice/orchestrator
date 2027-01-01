@@ -19,10 +19,10 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
 from httpx import AsyncClient, MockTransport, Request, Response
 import pytest
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.agents.domain import Agent

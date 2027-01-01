@@ -4,8 +4,9 @@ from datetime import UTC, datetime
 import hmac
 import uuid
 
-from dooservice_kernel.security import OtpGenerator, PasswordHasher
-from dooservice_kernel.uow import UnitOfWork
+from spica.database.unit_of_work import UnitOfWork
+from spica.security.passwords import PasswordHasher
+from spica.security.tokens import OtpGenerator
 
 from dooservice_orchestrator.modules.notifications.api import EmailTemplates, Mailer
 

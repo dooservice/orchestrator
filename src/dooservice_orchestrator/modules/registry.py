@@ -1,5 +1,5 @@
 """The only wiring point: every module of this package is named here and nowhere else, and
-those other installed packages offer under the `dooservice_kernel.modules` entry points join them.
+those other installed packages offer under the `spica.modules` entry points join them.
 
 Kept out of `modules/__init__.py`, which runs before every submodule, so importing one
 feature does not build the whole application.
@@ -7,8 +7,8 @@ feature does not build the whole application.
 
 from __future__ import annotations
 
-from dooservice_kernel.discovery import ModuleDiscovery
-from dooservice_kernel.registry import Module
+from spica.modules.discovery import ModuleDiscovery
+from spica.modules.registry import Module
 
 from dooservice_orchestrator.modules.access.module import AccessModule
 from dooservice_orchestrator.modules.addons.module import AddonsModule

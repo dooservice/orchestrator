@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from dooservice_kernel.ports import Ports
 import pytest
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.provisioning.clouds import Clouds
 from dooservice_orchestrator.modules.provisioning.clouds.base import Cloud

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import NotFoundError
+from spica.errors.errors import NotFoundError
 
 
 class JobNotFoundError(NotFoundError):

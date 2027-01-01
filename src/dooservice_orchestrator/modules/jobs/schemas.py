@@ -3,8 +3,8 @@ from __future__ import annotations
 from datetime import datetime
 import uuid
 
-from dooservice_kernel.http import Response, Schema
 from pydantic import Field
+from spica.http.responses import Response, Schema
 
 from dooservice_orchestrator.modules.identity.domain import User
 from dooservice_protocol import JobState

@@ -3,11 +3,11 @@ from __future__ import annotations
 import asyncio
 import contextvars
 
-from dooservice_kernel.errors import ConflictError
-from dooservice_kernel.http import Schema
-from dooservice_kernel.registry import Module
 from fastapi import APIRouter, FastAPI
 from httpx import ASGITransport, AsyncClient
+from spica.errors.errors import ConflictError
+from spica.http.responses import Schema
+from spica.modules.registry import Module
 
 from dooservice_orchestrator.testing.harness import AppHarness
 

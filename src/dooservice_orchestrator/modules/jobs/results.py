@@ -5,10 +5,10 @@ from datetime import UTC, datetime
 import logging
 import uuid
 
-from dooservice_kernel.events import Events
-from dooservice_kernel.http import job_id_var
 from dooservice_transport.protocol.messages import JobCompleted, JobFailed, JobProgress
 import msgspec
+from spica.events.events import Events
+from spica.http.request_id import job_id_var
 
 from dooservice_orchestrator.modules.bus.ports import JobTransport, StreamMessage, StreamSubscription
 from dooservice_orchestrator.modules.domains.ports import PlatformDomainsPort

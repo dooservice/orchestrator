@@ -10,7 +10,7 @@ import asyncio
 import logging
 import time
 
-from dooservice_kernel.ports import Ports
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.bus.api import AgentQueries
 from dooservice_orchestrator.modules.bus.ports import JobTransport

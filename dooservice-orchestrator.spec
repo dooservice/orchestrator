@@ -17,7 +17,7 @@ a = Analysis(
         'httptools',
         # ── Orchestrator ─────────────────────────────────────────────────
         *collect_submodules('dooservice_orchestrator', filter=lambda name: not name.startswith('dooservice_orchestrator.testing')),
-        *collect_submodules('dooservice_kernel'),
+        *collect_submodules('spica'),
         # ── Protocol + Transport ─────────────────────────────────────────
         'dooservice_protocol',
         'dooservice_transport',

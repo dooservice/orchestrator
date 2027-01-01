@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import UTC, datetime
 import uuid
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import EmailAddress
 from pydantic import Field
+from spica.fields.validated import EmailAddress
+from spica.http.responses import Schema
 
 from .domain import Invitation, InvitationStatus, OrgRole, ProjectScope
 

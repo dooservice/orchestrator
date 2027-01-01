@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 import uuid
 
-from dooservice_kernel.uow import UnitOfWork
+from spica.database.unit_of_work import UnitOfWork
 
 from dooservice_protocol import EnvironmentMode, EnvironmentState
 

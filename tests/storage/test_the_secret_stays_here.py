@@ -7,9 +7,9 @@ response model is one field away from returning it by accident.
 
 from __future__ import annotations
 
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
 from httpx import AsyncClient
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.storage.models import OrgBackupStorageModel

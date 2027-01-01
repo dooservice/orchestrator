@@ -3,10 +3,10 @@ from __future__ import annotations
 import logging
 
 from dooservice_git import GitModules, Repo, Submodule
-from dooservice_kernel.config import Config
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
 import httpx
+from spica.config.config import Config
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.access.domain import ProjectRole

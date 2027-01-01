@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.ports import Ports
 from dooservice_transport.releases import AgentBinary, PinnedImage, PlatformImages, ReleaseManifest
 from httpx import AsyncClient
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.releases.releases import AgentReleases
 from dooservice_orchestrator.testing.factories import Factory

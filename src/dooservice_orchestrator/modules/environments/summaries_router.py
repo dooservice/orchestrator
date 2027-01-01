@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.ports import Ports
 from fastapi import APIRouter, Request
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.identity.api import CurrentUserId

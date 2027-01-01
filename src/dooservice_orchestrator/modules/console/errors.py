@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import ConflictError, NotFoundError, UnavailableError
+from spica.errors.errors import ConflictError, NotFoundError, UnavailableError
 
 
 class ConsoleUnsupportedError(ConflictError):

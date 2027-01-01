@@ -3,18 +3,11 @@ from __future__ import annotations
 from datetime import datetime
 import uuid
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import (
-    BranchName,
-    LanguageTag,
-    OptionalEmailAddress,
-    Password,
-    ProviderCode,
-    TextLine,
-    TimeZoneName,
-)
 from pydantic import Field
+from spica.fields.validated import OptionalEmailAddress, Password, TextLine, TimeZoneName
+from spica.http.responses import Schema
 
+from dooservice_orchestrator.fields.validated import BranchName, LanguageTag, ProviderCode
 from dooservice_orchestrator.modules.access.domain import Permission, ProjectRole
 from dooservice_orchestrator.modules.projects.names import ProjectName
 

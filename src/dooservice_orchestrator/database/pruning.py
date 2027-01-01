@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 import logging
 
-from dooservice_kernel.periodic import Periodic
+from spica.background.periodic import Periodic
 
 from .constants import PRUNE_EVERY_SECONDS, PRUNE_FIRST_AFTER_SECONDS
 

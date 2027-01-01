@@ -11,9 +11,9 @@ import ast
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[2] / "src" / "dooservice_orchestrator"
-#: What the kernel itself keeps on `app.state` and modules may still read there.
-KERNEL_STATE = frozenset({"registry", "ports", "cookie_signer", "password_hasher"})
-#: The application hands the kernel's event bus over as a port; nothing else reads it by name.
+#: What Spica itself keeps on `app.state` and modules may still read there.
+SPICA_STATE = frozenset({"registry", "ports", "cookie_signer", "password_hasher"})
+#: The application hands Spica's event bus over as a port; nothing else reads it by name.
 HANDED_OVER = {"application.py": frozenset({"events"})}
 BY_NAME = frozenset({"getattr", "hasattr", "setattr"})
 
@@ -33,7 +33,7 @@ class StateReads:
     def of(cls, tree: ast.Module) -> list[str]:
         found: list[str] = []
         for node in ast.walk(tree):
-            if isinstance(node, ast.Attribute) and cls.is_app_state(node.value) and node.attr not in KERNEL_STATE:
+            if isinstance(node, ast.Attribute) and cls.is_app_state(node.value) and node.attr not in SPICA_STATE:
                 found.append(node.attr)
             if (
                 isinstance(node, ast.Call)

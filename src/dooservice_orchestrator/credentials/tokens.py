@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import base64
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.security import SecretCipher
 import nacl.encoding
 import nacl.hash
 import nacl.secret
+from spica.config.config import Config
+from spica.security.sealing import SecretCipher
 
 from .constants import TOKEN_PURPOSE
 from .keys import MasterKey

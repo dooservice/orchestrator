@@ -6,9 +6,9 @@ from __future__ import annotations
 from typing import cast
 import uuid
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.sections import SessionConfig
 import pytest
+from spica.config.config import Config
+from spica.config.sections import SessionConfig
 
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.github.client import GitHubApiClient

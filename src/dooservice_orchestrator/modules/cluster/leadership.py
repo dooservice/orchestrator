@@ -6,7 +6,7 @@ from collections.abc import Callable
 import logging
 import time
 
-from dooservice_kernel.periodic import Periodic
+from spica.background.periodic import Periodic
 
 from .constants import RENEWALS_PER_LEASE, TRUSTED_SHARE_OF_LEASE
 from .domain import EveryReplica

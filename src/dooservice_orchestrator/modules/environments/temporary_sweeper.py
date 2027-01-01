@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import logging
 
-from dooservice_kernel.events import Events
-from dooservice_kernel.periodic import Periodic
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
+from spica.background.periodic import Periodic
+from spica.events.events import Events
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.bus.api import AgentQueries

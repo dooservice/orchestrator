@@ -4,8 +4,8 @@ from collections.abc import Mapping
 from enum import StrEnum
 from typing import Annotated, Protocol
 
-from dooservice_kernel.ports import Ports
 from fastapi import Depends, Request
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.storage.domain import Destination
 

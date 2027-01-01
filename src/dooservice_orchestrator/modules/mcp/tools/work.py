@@ -10,9 +10,10 @@ from __future__ import annotations
 from typing import Any
 import uuid
 
-from dooservice_kernel.validated import BranchName, OptionalIdentifier
 from mcp.server.mcpserver import MCPServer
+from spica.fields.validated import OptionalIdentifier
 
+from dooservice_orchestrator.fields.validated import BranchName
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.addons.api import SubmoduleSync
 from dooservice_orchestrator.modules.environments.api import (

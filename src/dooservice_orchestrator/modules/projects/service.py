@@ -3,8 +3,8 @@ from __future__ import annotations
 import logging
 import uuid
 
-from dooservice_kernel.events import Events
-from dooservice_kernel.uow import UnitOfWork
+from spica.database.unit_of_work import UnitOfWork
+from spica.events.events import Events
 
 from dooservice_orchestrator.modules.access.api import AccessService
 from dooservice_orchestrator.modules.agents.api import AgentRepository

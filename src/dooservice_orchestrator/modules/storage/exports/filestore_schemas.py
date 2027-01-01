@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import ByteCount, Identifier, TextLine
 from pydantic import AfterValidator, Field
+from spica.fields.validated import ByteCount, Identifier, TextLine
+from spica.http.responses import Schema
 
 from dooservice_orchestrator.modules.nats_identity.api import AgentCredential
 from dooservice_protocol import FILES_PER_REQUEST

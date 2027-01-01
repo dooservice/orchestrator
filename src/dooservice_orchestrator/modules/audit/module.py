@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from dooservice_kernel.periodic import Periodic
-from dooservice_kernel.ports import Ports
-from dooservice_kernel.registry import Listener, Module
 from fastapi import FastAPI
+from spica.background.periodic import Periodic
+from spica.modules.ports import Ports
+from spica.modules.registry import Listener, Module
 
 from dooservice_orchestrator.modules.identity.api import UserRepository
 

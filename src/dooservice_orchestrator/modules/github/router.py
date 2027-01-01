@@ -5,10 +5,10 @@ import logging
 import secrets
 from typing import Annotated
 
-from dooservice_kernel.dependencies import AppConfig
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 import httpx
+from spica.modules.dependencies import AppConfig
 
 from dooservice_orchestrator.constants import API_PREFIX
 from dooservice_orchestrator.modules.access.domain import Permission

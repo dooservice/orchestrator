@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.http import Response
 from pydantic import Field
+from spica.http.responses import Response
 
 from dooservice_orchestrator.modules.projects.api import ProjectResponse
 

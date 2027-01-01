@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import logging
 
-from dooservice_kernel.problems import ProblemRenderer
 from dooservice_transport.errors import AgentError
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 import nats.errors
+from spica.http.problems import ProblemRenderer
 
 from .constants import AGENT_ERROR, AGENT_OFFLINE
 

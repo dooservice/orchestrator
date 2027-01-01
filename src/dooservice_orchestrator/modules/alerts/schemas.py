@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dooservice_kernel.http import Response, Schema
 from pydantic import Field
+from spica.http.responses import Response, Schema
 
 from .domain import AlertKind, AlertScope, AlertState
 from .models import AlertDeliveryModel, AlertModel

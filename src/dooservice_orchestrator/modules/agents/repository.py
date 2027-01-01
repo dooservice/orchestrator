@@ -4,8 +4,8 @@ from datetime import UTC, datetime
 import json
 import uuid
 
-from dooservice_kernel.uow import UnitOfWork
 from dooservice_transport.protocol.update_schedule import UpdateSchedule
+from spica.database.unit_of_work import UnitOfWork
 from tortoise.exceptions import IntegrityError
 
 from dooservice_orchestrator.modules.jobs.api import JobRepository

@@ -3,9 +3,10 @@ from __future__ import annotations
 from datetime import datetime
 import uuid
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import BranchName
 from pydantic import Field
+from spica.http.responses import Schema
+
+from dooservice_orchestrator.fields.validated import BranchName
 
 from .domain import SubmoduleView
 

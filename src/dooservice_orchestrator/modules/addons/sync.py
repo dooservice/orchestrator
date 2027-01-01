@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
+from spica.config.config import Config
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.jobs.api import JobRepository
 from dooservice_orchestrator.modules.projects.domain import ProjectAccess

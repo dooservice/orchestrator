@@ -4,13 +4,12 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from dooservice_kernel.application import ApplicationBuilder
-from dooservice_kernel.config import Config
-from dooservice_kernel.events import Events
-from dooservice_kernel.hardening import WebHardening
-from dooservice_kernel.ports import Ports
-from dooservice_kernel.registry import Module, ModuleRegistry
 from fastapi import FastAPI
+from spica.application.builder import ApplicationBuilder
+from spica.config.config import Config
+from spica.http.hardening import WebHardening
+from spica.modules.ports import Ports
+from spica.modules.registry import Module, ModuleRegistry
 
 from dooservice_orchestrator.constants import CONFIG_ENV_VAR, ORCHESTRATOR
 from dooservice_orchestrator.credentials.keys import KeysConfig
@@ -71,11 +70,9 @@ class OrchestratorApplication(ApplicationBuilder):
         )
 
     def build(self) -> FastAPI:
-        """The configuration and the event bus are ports too, so modules ask for them by type."""
+        """The job transport and NATS credentials are ports too; Spica already provides Config and Events."""
         app = super().build()
         ports = Ports.of(app)
-        ports.provide(Config, self.config)
-        ports.provide(Events, app.state.events)
         ports.provide(JobTransport, self.transport)
         ports.provide(CredentialService, self.credentials)
         BusProblems().register(app)

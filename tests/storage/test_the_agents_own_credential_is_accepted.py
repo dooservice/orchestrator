@@ -12,12 +12,12 @@ import json
 from pathlib import Path
 import time
 
-from dooservice_kernel.ports import Ports
 from dooservice_transport.request_signature import RequestSignature
 from dooservice_transport.user_key import UserKey
 from fastapi import FastAPI
 from httpx import AsyncClient
 import pytest
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.repository import AgentRepository
 from dooservice_orchestrator.modules.nats_identity.service import CredentialService

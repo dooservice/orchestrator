@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 
-from dooservice_kernel.errors import ConflictError, NotFoundError
+from spica.errors.errors import ConflictError, NotFoundError
 
 
 class InsufficientCapacityError(ConflictError):

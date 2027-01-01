@@ -16,8 +16,8 @@ from pathlib import Path
 import tomllib
 from typing import Any
 
-from dooservice_kernel.registry import Module, ModuleRegistry
 import grimp
+from spica.modules.registry import Module, ModuleRegistry
 from tortoise.models import Model
 
 from dooservice_orchestrator.modules.registry import OrchestratorModules

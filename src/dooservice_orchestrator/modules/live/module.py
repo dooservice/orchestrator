@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from dooservice_kernel.events import Handler
-from dooservice_kernel.ports import Ports
-from dooservice_kernel.registry import Module
 from fastapi import FastAPI
+from spica.events.events import Handler
+from spica.modules.ports import Ports
+from spica.modules.registry import Module
 
 from dooservice_orchestrator.modules.agents.events import AgentChanged
 from dooservice_orchestrator.modules.alerts.events import AlertChanged

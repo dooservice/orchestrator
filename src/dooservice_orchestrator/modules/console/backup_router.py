@@ -4,8 +4,8 @@ from datetime import datetime
 from typing import Annotated
 import uuid
 
-from dooservice_kernel.http import Schema
 from fastapi import APIRouter, Depends
+from spica.http.responses import Schema
 
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.projects.api import ProjectGuard

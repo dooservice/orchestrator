@@ -2,20 +2,12 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import (
-    ByteCount,
-    Identifier,
-    Opaque,
-    ProviderCode,
-    Secret,
-    Sha256,
-    StorageEndpoint,
-    TextLine,
-)
 from pydantic import Field
+from spica.fields.validated import ByteCount, Identifier, Opaque, Secret, Sha256, TextLine
+from spica.http.responses import Schema
 
 from dooservice_models import DAILY_BACKUPS_KEPT, MONTHLY_BACKUPS_KEPT, WEEKLY_BACKUPS_KEPT
+from dooservice_orchestrator.fields.validated import ProviderCode, StorageEndpoint
 from dooservice_orchestrator.modules.nats_identity.api import AgentCredential
 from dooservice_protocol import BackupOrigin, VaultCopy
 

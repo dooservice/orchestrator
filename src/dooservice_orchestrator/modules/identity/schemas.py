@@ -4,18 +4,11 @@ from datetime import datetime
 from typing import Annotated
 import uuid
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import (
-    DisplayName,
-    EmailAddress,
-    GivenPassword,
-    LanguageCode,
-    OptionalLanguageCode,
-    OtpCode,
-    Password,
-    Trimmed,
-)
 from pydantic import Field
+from spica.fields.validated import DisplayName, EmailAddress, GivenPassword, OtpCode, Password, Trimmed
+from spica.http.responses import Schema
+
+from dooservice_orchestrator.fields.validated import LanguageCode, OptionalLanguageCode
 
 from .domain import SecondFactorState, Session, User
 

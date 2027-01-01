@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.events import Events
+from spica.events.events import Events
 
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.domains.domain import HostnameOwner

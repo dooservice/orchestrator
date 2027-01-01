@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 
-from dooservice_kernel.throttle import TooManyAttemptsError
+from spica.security.throttle import TooManyAttemptsError
 
 from .constants import ACCOUNT_FAILURES_CEILING, THROTTLE_WINDOW_SECONDS
 from .domain import GuardedAction

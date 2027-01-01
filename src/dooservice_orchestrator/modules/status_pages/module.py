@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from dooservice_kernel.events import Handler
-from dooservice_kernel.registry import Module
+from spica.events.events import Handler
+from spica.modules.registry import Module
 
 from dooservice_orchestrator.modules.agents.events import AgentDeleted
 

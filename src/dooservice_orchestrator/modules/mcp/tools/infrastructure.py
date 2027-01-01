@@ -8,9 +8,9 @@ import json
 from typing import Any, Literal
 import uuid
 
-from dooservice_kernel.validated import Description
 from mcp.server.mcpserver import MCPServer
 import msgspec
+from spica.fields.validated import Description
 
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.agents.api import DiskPace, MetricsHistory

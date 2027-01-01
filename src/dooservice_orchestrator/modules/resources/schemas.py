@@ -3,8 +3,8 @@ from __future__ import annotations
 import math
 from typing import Literal
 
-from dooservice_kernel.http import Schema
 from pydantic import Field
+from spica.http.responses import Schema
 
 from .advice import AdviceReason, WorkerAdvice
 from .capacity import Capacity, OdooMemory

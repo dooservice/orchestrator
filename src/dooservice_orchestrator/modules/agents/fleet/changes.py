@@ -3,7 +3,7 @@ from __future__ import annotations
 import time
 import uuid
 
-from dooservice_kernel.events import Events
+from spica.events.events import Events
 
 from ..constants import AGENT_OFFLINE_AFTER_SECONDS
 from ..domain import Agent

@@ -14,8 +14,8 @@ import time
 from urllib.parse import parse_qs, urlparse
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.models import AgentModel
 from dooservice_orchestrator.modules.connect.keys import ConnectKeys

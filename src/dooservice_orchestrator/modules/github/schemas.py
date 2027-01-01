@@ -2,12 +2,11 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import (
-    Description,
-    ProviderCode,
-)
 from pydantic import Field
+from spica.fields.validated import Description
+from spica.http.responses import Schema
+
+from dooservice_orchestrator.fields.validated import ProviderCode
 
 
 class GitHubConnectionResponse(Schema):

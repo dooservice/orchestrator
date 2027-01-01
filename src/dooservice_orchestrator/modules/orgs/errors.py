@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import ConflictError, ForbiddenError, NotFoundError
+from spica.errors.errors import ConflictError, ForbiddenError, NotFoundError
 
 
 class OrganizationNotFoundError(NotFoundError):

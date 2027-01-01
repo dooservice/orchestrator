@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.http import Schema
+from spica.http.responses import Schema
 
 from dooservice_orchestrator.modules.identity.api import UserResponse
 from dooservice_orchestrator.modules.orgs.api import OrgResponse

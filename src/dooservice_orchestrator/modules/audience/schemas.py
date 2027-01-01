@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import EmailAddress, LanguageCode
 from pydantic import Field
+from spica.fields.validated import EmailAddress
+from spica.http.responses import Schema
+
+from dooservice_orchestrator.fields.validated import LanguageCode
 
 from .domain import AlertLevel
 from .models import AlertRecipientModel

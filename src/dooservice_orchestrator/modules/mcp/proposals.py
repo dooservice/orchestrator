@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
+from spica.config.config import Config
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.access.api import AccessService
 from dooservice_orchestrator.modules.access.domain import Permission, ProjectRole

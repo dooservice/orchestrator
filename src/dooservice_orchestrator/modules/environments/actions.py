@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.errors import ImageRenewalUnavailableError
 from dooservice_orchestrator.modules.audit.api import ProjectActions

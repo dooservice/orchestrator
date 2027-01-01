@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.ports import Ports
-from dooservice_kernel.registry import Module
-from dooservice_kernel.security import TokenGenerator
 from fastapi import FastAPI
+from spica.config.config import Config
+from spica.modules.ports import Ports
+from spica.modules.registry import Module
+from spica.security.tokens import TokenGenerator
 
 from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.agents.api import AgentRepository, EnrollmentService, EnrollmentTokenRepository

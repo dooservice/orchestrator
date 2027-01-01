@@ -5,7 +5,7 @@ import json
 import logging
 import uuid
 
-from dooservice_kernel.events import Events
+from spica.events.events import Events
 
 from dooservice_orchestrator.modules.agents.api import AgentReleases, AgentRepository, MetricsHistory
 from dooservice_orchestrator.modules.resources.api import AgentUsageRepository, UsageRepository

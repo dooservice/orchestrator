@@ -4,24 +4,22 @@ from datetime import datetime
 from typing import Annotated
 import uuid
 
-from dooservice_kernel.http import Response, Schema
-from dooservice_kernel.validated import (
-    BranchName,
+from pydantic import Field
+from spica.fields.validated import (
     ByteCount,
     CustomDomain,
     Description,
     EmailAddress,
     GivenPassword,
     Identifier,
-    LanguageTag,
     Opaque,
     OptionalIdentifier,
-    ProviderCode,
     TextLine,
     TimeZoneName,
 )
-from pydantic import Field
+from spica.http.responses import Response, Schema
 
+from dooservice_orchestrator.fields.validated import BranchName, LanguageTag, ProviderCode
 from dooservice_orchestrator.modules.storage.api import CheckReason, UploadedPart
 from dooservice_orchestrator.modules.storage.domain import BackupPlace
 from dooservice_protocol import (

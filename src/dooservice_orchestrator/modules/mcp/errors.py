@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError, RateLimitedError
+from spica.errors.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError, RateLimitedError
 
 
 class McpRequestNotFoundError(NotFoundError):

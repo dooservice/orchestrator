@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 
-from dooservice_kernel.periodic import Periodic
-from dooservice_kernel.ports import Ports
-from dooservice_kernel.registry import Listener, ModuleRegistry
 from fastapi import FastAPI
+from spica.background.periodic import Periodic
+from spica.modules.ports import Ports
+from spica.modules.registry import Listener, ModuleRegistry
 
 from dooservice_orchestrator.database.locking import DatabaseLock
 

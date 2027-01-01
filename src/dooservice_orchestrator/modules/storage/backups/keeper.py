@@ -11,7 +11,7 @@ from datetime import UTC, date, datetime
 import logging
 from typing import Protocol
 
-from dooservice_kernel.periodic import Periodic
+from spica.background.periodic import Periodic
 
 from ..constants import FIRST_WAKE_SECONDS, WAKE_SECONDS
 

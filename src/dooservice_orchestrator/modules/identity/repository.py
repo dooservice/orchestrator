@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 import hashlib
 import secrets
 
-from dooservice_kernel.throttle import TooManyAttemptsError
+from spica.security.throttle import TooManyAttemptsError
 from tortoise.exceptions import IntegrityError
 from tortoise.expressions import F, Q
 

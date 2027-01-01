@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import Label
+from spica.fields.validated import Label
+from spica.http.responses import Schema
 
 from .constants import Component, Level
 

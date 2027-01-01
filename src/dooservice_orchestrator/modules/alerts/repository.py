@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 import uuid
 
-from dooservice_kernel.paging import PageCursor
+from spica.http.paging import PageCursor
 from tortoise.expressions import Q
 
 from .constants import RESOLVED_ALERTS_KEPT_DAYS

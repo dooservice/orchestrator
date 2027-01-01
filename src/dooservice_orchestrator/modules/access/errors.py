@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import ForbiddenError, NotFoundError
+from spica.errors.errors import ForbiddenError, NotFoundError
 
 
 class ProjectNotFoundError(NotFoundError):

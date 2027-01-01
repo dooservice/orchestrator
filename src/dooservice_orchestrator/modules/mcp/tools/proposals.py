@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Any
 import uuid
 
-from dooservice_kernel.validated import Description, OptionalIdentifier
 from mcp.server.mcpserver import MCPServer
+from spica.fields.validated import Description, OptionalIdentifier
 
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_protocol import EnvironmentMode

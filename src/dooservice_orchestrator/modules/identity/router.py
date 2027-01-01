@@ -5,10 +5,10 @@ from functools import partial
 import logging
 import uuid
 
-from dooservice_kernel.dependencies import AppConfig
-from dooservice_kernel.errors import DomainError
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import RedirectResponse
+from spica.errors.errors import DomainError
+from spica.modules.dependencies import AppConfig
 
 from dooservice_orchestrator.constants import API_PREFIX
 
@@ -96,7 +96,7 @@ class AuthController:
     ) -> RegistrationPending:
         await throttle.attempt(GuardedAction.REGISTER, data.email)
         user = await auth.register(
-            data.email, data.password, data.display_name, allow_signups=config.server.allow_signups
+            data.email, data.password, data.display_name, allow_signups=config.section(AuthConfig).allow_signups
         )
         user = await users.set_language(user.id, data.language)
         await otp.send_verification(user.id, user.email, user.language)
@@ -367,7 +367,7 @@ class OAuthSignInController:
                     avatar_url=userinfo.get("picture"),
                     email_verified=bool(userinfo.get("email_verified")),
                 ),
-                allow_signups=config.server.allow_signups,
+                allow_signups=config.section(AuthConfig).allow_signups,
             )
         except DomainError as error:
             log.warning("google sign-in rejected: %s", error)
@@ -409,7 +409,7 @@ class OAuthSignInController:
                     avatar_url=user_data.get("avatar_url"),
                     email_verified=primary is not None,
                 ),
-                allow_signups=config.server.allow_signups,
+                allow_signups=config.section(AuthConfig).allow_signups,
             )
         except DomainError as error:
             log.warning("github sign-in rejected: %s", error)

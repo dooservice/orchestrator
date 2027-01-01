@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dooservice_kernel.periodic import Periodic
+from spica.background.periodic import Periodic
 
 from .constants import ALERT_SWEEP_INTERVAL_SECONDS
 from .service import AlertService

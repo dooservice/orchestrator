@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from dooservice_kernel.periodic import Periodic
+from spica.background.periodic import Periodic
 
 from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.agents.domain import Agent

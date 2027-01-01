@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.ports import Ports
 from fastapi import Depends, Request
+from spica.config.config import Config
+from spica.modules.ports import Ports
 
 from ..config import AgentsConfig
 

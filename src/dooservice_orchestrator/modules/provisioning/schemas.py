@@ -3,13 +3,10 @@ from __future__ import annotations
 from datetime import datetime
 import uuid
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import (
-    Label,
-    ProviderCode,
-    Secret,
-    TimeZoneName,
-)
+from spica.fields.validated import Label, Secret, TimeZoneName
+from spica.http.responses import Schema
+
+from dooservice_orchestrator.fields.validated import ProviderCode
 
 from .domain import CloudCatalog, CloudCredential, CloudName, CloudServer, ProvisionedServer
 

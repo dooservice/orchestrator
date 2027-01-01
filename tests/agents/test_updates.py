@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from dooservice_kernel.ports import Ports
 from dooservice_transport.protocol.messages import AgentHeartbeat
 from dooservice_transport.releases import AgentBinary, ReleaseManifest
 from fastapi import FastAPI
 from httpx import AsyncClient
 import msgspec
 import pytest
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.config import AgentsConfig
 from dooservice_orchestrator.modules.agents.errors import AgentUpdateRequiredError

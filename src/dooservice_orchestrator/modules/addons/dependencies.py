@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from dooservice_kernel.dependencies import AppConfig
-from dooservice_kernel.events import Events
-from dooservice_kernel.ports import Ports
 from fastapi import Depends, Request
+from spica.events.events import Events
+from spica.modules.dependencies import AppConfig
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.api import AgentReleases
 from dooservice_orchestrator.modules.bus.ports import JobTransport

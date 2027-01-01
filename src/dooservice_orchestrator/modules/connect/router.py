@@ -10,8 +10,8 @@ from __future__ import annotations
 from typing import Annotated
 import uuid
 
-from dooservice_kernel.ports import Ports
 from fastapi import APIRouter, Depends, Request
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.access.domain import Permission, ProjectRole
 from dooservice_orchestrator.modules.audit.api import ProjectActionsDep

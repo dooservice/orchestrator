@@ -11,7 +11,11 @@ class OAuthAppConfig(msgspec.Struct, forbid_unknown_fields=True):
 
 
 class AuthConfig(msgspec.Struct, forbid_unknown_fields=True):
+    """How people sign in: the OAuth apps, and whether new accounts may be created."""
+
     section: ClassVar[str] = "auth"
+
+    allow_signups: bool = True
 
     google: OAuthAppConfig | None = None
     github: OAuthAppConfig | None = None

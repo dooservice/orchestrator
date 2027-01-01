@@ -5,9 +5,9 @@ from __future__ import annotations
 from datetime import UTC, datetime
 import uuid
 
-from dooservice_kernel.events import Events
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
+from spica.events.events import Events
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.models import AgentModel
 from dooservice_orchestrator.modules.bus.ports import JobTransport

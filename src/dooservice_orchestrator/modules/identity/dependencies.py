@@ -3,10 +3,10 @@ from __future__ import annotations
 from typing import Annotated
 
 from authlib.integrations.starlette_client import OAuth
-from dooservice_kernel.dependencies import AppConfig, AppPasswordHasher
-from dooservice_kernel.network import ClientAddress
-from dooservice_kernel.ports import Ports
 from fastapi import Depends, Request
+from spica.http.network import ClientAddress
+from spica.modules.dependencies import AppConfig, AppPasswordHasher
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.notifications.api import BrandConfig, EmailTemplates, Mailer

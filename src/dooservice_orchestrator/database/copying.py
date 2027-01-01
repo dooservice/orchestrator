@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from dooservice_kernel.constants import MIGRATIONS_TABLE
-from dooservice_kernel.db import SqlitePragmas
 import msgspec
+from spica.database.connection import SqlitePragmas
+from spica.database.constants import MIGRATIONS_TABLE
 from tortoise import Tortoise, connections
 from tortoise.backends.base.client import BaseDBAsyncClient
 from tortoise.fields.relational import ForeignKeyFieldInstance

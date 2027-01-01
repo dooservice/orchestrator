@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.events import Handler
-from dooservice_kernel.periodic import Periodic
-from dooservice_kernel.ports import Ports
-from dooservice_kernel.registry import Listener, Module
 from fastapi import FastAPI
+from spica.background.periodic import Periodic
+from spica.config.config import Config
+from spica.events.events import Handler
+from spica.modules.ports import Ports
+from spica.modules.registry import Listener, Module
 from starlette.routing import Host
 
 from dooservice_orchestrator.modules.environments.events import EnvironmentRemoved, EnvironmentsGone

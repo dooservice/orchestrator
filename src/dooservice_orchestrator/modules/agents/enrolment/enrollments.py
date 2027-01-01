@@ -6,7 +6,7 @@ import logging
 from typing import Protocol
 import uuid
 
-from dooservice_kernel.periodic import Periodic
+from spica.background.periodic import Periodic
 
 from ..constants import SWEEP_EVERY_SECONDS
 from ..domain import AgentOwnership

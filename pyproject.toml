@@ -17,7 +17,7 @@ dependencies = [
     "authlib>=1.9.1",
     "pynacl>=1.6",
     "nkeys>=0.2.1",
-    "dooservice-kernel",
+    "spica-framework==1.0.0",
     "dooservice-dns",
     "dooservice-git",
     "dooservice-models",
@@ -62,7 +62,6 @@ build-backend = "hatchling.build"
 packages = ["src/dooservice_orchestrator"]
 
 [tool.uv.sources]
-dooservice-kernel    = { git = "https://github.com/dooservice/kernel", tag = "0.8.0" }
 dooservice-dns       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-dns",      tag = "3.68.0" }
 dooservice-git       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-git",       tag = "3.68.0" }
 dooservice-models    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-models",    tag = "3.68.0" }

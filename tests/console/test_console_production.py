@@ -5,7 +5,7 @@ and anybody else works on a copy instead. Every session makes a backup as it ope
 
 from __future__ import annotations
 
-from dooservice_kernel.ports import Ports
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.models import AgentModel
 from dooservice_orchestrator.modules.console.audit_models import ConsoleChangeGrantModel

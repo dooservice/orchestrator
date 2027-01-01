@@ -3,8 +3,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 import uuid
 
-from dooservice_kernel.network import ClientAddress
 from fastapi import APIRouter, Request
+from spica.http.network import ClientAddress
 
 from dooservice_orchestrator.modules.audit.domain import Actor, AuditAction, AuditScope, Subject, SubjectKind
 from dooservice_orchestrator.modules.audit.ports import AuditTrailDep

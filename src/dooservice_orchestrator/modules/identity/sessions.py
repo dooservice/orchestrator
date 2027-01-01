@@ -4,9 +4,9 @@ from datetime import UTC, datetime, timedelta
 import logging
 import time
 
-from dooservice_kernel.config import SessionConfig
-from dooservice_kernel.security import CookieSigner
 from fastapi import Request, Response
+from spica.config.sections import SessionConfig
+from spica.security.cookies import CookieSigner
 
 from .constants import (
     LAST_SEEN_RESOLUTION_SECONDS,

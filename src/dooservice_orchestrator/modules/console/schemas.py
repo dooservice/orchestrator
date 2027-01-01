@@ -3,12 +3,10 @@ from __future__ import annotations
 from datetime import datetime
 import uuid
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import (
-    LanguageTag,
-)
 from pydantic import Field
+from spica.http.responses import Schema
 
+from dooservice_orchestrator.fields.validated import LanguageTag
 from dooservice_protocol import ConsoleTool
 
 from .domain import ConsolePullRequest, ConsoleSession, OpenedConsole

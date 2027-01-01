@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Literal
 import uuid
 
-from dooservice_kernel.http import Schema
+from spica.http.responses import Schema
 
 from .models import CollectorRunModel
 

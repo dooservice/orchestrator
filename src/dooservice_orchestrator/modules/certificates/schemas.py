@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from dooservice_kernel.http import Schema
+from spica.http.responses import Schema
 
 from dooservice_orchestrator.modules.agents.domain import Agent
 

@@ -13,11 +13,11 @@ import json
 import time
 import uuid
 
-from dooservice_kernel.ports import Ports
 from dooservice_transport.sealed_backup import BackupOpener
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 import httpx
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.storage.service import BackupStorage

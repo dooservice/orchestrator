@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from dooservice_kernel.ports import Ports
 from dooservice_transport.protocol.messages import AgentHeartbeat
 from dooservice_transport.protocol.server_state import ComponentState, PlatformState
 from dooservice_transport.releases import AgentBinary, ReleaseManifest, Ring
 from fastapi import FastAPI
 from httpx import AsyncClient
 import msgspec
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.config import AgentsConfig
 from dooservice_orchestrator.modules.agents.domain import AgentPlatform, ComponentReport

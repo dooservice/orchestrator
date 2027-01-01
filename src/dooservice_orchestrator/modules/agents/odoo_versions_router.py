@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dooservice_kernel.http import Schema
 from fastapi import APIRouter
+from spica.http.responses import Schema
 
 from dooservice_orchestrator.modules.identity.api import CurrentUserId
 

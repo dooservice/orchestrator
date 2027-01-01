@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import Annotated, Protocol
 import uuid
 
-from dooservice_kernel.ports import Ports
 from fastapi import Depends, Request
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.domain import Agent
 

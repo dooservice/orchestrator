@@ -4,9 +4,9 @@ from datetime import UTC, datetime, timedelta
 import hashlib
 import uuid
 
-from dooservice_kernel.security import TokenGenerator
-from dooservice_kernel.uow import UnitOfWork
 import msgspec
+from spica.database.unit_of_work import UnitOfWork
+from spica.security.tokens import TokenGenerator
 
 from dooservice_orchestrator.modules.orgs.api import OrgService
 from dooservice_orchestrator.modules.orgs.domain import OrgRole

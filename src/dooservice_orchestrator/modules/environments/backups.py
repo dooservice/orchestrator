@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 import uuid
 
-from dooservice_kernel.paging import PageCursor
+from spica.http.paging import PageCursor
 
 from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.audit.api import ProjectActions

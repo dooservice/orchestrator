@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from dooservice_kernel.errors import DomainError
 from dooservice_transport.errors import AgentError
 from fastapi import FastAPI
 from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
@@ -12,6 +11,7 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult, InputRequiredResult
 from pydantic import AnyHttpUrl
+from spica.errors.errors import DomainError
 from starlette.applications import Starlette
 
 from dooservice_orchestrator.modules.bus.constants import AGENT_ERROR

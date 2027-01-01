@@ -2,20 +2,11 @@
 
 from __future__ import annotations
 
-from dooservice_kernel.validated import (
-    CardholderName,
-    CustomDomain,
-    DisplayName,
-    EmailAddress,
-    Hour,
-    OtpCode,
-    Password,
-    StorageEndpoint,
-    TimeZoneName,
-)
 from pydantic import BaseModel, HttpUrl, ValidationError
 import pytest
+from spica.fields.validated import CustomDomain, DisplayName, EmailAddress, Hour, OtpCode, Password, TimeZoneName
 
+from dooservice_orchestrator.fields.validated import CardholderName, StorageEndpoint
 from dooservice_orchestrator.modules.projects.names import ProjectName, ProjectNames
 
 

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator
 
-from dooservice_kernel.config import Config
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 import pytest
+from spica.config.config import Config
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.notifications.mailer import Mailer
 

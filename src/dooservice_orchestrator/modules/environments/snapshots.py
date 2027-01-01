@@ -10,8 +10,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 import uuid
 
-from dooservice_kernel.uow import UnitOfWork
 import msgspec
+from spica.database.unit_of_work import UnitOfWork
 from tortoise import fields
 from tortoise.indexes import Index
 from tortoise.models import Model

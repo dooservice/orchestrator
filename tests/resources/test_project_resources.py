@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from dooservice_kernel.ports import Ports
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.models import AgentModel
 from dooservice_orchestrator.modules.resources.models import ProjectResourcesModel

@@ -4,10 +4,10 @@ from datetime import UTC, datetime, timedelta
 import logging
 import uuid
 
-from dooservice_kernel.dependencies import AppConfig
-from dooservice_kernel.events import Events
-from dooservice_kernel.ports import Ports
 from fastapi import APIRouter, Query, Request
+from spica.events.events import Events
+from spica.modules.dependencies import AppConfig
+from spica.modules.ports import Ports
 
 from dooservice_models import TlsMode
 from dooservice_orchestrator.modules.audit.domain import Actor, AuditAction, AuditScope, Subject, SubjectKind

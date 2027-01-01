@@ -7,9 +7,9 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 import uuid
 
-from dooservice_kernel.ports import Ports
 from fastapi import FastAPI
 from httpx import AsyncClient
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.agents.domain import AgentOwnership
 from dooservice_orchestrator.modules.agents.models import AgentModel

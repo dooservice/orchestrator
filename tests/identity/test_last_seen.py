@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from dooservice_kernel.ports import Ports
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.identity.constants import LAST_SEEN_RESOLUTION_SECONDS
 from dooservice_orchestrator.modules.identity.models import UserModel

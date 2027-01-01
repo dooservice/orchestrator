@@ -6,7 +6,7 @@ offers it as `JobTransport`; this module is where its code and its answers live.
 
 from __future__ import annotations
 
-from dooservice_kernel.registry import Module
+from spica.modules.registry import Module
 
 
 class BusModule(Module):

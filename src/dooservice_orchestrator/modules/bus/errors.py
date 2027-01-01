@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import UnavailableError
+from spica.errors.errors import UnavailableError
 
 
 class BusDisconnectedError(UnavailableError):

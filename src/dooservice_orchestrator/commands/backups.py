@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from dooservice_kernel.config import Config
+from spica.config.config import Config
 
 from dooservice_orchestrator.application import OrchestratorSettings
 from dooservice_orchestrator.credentials.tokens import TokenCipher

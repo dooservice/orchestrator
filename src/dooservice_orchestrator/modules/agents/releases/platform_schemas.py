@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from dooservice_kernel.http import Schema
-from dooservice_kernel.validated import TimeZoneName
 from pydantic import Field
+from spica.fields.validated import TimeZoneName
+from spica.http.responses import Schema
 
 
 class ComponentReportResponse(Schema):

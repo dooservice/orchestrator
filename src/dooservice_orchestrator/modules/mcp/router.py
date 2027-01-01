@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.ports import Ports
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import RedirectResponse
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.access.api import AccessServiceDep
 from dooservice_orchestrator.modules.audit.domain import Actor, AuditAction, AuditScope, Subject, SubjectKind

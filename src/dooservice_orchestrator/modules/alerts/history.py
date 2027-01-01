@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.paging import PageCursor
+from spica.http.paging import PageCursor
 
 from .repository import AlertRepository
 from .schemas import AlertHistoryPage, AlertResponse

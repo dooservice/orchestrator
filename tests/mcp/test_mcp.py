@@ -15,10 +15,10 @@ import secrets
 from urllib.parse import parse_qs, urlparse
 import uuid
 
-from dooservice_kernel.config import Config
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 import pytest
+from spica.config.config import Config
 
 from dooservice_orchestrator.modules.agents.models import AgentModel
 from dooservice_orchestrator.modules.domains.domain import HostnameOwner

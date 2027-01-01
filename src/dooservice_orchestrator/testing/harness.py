@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import os
 
-from dooservice_kernel.config import Config, SessionConfig
-from dooservice_kernel.registry import Module
 from fastapi import FastAPI
 import nkeys
+from spica.config.config import Config
+from spica.config.sections import SessionConfig
+from spica.modules.registry import Module
 
 from dooservice_orchestrator.application import OrchestratorApplication
 from dooservice_orchestrator.modules.agents.config import AgentsConfig

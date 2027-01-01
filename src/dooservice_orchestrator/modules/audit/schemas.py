@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 import uuid
 
-from dooservice_kernel.http import Schema
+from spica.http.responses import Schema
 
 from .domain import ActorKind, AuditEntry, AuditValue, SubjectKind
 

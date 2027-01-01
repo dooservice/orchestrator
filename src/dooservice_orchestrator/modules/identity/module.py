@@ -3,12 +3,12 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from authlib.integrations.starlette_client import OAuth
-from dooservice_kernel.config import Config
-from dooservice_kernel.network import NetworkConfig
-from dooservice_kernel.ports import Ports
-from dooservice_kernel.registry import Listener, Module
-from dooservice_kernel.security import CookieSigner
 from fastapi import FastAPI
+from spica.config.config import Config
+from spica.http.network import NetworkConfig
+from spica.modules.ports import Ports
+from spica.modules.registry import Listener, Module
+from spica.security.cookies import CookieSigner
 
 from dooservice_orchestrator.database.pruning import TablePruning
 

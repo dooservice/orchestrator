@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import uuid
 
-from dooservice_kernel.events import Events
+from spica.events.events import Events
 
 from dooservice_orchestrator.modules.jobs.api import JobRepository
 from dooservice_protocol.jobs import JobKind

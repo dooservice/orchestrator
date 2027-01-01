@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import logging
 
-from dooservice_kernel.events import Events
-from dooservice_kernel.ports import Ports
+from spica.events.events import Events
+from spica.modules.ports import Ports
 
 from dooservice_orchestrator.modules.bus.ports import JobTransport
 from dooservice_orchestrator.modules.domains.ports import PlatformDomainsPort

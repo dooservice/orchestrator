@@ -3,8 +3,8 @@ from __future__ import annotations
 import logging
 import uuid
 
-from dooservice_kernel.config import Config
 import httpx
+from spica.config.config import Config
 
 from dooservice_orchestrator.modules.agents.api import AgentRepository
 from dooservice_orchestrator.modules.bus.ports import JobTransport

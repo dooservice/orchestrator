@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from dooservice_kernel.migrations import Baseline, Squash
-from dooservice_kernel.profile import Profile
+from spica.application.profile import Profile
+from spica.database.migrations import Baseline, Squash
 
 #: Prefix of every module's routes; root routers such as webhooks sit outside it.
 API_PREFIX = "/api/v2"
-#: What the kernel builds this application as: title, routes, OAuth state cookie and migrations.
+#: What Spica builds this application as: title, routes, OAuth state cookie and migrations.
 ORCHESTRATOR = Profile(
     title="dooservice orchestrator",
     api_prefix=API_PREFIX,

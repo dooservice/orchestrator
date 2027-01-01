@@ -12,8 +12,8 @@ import base64
 import binascii
 from typing import ClassVar
 
-from dooservice_kernel.config import Config
 import msgspec
+from spica.config.config import Config
 
 from .constants import MASTER_KEY_BYTES
 

@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 import uuid
 
-from dooservice_kernel.events import Events
-from dooservice_kernel.uow import UnitOfWork
 import msgspec
+from spica.database.unit_of_work import UnitOfWork
+from spica.events.events import Events
 
 from dooservice_orchestrator.modules.identity.api import UserRepository
 from dooservice_orchestrator.modules.identity.ports import AttemptLimits

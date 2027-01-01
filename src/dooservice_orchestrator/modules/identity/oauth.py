@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from authlib.integrations.starlette_client import OAuth
-from dooservice_kernel.config import Config
+from spica.config.config import Config
 
 from dooservice_orchestrator.modules.github.constants import GITHUB_API_URL, GITHUB_OAUTH_URL
 

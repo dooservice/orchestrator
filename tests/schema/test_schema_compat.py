@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 import re
 
-from dooservice_kernel.constants import MIGRATIONS_TABLE
+from spica.database.constants import MIGRATIONS_TABLE
 from tortoise import Tortoise, connections
 
 from dooservice_orchestrator.database.engine import OrchestratorDatabase

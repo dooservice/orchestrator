@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dooservice_kernel.errors import ConflictError, DomainError, LockedError
+from spica.errors.errors import ConflictError, DomainError, LockedError
 
 
 class ProjectLockedError(LockedError):

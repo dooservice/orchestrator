@@ -52,6 +52,8 @@ class Agent:
         self.mcp = AsyncClient(transport=ASGITransport(app=app), base_url=MCP)
         self.panel = panel
         self.token = ""
+        self.refresh = ""
+        self.client_id = ""
         self.calls = 0
 
     async def connect(self, org_id: str, project_ids: list[str], level: str = "read") -> None:
@@ -59,7 +61,7 @@ class Agent:
             "/register",
             json={"redirect_uris": [CALLBACK], "client_name": "Claude", "token_endpoint_auth_method": "none"},
         )
-        client_id = registered.json()["client_id"]
+        client_id = self.client_id = registered.json()["client_id"]
         verifier = secrets.token_urlsafe(48)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
         authorize = await self.mcp.get(
@@ -97,6 +99,16 @@ class Agent:
         )
         assert token.status_code == 200, token.text
         self.token = token.json()["access_token"]
+        self.refresh = token.json()["refresh_token"]
+
+    async def renew(self) -> str:
+        """The next access token; the one it replaces is returned so a test can try it."""
+        renewed = await self.mcp.post(
+            "/token", data={"grant_type": "refresh_token", "refresh_token": self.refresh, "client_id": self.client_id}
+        )
+        assert renewed.status_code == 200, renewed.text
+        replaced, self.token, self.refresh = self.token, renewed.json()["access_token"], renewed.json()["refresh_token"]
+        return replaced
 
     async def call(self, tool: str, **arguments: object) -> tuple[int, dict]:
         self.calls += 1
@@ -178,6 +190,22 @@ async def test_revoking_a_connection_or_turning_agents_off_stops_the_next_call(
     assert (await client.delete(f"/api/v2/mcp/grants/{grant['id']}")).status_code == 204
     status, _ = await agent.call("list_projects")
     assert status == 401
+
+
+async def test_renewing_a_token_ends_the_one_it_replaces(
+    app: FastAPI, client: AsyncClient, factory: Factory, fake_transport: FakeTransport
+) -> None:
+    org_id, chosen, _ = await setup(factory, fake_transport)
+    agent = Agent(app, client)
+    await agent.connect(org_id, [chosen])
+
+    replaced = await agent.renew()
+    status, _ = await agent.call("list_projects")
+    agent.token = replaced
+    old_status, _ = await agent.call("list_projects")
+
+    assert status == 200
+    assert old_status == 401
 
 
 async def test_an_agent_works_in_development_only_when_allowed_and_never_in_production(

@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.129.0] — 2027-01-01
+
+### Security
+- MCP clients' secrets are stored sealed under the master key; the ones stored before are sealed the first time they are read.
+- Renewing an MCP token ends the access token it replaces, instead of leaving it valid for up to an hour.
+- An MCP token is refused when it was issued for another resource; one with no resource is this server's.
+
 ## [24.128.0] — 2027-01-01
 
 ### Changed

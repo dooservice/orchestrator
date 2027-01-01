@@ -14,7 +14,7 @@ from typing import ClassVar
 
 from fastapi import FastAPI
 from fastapi.dependencies.models import Dependant
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, RouteContext, iter_route_contexts
 
 from dooservice_orchestrator.modules.access.domain import Permission
 from dooservice_orchestrator.modules.identity.dependencies import IdentityDependencies
@@ -97,13 +97,12 @@ class GuardReader:
                 return OrgRule(inspect.getclosurevars(call).nonlocals["minimum"])
         return None
 
-    def route(self, api_route: APIRoute, declared: OrgRule | None) -> Route:
-        calls = list(self.calls(api_route.dependant))
-        method = next(iter(api_route.methods))
+    def route(self, context: RouteContext, declared: OrgRule | None) -> Route:
+        calls = list(self.calls(context.dependant))
         return Route(
-            method=method,
-            path=api_route.path,
-            path_format=api_route.path_format,
+            method=RouteTable.method(context),
+            path=context.path or "",
+            path_format=context.path_format or "",
             rule=self.rule(calls) or declared,
             signed_in=any(call in self.signed_in for call in calls),
             needs_fresh_code=IdentityDependencies.unlocked_session in calls,
@@ -249,11 +248,20 @@ class RouteTable:
         self.routes = routes
         self.declared = declared
 
+    @staticmethod
+    def method(context: RouteContext) -> str:
+        """Routers included in routers reach FastAPI as contexts; each route here has one method."""
+        return next(iter(context.methods or ()))
+
     @classmethod
     def of(cls, app: FastAPI) -> RouteTable:
         reader = GuardReader()
-        api_routes = [route for route in app.routes if isinstance(route, APIRoute)]
-        routes = [reader.route(route, cls.INLINE.get((next(iter(route.methods)), route.path))) for route in api_routes]
+        contexts = [
+            context for context in iter_route_contexts(app.routes) if isinstance(context.original_route, APIRoute)
+        ]
+        routes = [
+            reader.route(context, cls.INLINE.get((cls.method(context), context.path or ""))) for context in contexts
+        ]
         return cls(routes, set(cls.PUBLIC) | set(cls.PERSONAL) | set(cls.INLINE))
 
     def unclassified(self) -> list[str]:

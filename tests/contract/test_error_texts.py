@@ -13,8 +13,8 @@ import json
 from pathlib import Path
 import pkgutil
 
-from dooservice_kernel.constants import BODY_TOO_LARGE, ORIGIN_NOT_ALLOWED
-from dooservice_kernel.errors import DomainError
+from spica.errors.errors import DomainError
+from spica.http.constants import BODY_TOO_LARGE, ORIGIN_NOT_ALLOWED
 
 import dooservice_orchestrator
 from dooservice_orchestrator.modules.bus.constants import AGENT_ERROR, AGENT_OFFLINE
@@ -23,15 +23,16 @@ from dooservice_orchestrator.modules.jobs.domain import JobFailureCode
 PACKAGE = Path(dooservice_orchestrator.__file__).parent
 ERROR_TEXTS = PACKAGE / "locales" / "en" / "panel" / "errors.json"
 NOT_CODE = frozenset({"locales", "migrations", "__main__"})
-KERNEL_RENDERED = frozenset({"validation_error"})
-SHIPPED = ("dooservice_orchestrator.", "dooservice_kernel.")
-TEST_HELPERS = frozenset({"dooservice_kernel.testing"})
+SPICA_RENDERED = frozenset({"validation_error"})
+SHIPPED = ("dooservice_orchestrator.", "spica.")
+NOT_SERVED = ("spica.testing.", "spica.tools.", "spica.accounts.")
 
 
 class ApiCodes:
-    """The codes the API can answer with: every `DomainError` the orchestrator or the kernel
+    """The codes the API can answer with: every `DomainError` the orchestrator or Spica
     defines, once all modules are loaded, and the few rendered outside one. Errors other tests
-    and the kernel's test helpers define are not the API's."""
+    and Spica's test helpers define are not the API's, nor those of Spica's tools and accounts,
+    which the orchestrator does not serve."""
 
     @staticmethod
     def load_every_module() -> None:
@@ -52,10 +53,10 @@ class ApiCodes:
         shipped = {
             error
             for error in cls.subclasses(DomainError)
-            if error.__module__.startswith(SHIPPED) and error.__module__ not in TEST_HELPERS
+            if error.__module__.startswith(SHIPPED) and not error.__module__.startswith(NOT_SERVED)
         }
         domain = {error.code for error in shipped | {DomainError}}
-        rendered = {AGENT_ERROR, AGENT_OFFLINE, ORIGIN_NOT_ALLOWED, BODY_TOO_LARGE} | KERNEL_RENDERED
+        rendered = {AGENT_ERROR, AGENT_OFFLINE, ORIGIN_NOT_ALLOWED, BODY_TOO_LARGE} | SPICA_RENDERED
         return domain | rendered
 
 

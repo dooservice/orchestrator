@@ -11,9 +11,12 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult, InputRequiredResult
 from pydantic import AnyHttpUrl
+from spica.config.config import Config
 from spica.errors.errors import DomainError
+from spica.modules.ports import Ports
 from starlette.applications import Starlette
 
+from dooservice_orchestrator.credentials.tokens import TokenCipher
 from dooservice_orchestrator.modules.bus.constants import AGENT_ERROR
 
 from .access import ToolAccess
@@ -67,14 +70,16 @@ class DooserviceMcp:
     """Built once at start-up; `app` answers on the MCP host only."""
 
     def __init__(self, app: FastAPI, config: McpConfig, panel_url: str) -> None:
+        resource_url = f"{config.issuer}{MCP_PATH}"
+        cipher = TokenCipher.of(Ports.of(app).get(Config))
         self.server = RefusingServer(
             "Dooservice",
             instructions=INSTRUCTIONS,
-            auth_server_provider=DooserviceAuthorization(panel_url),
+            auth_server_provider=DooserviceAuthorization(panel_url, cipher, resource_url),
             auth=AuthSettings(
                 issuer_url=AnyHttpUrl(config.issuer),
-                resource_server_url=AnyHttpUrl(f"{config.issuer}{MCP_PATH}"),
-                validate_token_resource=False,
+                resource_server_url=AnyHttpUrl(resource_url),
+                validate_token_resource=True,
                 client_registration_options=ClientRegistrationOptions(
                     enabled=True, valid_scopes=list(VALID_SCOPES), default_scopes=list(DEFAULT_SCOPES)
                 ),

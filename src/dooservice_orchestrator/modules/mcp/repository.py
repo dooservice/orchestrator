@@ -40,6 +40,9 @@ class ClientRepository:
     async def add(self, client_id: str, name: str, information: dict[str, Any]) -> None:
         await McpClientModel.create(client_id=client_id, name=name, information=information)
 
+    async def replace(self, client_id: str, information: dict[str, Any]) -> None:
+        await McpClientModel.filter(client_id=client_id).update(information=information)
+
 
 class RequestRepository:
     """Authorizations waiting on the consent page, found by the id the panel's link carries."""
@@ -151,6 +154,10 @@ class SecretRepository:
 
     async def spend(self, secret: str) -> None:
         await McpSecretModel.filter(hash=Secrets.hash(secret)).delete()
+
+    async def end(self, grant_id: uuid.UUID, kind: SecretKind) -> None:
+        """Every secret of one kind a grant holds: its access tokens, once a refresh replaces them."""
+        await McpSecretModel.filter(grant_id=grant_id, kind=str(kind)).delete()
 
     async def prune(self) -> int:
         return await McpSecretModel.filter(expires_at__lte=datetime.now(UTC)).delete()

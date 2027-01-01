@@ -1,7 +1,8 @@
 """The OAuth authorization server agents sign in through, as the MCP SDK asks for it.
 
 A grant is what a person allowed on the panel's consent page; every code and token names
-its grant as the token's subject, so revoking a grant ends all of them at once.
+its grant as the token's subject, so revoking a grant ends all of them at once. A client's
+secret is kept sealed, and a token with no resource of its own is for this server.
 """
 
 from __future__ import annotations
@@ -18,6 +19,8 @@ from mcp.server.auth.provider import (
     TokenError,
 )
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
+
+from dooservice_orchestrator.credentials.tokens import TokenCipher
 
 from .constants import (
     ACCESS_PREFIX,
@@ -36,8 +39,10 @@ UNNAMED_CLIENT = "MCP client"
 
 
 class DooserviceAuthorization:
-    def __init__(self, panel_url: str) -> None:
+    def __init__(self, panel_url: str, cipher: TokenCipher, resource_url: str) -> None:
         self.panel_url = panel_url.rstrip("/")
+        self.cipher = cipher
+        self.resource_url = resource_url
         self.clients = ClientRepository()
         self.requests = RequestRepository()
         self.grants = GrantRepository()
@@ -45,12 +50,20 @@ class DooserviceAuthorization:
 
     async def get_client(self, client_id: str) -> OAuthClientInformationFull | None:
         information = await self.clients.get(client_id)
-        return OAuthClientInformationFull.model_validate(information) if information else None
+        if not information:
+            return None
+        stored = information.get("client_secret") or ""
+        secret = self.cipher.decrypt(stored)
+        if secret and secret == stored:
+            await self.clients.replace(client_id, {**information, "client_secret": self.cipher.encrypt(secret)})
+        return OAuthClientInformationFull.model_validate({**information, "client_secret": secret or None})
 
     async def register_client(self, client_info: OAuthClientInformationFull) -> None:
-        await self.clients.add(
-            str(client_info.client_id), client_info.client_name or UNNAMED_CLIENT, client_info.model_dump(mode="json")
-        )
+        """A secret registered before it was sealed is sealed the first time it is read."""
+        information = client_info.model_dump(mode="json")
+        if information.get("client_secret"):
+            information["client_secret"] = self.cipher.encrypt(information["client_secret"])
+        await self.clients.add(str(client_info.client_id), client_info.client_name or UNNAMED_CLIENT, information)
 
     async def authorize(self, client: OAuthClientInformationFull, params: AuthorizationParams) -> str:
         """The person decides on the panel, signed in as always; the client waits for the redirect."""
@@ -106,10 +119,13 @@ class DooserviceAuthorization:
     async def exchange_refresh_token(
         self, client: OAuthClientInformationFull, refresh_token: RefreshToken, scopes: list[str]
     ) -> OAuthToken:
-        """A refresh token is used once: the answer carries the next one."""
+        """A refresh token is used once, and the access tokens it renews stop with it: the answer
+        carries the next pair."""
         await self.secrets.spend(refresh_token.token)
+        grant_id = uuid.UUID(str(refresh_token.subject))
+        await self.secrets.end(grant_id, SecretKind.ACCESS)
         return await self.tokens(
-            uuid.UUID(str(refresh_token.subject)),
+            grant_id,
             {
                 "client_id": refresh_token.client_id,
                 "scopes": scopes or refresh_token.scopes,
@@ -126,7 +142,7 @@ class DooserviceAuthorization:
             client_id=row.details["client_id"],
             scopes=row.details["scopes"],
             expires_at=int(row.expires_at.timestamp()),
-            resource=row.details.get("resource"),
+            resource=row.details.get("resource") or self.resource_url,
             subject=str(row.grant_id),
         )
 

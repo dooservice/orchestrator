@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-orchestrator` are documented here.
 
+## [24.128.0] — 2027-01-01
+
+### Changed
+- Built on [Spica](https://github.com/spica-framework/spica) 1.0.0 instead of `dooservice-kernel`: the same modules, ports, migrations and configuration, with FastAPI 0.170. Packages with modules of their own now offer them under the `spica.modules` entry points.
+- The field types only the orchestrator uses (languages, countries, cardholders, branches, instances, servers, storage endpoints and provider codes) live in `dooservice_orchestrator.fields`.
+
+### Breaking
+- `allow_signups` moves from `[server]` to `[auth]`, with the same default (`true`). A `[server]` section that still sets it stops the server; a file that had `allow_signups = false` sets it under `[auth]`.
+
 ## [24.127.0] — 2026-12-16
 
 ### Added
